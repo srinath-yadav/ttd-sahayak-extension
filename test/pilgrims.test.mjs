@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { validatePilgrim, validateContact, ageFrom, maskId } from '../src/lib/pilgrims.js';
+import { validatePilgrim, validateContact, ageFrom, maskId } from '../src/lib/LIB-pilgrims.js';
 
 const NOW = new Date('2026-12-01T10:00:00');
 

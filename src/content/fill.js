@@ -17,6 +17,9 @@
   /* ---------------- Strings (5 languages) ---------------- */
   const STR = {
     en: {
+      f_mobile: 'Mobile',
+      f_gothram: 'Gothram',
+      f_address: 'Address',
       nextUp: 'Next',
       btn: 'Fill with TTD Sahayak',
       title: 'Fill pilgrim details',
@@ -61,6 +64,9 @@
       f_pincode: 'Pincode'
     },
     te: {
+      f_mobile: 'మొబైల్',
+      f_gothram: 'గోత్రం',
+      f_address: 'చిరునామా',
       nextUp: 'తర్వాత',
       btn: 'TTD సహాయక్‌తో నింపండి',
       title: 'యాత్రికుల వివరాలు నింపండి',
@@ -104,6 +110,9 @@
       f_pincode: 'పిన్‌కోడ్'
     },
     ta: {
+      f_mobile: 'கைபேசி',
+      f_gothram: 'கோத்திரம்',
+      f_address: 'முகவரி',
       nextUp: 'அடுத்து',
       btn: 'TTD சகாயக் மூலம் நிரப்பு',
       title: 'யாத்ரிகர் விவரங்களை நிரப்பு',
@@ -149,6 +158,9 @@
       f_pincode: 'அஞ்சல் குறியீடு'
     },
     hi: {
+      f_mobile: 'मोबाइल',
+      f_gothram: 'गोत्र',
+      f_address: 'पता',
       nextUp: 'अगला',
       btn: 'TTD सहायक से भरें',
       title: 'यात्री विवरण भरें',
@@ -193,6 +205,9 @@
       f_pincode: 'पिनकोड'
     },
     kn: {
+      f_mobile: 'ಮೊಬೈಲ್',
+      f_gothram: 'ಗೋತ್ರ',
+      f_address: 'ವಿಳಾಸ',
       nextUp: 'ಮುಂದೆ',
       btn: 'TTD ಸಹಾಯಕ್‌ನಿಂದ ತುಂಬಿ',
       title: 'ಯಾತ್ರಿಕರ ವಿವರಗಳನ್ನು ತುಂಬಿ',
@@ -245,7 +260,10 @@
   /* ---------------- Field detection (by meaning) ---------------- */
   // Order matters: more specific types first.
   const TYPES = [
-    ['skip', /captcha|otp|one[\s-]?time|password|verification code|mobile|phone/i],
+    // Never touched: captcha, OTP, passwords, verification codes
+    ['skip', /captcha|\botp\b|one[\s-]?time|password|verification\s*code|security\s*code/i],
+    ['mobile', /mobile|phone|cell\s*(no|number)|contact\s*(no|number)/i],
+    ['gothram', /goth?ra(m)?\b|gotra/i],
     [
       'idNumber',
       /(photo\s*)?id\s*(proof\s*)?(number|no\b|#)|aadha?a?r\s*(number|no)|passport\s*(number|no)|voter\s*id\s*(number|no)|proof\s*number|idnumber/i
@@ -253,6 +271,7 @@
     ['idType', /(photo\s*)?id\s*(proof|type)|proof\s*type|id\s*card\s*type|idtype|identity\s*proof/i],
     ['email', /e-?mail/i],
     ['pincode', /pin\s*-?\s*code|postal\s*code|zip|pincode/i],
+    ['address', /address|door\s*no|street/i],
     ['country', /country/i],
     ['state', /\bstate\b|pilgrimstate/i],
     ['city', /\bcity\b|\btown\b|pilgrimcity/i],
@@ -260,7 +279,7 @@
     ['gender', /gender|\bsex\b/i],
     ['name', /\bname\b/i]
   ];
-  const CONTACT_KEYS = ['email', 'city', 'state', 'country', 'pincode'];
+  const CONTACT_KEYS = ['email', 'mobile', 'gothram', 'address', 'city', 'state', 'country', 'pincode'];
   const CONTACT = new Set(CONTACT_KEYS);
   const ROW = new Set(['name', 'age', 'gender', 'idType', 'idNumber']);
 
@@ -850,6 +869,14 @@
   function finish(stopped) {
     if (!guide) return;
     const { tasks, i, skipped, onFinish } = guide;
+    // Take the cursor out of the last box, so an extra ⌘V right after the final paste can't double it
+    const fields = tasks.map(elOf).filter(Boolean);
+    if (fields.includes(document.activeElement)) document.activeElement.blur();
+    const lateGuard = (e) => {
+      if (fields.some((f) => f === e.target || f.contains(e.target)) && e.target.value) e.preventDefault();
+    };
+    document.addEventListener('paste', lateGuard, true);
+    setTimeout(() => document.removeEventListener('paste', lateGuard, true), 1500);
     const notDone = stopped ? tasks.slice(Math.max(i, 0)) : [];
     stopGuide();
     for (const t of [...skipped, ...notDone]) {

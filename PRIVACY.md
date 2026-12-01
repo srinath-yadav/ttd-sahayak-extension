@@ -12,7 +12,7 @@ TTD Sahayak is an **unofficial** browser extension that helps pilgrims follow th
 
 The extension saves the following **only in your own browser** (Chrome's extension storage):
 
-- **Booking helper details you choose to save** (optional): pilgrims' names, dates of birth, gender, photo-ID type and ID number, plus contact email, city, state, country and pincode. These are kept in `chrome.storage.local` on this computer only — they are **not** synced to your Google account, **not** sent to us, and are used only to fill TTD's pilgrim-details form when you press "Fill now". You can edit or delete them at any time on the Pilgrims page, and uninstalling the extension removes them.
+- **Booking helper details you choose to save** (optional): pilgrims' names, dates of birth, gender, photo-ID type and ID number, plus contact email, mobile number, gothram, address, city, state, country and pincode (mobile, gothram and address are optional). These are kept in `chrome.storage.local` on this computer only — they are **not** synced to your Google account, **not** sent to us, and are used only to fill TTD's pilgrim-details form when you press "Fill now". You can edit or delete them at any time on the Pilgrims page, and uninstalling the extension removes them.
 - **Tickets you choose to save** (optional): booking number, darshan/seva name, date and time, reporting place and number of pilgrims — used only for your reminders. Pilgrim names from the booking are **not** saved. Kept in `chrome.storage.local` on this computer only.
 - **Whether you're logged in to TTD**: a yes/no flag and the time it was seen, read from the TTD page header, used only for the release-day readiness check. No login details, cookies or passwords are ever read.
 - **Backup files** are created only when you press "Export backup" and are saved where you choose. They contain your pilgrims' ID numbers, so keep them private.
@@ -39,7 +39,7 @@ It does not send any of your information to these sites, and it does not read yo
 
 ## Booking helper on the TTD website
 
-On ttdevasthanams.ap.gov.in, the extension looks at the **pilgrim-details form** only to recognise its fields (by their labels) and show the "Fill with TTD Sahayak" button. When you press **Fill now**, it types your saved details into that form in your own browser. It never submits the form, never presses Continue or Pay, and never reads or fills captcha, OTP or password fields. Where TTD only accepts real typing, it copies one value at a time to your clipboard and you paste it yourself. Nothing is sent to the developer.
+On ttdevasthanams.ap.gov.in, the extension looks at the **pilgrim-details form** only to recognise its fields (by their labels) and show the "Fill with TTD Sahayak" button. When you press **Fill now**, it types your saved details into that form in your own browser. It never submits the form, never presses Continue or Pay, and never reads or fills captcha, OTP, verification-code or password fields. Where TTD only accepts real typing, it copies one value at a time to your clipboard and you paste it yourself. Nothing is sent to the developer.
 
 On other TTD pages it only **reads**: the slot calendar (to show the slot summary), your Booking History (to offer "Save to TTD Sahayak") and the page header (to see whether you're logged in). It never clicks, types or books anything there.
 
