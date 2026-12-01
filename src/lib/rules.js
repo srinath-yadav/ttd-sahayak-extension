@@ -4,6 +4,16 @@
 // Returns structured reasons so the UI/notifications can translate them:
 //   { type: 'comps', n: 6 }  |  { type: 'hours', h: '4–6' }
 
+// The alert window is [from, to): "from" must be below "to", both within 0–48 hours.
+// Returns an i18n error key, or null when the range is fine.
+export const HOURS_LIMIT = 48;
+export function hoursRangeError(min, max) {
+  const ok = (v) => Number.isInteger(v) && v >= 0 && v <= HOURS_LIMIT;
+  if (!ok(min) || !ok(max)) return 'err_range';
+  if (min >= max) return 'err_hours_order';
+  return null;
+}
+
 export const hoursLabel = ({ min, max }) => (min === max ? `${min}` : `${min}–${max}`);
 
 // Rush level for display: 'light' | 'moderate' | 'heavy' | 'very-heavy'

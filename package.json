@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Unofficial Chrome extension for Tirumala pilgrims",
   "scripts": {
-    "test": "node test/parse.test.mjs && node test/updates.test.mjs && node test/ssd.test.mjs && node test/festivals.test.mjs && node test/pilgrims.test.mjs && node test/tickets.test.mjs && node test/weather.test.mjs",
+    "test": "node test/parse.test.mjs && node test/updates.test.mjs && node test/ssd.test.mjs && node test/festivals.test.mjs && node test/pilgrims.test.mjs && node test/tickets.test.mjs && node test/weather.test.mjs && node test/planner.test.mjs && node test/packing.test.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

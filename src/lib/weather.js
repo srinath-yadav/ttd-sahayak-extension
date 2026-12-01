@@ -35,6 +35,7 @@ export function normalizeWeather(json) {
     temp: Math.round(cur.temperature_2m),
     humidity: Math.round(cur.relative_humidity_2m),
     code: cur.weather_code,
+    dayCode: day.weather_code?.[0],
     max: Math.round(day.temperature_2m_max?.[0]),
     min: Math.round(day.temperature_2m_min?.[0]),
     at: Date.now()

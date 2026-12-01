@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict';
-import { extractEvents, normalizeUpdate } from '../src/lib/updates.js';
+import {
+  extractEvents,
+  normalizeUpdate,
+  serviceOf,
+  SERVICES,
+  parseWatchWords,
+  matchesWatch,
+  wantsAlert,
+  WATCH_MAX
+} from '../src/lib/updates.js';
 
 const ist = (s) => new Date(s + '+05:30').getTime();
 
@@ -79,5 +88,66 @@ const linked = normalizeUpdate({
 assert.equal(linked.link, 'https://ttdevasthanams.ap.gov.in/home/dashboard');
 assert.equal(linked.text, 'Please Click Here now');
 assert.equal(extractEvents('Thomalaseva: 800013 Archana: 790332').length, 0);
+
+// Which service an announcement is about (drives per-service alerts)
+const svcCases = [
+  [
+    'Accommodation',
+    'Accommodation Quota for February-2027 will be available for booking w.e.f. 24.11.2026, 03:00 PM.',
+    'accommodation'
+  ],
+  [
+    'Angapradakshinam',
+    'Angapradakshinam Seva e-DIP ticket registrations for locals (only) for 05.12.2026',
+    'angapradakshinam'
+  ],
+  ['Vaikunta Dwara Darshanam', 'Vaikunta Dwara Darshanam – Electronic DIP registrations for 20.12.2026', 'edip'],
+  ['Arjitha Seva', 'Arjitha Seva e-DIP registration for March 2027 from 18.12.2026 at 10:00 AM', 'edip'],
+  ['SRIVANI', 'Bookings for SRIVANI donations with Rs. 300/- Special Entry Darshan for the period', 'sed'],
+  ['Special Entry Darshan', 'Special Entry Darshan (Rs.300) tickets for February-2027', 'sed'],
+  [
+    'Srivari Seva',
+    'General Srivari Seva for the month of January 2027 will be released at 3 PM on 25.11.2026.',
+    'srivari_seva'
+  ],
+  ['Homam', 'Homam Tickets for December-2026 will be available for booking', 'seva'],
+  ['Sri PAT Virtual Seva', 'Kalyanotsavam virtual seva tickets', 'seva'],
+  ['Aged & Differently Abled', 'Darshan quota for Aged and Differently Abled for March 2027', 'special'],
+  ['Notice', 'Devotees are requested to note the change in timings.', 'other']
+];
+for (const [title, text, want] of svcCases) assert.equal(serviceOf(title, text), want, title);
+assert.equal(serviceOf('', 'managed by the dip team'), 'other'); // "managed" isn't "aged", "the dip" isn't e-DIP
+assert.ok(svcCases.every(([, , k]) => SERVICES.includes(k)));
+assert.equal(normalizeUpdate({ id: 1, cta: 'Accommodation', data: 'Accommodation quota' }).service, 'accommodation');
+
+// Keyword watch: typed text → clean word list
+assert.deepEqual(parseWatchWords(' Kalyanotsavam,  Tirumala   rooms ,,a, KALYANOTSAVAM '), [
+  'kalyanotsavam',
+  'tirumala rooms'
+]);
+assert.deepEqual(parseWatchWords(''), []);
+assert.deepEqual(parseWatchWords(null), []);
+assert.equal(parseWatchWords(Array.from({ length: 20 }, (_, i) => `word${i}`).join(',')).length, WATCH_MAX);
+assert.equal(parseWatchWords('x'.repeat(80))[0].length, 40);
+
+const kalyan = {
+  title: 'Arjitha Seva',
+  text: 'Kalyanotsavam tickets for March 2027 will be released',
+  service: 'seva'
+};
+const rooms = { title: 'Accommodation', text: 'Accommodation Quota for February-2027', service: 'accommodation' };
+assert.equal(matchesWatch(kalyan, []), true); // no words = everything
+assert.equal(matchesWatch(kalyan, ['kalyanotsavam']), true);
+assert.equal(matchesWatch(rooms, ['kalyanotsavam']), false);
+assert.equal(matchesWatch(rooms, ['kalyanotsavam', 'accommodation']), true);
+
+// wantsAlert = service not muted AND matches the watch words
+assert.equal(wantsAlert(kalyan, {}), true);
+assert.equal(wantsAlert(kalyan, { muteServices: ['seva'] }), false);
+assert.equal(wantsAlert(kalyan, { watchWords: ['kalyanotsavam'] }), true);
+assert.equal(wantsAlert(rooms, { watchWords: ['kalyanotsavam'] }), false);
+assert.equal(wantsAlert(kalyan, { muteServices: ['seva'], watchWords: ['kalyanotsavam'] }), false); // mute wins
+// Old cached updates without a `service` field are classified on the fly
+assert.equal(wantsAlert({ title: 'Accommodation', text: 'rooms' }, { muteServices: ['accommodation'] }), false);
 
 console.log('all update parser tests passed');

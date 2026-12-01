@@ -2435,3 +2435,336 @@ body.big {
   color: #0369a1;
   font-weight: 700;
 }
+
+/* ---------- Best days to visit ---------- */
+.best-card {
+  padding: 12px 13px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.best {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.best li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--light) 9%, transparent);
+  font-size: 12.5px;
+}
+.best li b {
+  color: var(--ink);
+}
+.best li span {
+  color: var(--light);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.best-note {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* ---------- Help card ---------- */
+.help-card {
+  margin-bottom: 14px;
+  padding: 12px 13px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--maroon) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--maroon) 22%, transparent);
+}
+.help-title {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--maroon);
+}
+[data-theme='dark'] .help-title {
+  color: var(--gold);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] .help-title {
+    color: var(--gold);
+  }
+}
+.help-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.help-btn {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+.help-btn b {
+  font-size: 15px;
+  color: var(--saffron-deep);
+}
+.help-btn small {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.help-btn:hover,
+.help-btn:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 1px;
+}
+.help-note {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+/* ---------- Pilgrim guide (Info tab) ---------- */
+.guide {
+  margin-top: 4px;
+}
+.guide-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 4px;
+  font-size: 11px;
+  color: var(--saffron);
+  text-decoration: none;
+}
+
+/* ---------- Service chips + alert choices ---------- */
+.svc-chip {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.svc-list {
+  display: grid;
+  gap: 2px;
+  padding: 0 4px 6px;
+}
+.svc-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.svc-list input {
+  accent-color: var(--saffron);
+}
+
+/* ---------- Inline field errors (Settings) ---------- */
+.field-err {
+  margin: -4px 0 8px;
+  padding: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--heavy);
+  text-align: right;
+}
+.field-err + .row {
+  border-top: 1px solid var(--line); /* keep the divider that .row + .row would give */
+}
+.field-err::before {
+  content: '⚠ ';
+}
+.num[aria-invalid='true'] {
+  border-color: var(--heavy);
+  background: color-mix(in srgb, var(--heavy) 7%, var(--surface));
+}
+.num[aria-invalid='true']:focus {
+  outline-color: color-mix(in srgb, var(--heavy) 45%, transparent);
+}
+
+/* ---------- Offline banner ---------- */
+.banner.offline {
+  margin: 10px 0 0;
+  color: #1e3a5f;
+  background: color-mix(in srgb, #3b82f6 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, #3b82f6 40%, transparent);
+}
+.banner.offline::before {
+  content: '📶';
+}
+:root[data-theme='dark'] .banner.offline {
+  color: #dbeafe;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] .banner.offline {
+    color: #dbeafe;
+  }
+}
+
+/* ---------- "Open TTD now" on the countdown card ---------- */
+.open-now {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gold);
+  color: var(--maroon);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+.open-now:hover,
+.open-now:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.open-now.live {
+  animation: openPulse 1.2s ease-in-out infinite;
+}
+@keyframes openPulse {
+  50% {
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .open-now.live {
+    animation: none;
+  }
+}
+
+/* ---------- Keyword watch ---------- */
+.watch {
+  padding: 8px 0 10px;
+  border-top: 1px solid var(--line);
+}
+.watch p {
+  margin: 1px 0 6px;
+  font-size: 11.5px;
+}
+.text-in {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+.text-in:focus {
+  outline: 2px solid color-mix(in srgb, var(--saffron) 45%, transparent);
+  border-color: var(--saffron);
+}
+.watch-state {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--saffron-deep);
+}
+.timeline li.watched,
+.plain-list li.watched {
+  box-shadow:
+    inset 3px 0 0 var(--gold),
+    var(--shadow);
+}
+
+/* ---------- Packing checklist ---------- */
+.pack-card {
+  margin-bottom: 14px;
+  padding: 12px 13px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.pack-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pack-head p {
+  margin: 1px 0 0;
+  font-size: 11px;
+}
+.pack {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.pack label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.pack input {
+  margin-top: 2px;
+  accent-color: var(--saffron);
+}
+.pack input:checked + span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.pack .wx {
+  font-weight: 700;
+  color: var(--saffron-deep);
+}
+
+/* ---------- Travel links ---------- */
+.travel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.travel-link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+}
+.travel-link > span:first-child {
+  font-size: 20px;
+}
+.travel-link b {
+  display: block;
+  font-size: 12px;
+}
+.travel-link small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.travel-link:hover,
+.travel-link:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 1px;
+}
+.travel-note {
+  margin: 6px 0 12px;
+  font-size: 11px;
+}

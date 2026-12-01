@@ -1,7 +1,10 @@
 import { evaluateCrowd, rushLevel, hoursLabel } from '../lib/rules.js';
-import { getSettings, saveSettings } from '../lib/settings.js';
+import { getSettings, saveSettings, validateNumbers, NUMBER_LIMITS } from '../lib/settings.js';
 import { LANGS, resolveLang, t, reasonText, formatTime, localeFor } from '../lib/i18n.js';
 import { getWeather, weatherInfo, COLD_BELOW } from '../lib/weather.js';
+import { SERVICES, serviceOf, parseWatchWords, matchesWatch } from '../lib/updates.js';
+import { packingList } from '../lib/packing.js';
+import { bestDays, MIN_DAYS } from '../lib/planner.js';
 import {
   CONTACT_EMAIL,
   GITHUB_REPO,
@@ -30,7 +33,10 @@ const cache = {
   history: [],
   updates: [],
   ssd: null,
-  festivals: []
+  festivals: [],
+  weather: null,
+  checkedAt: null, // when the crowd data was last fetched (for the offline banner)
+  watchWords: []
 };
 const tr = (key, vars) => t(lang, key, vars);
 const fmt = (n) => (n == null ? '–' : Math.round(n).toLocaleString('en-IN'));
@@ -101,6 +107,12 @@ async function setLang(code) {
   renderUpdates(cache.updates);
   renderSsd(cache.ssd);
   renderFestival();
+  renderBestDays();
+  renderServiceChoices((await getSettings()).muteServices);
+  $('watch-words').placeholder = tr('watch_placeholder');
+  renderWatchState();
+  renderPacking();
+  renderOffline();
 }
 
 /* ---------- Tabs ---------- */
@@ -151,6 +163,25 @@ const prettyDay = (ymd) =>
     month: 'short',
     timeZone: 'Asia/Kolkata'
   });
+
+/* ---------- Best day to visit (from the stored bulletin history) ---------- */
+function renderBestDays() {
+  const avoid = allFestivals()
+    .filter((f) => f.big)
+    .map((f) => f.date);
+  const { days, picks } = bestDays(cache.history, { today: istDay(), avoid });
+  $('best-wrap').hidden = !days;
+  if (!days) return;
+  $('best').replaceChildren(
+    ...picks.map((p) =>
+      h('li', {}, h('b', { textContent: prettyDay(p.date) }), h('span', { textContent: tr('best_avg', { h: p.avg }) }))
+    )
+  );
+  $('best').hidden = !picks.length;
+  $('best-note').textContent = picks.length
+    ? tr('best_note', { n: days })
+    : tr('best_wait', { n: Math.min(days, MIN_DAYS) });
+}
 
 /* ---------- Festivals: TTD's monthly list (+ extra dates from config.js) ---------- */
 function allFestivals() {
@@ -229,6 +260,7 @@ async function refreshFestivals() {
   if (res?.ok) {
     cache.festivals = res.festivals ?? [];
     renderFestival();
+    renderBestDays();
   }
 }
 
@@ -460,6 +492,7 @@ async function renderCrowd(b, history = cache.history, { quiet = false } = {}) {
 
   renderTrend(b, cache.history);
   renderWeek(cache.history);
+  renderBestDays();
   renderStale(b);
   updateShareLink(b);
 
@@ -484,13 +517,40 @@ async function refreshCrowd(force = false) {
     type: 'refresh-crowd',
     force
   });
-  if (res?.ok) return renderCrowd(res.bulletin, res.history);
+  if (res?.ok && res.bulletin) {
+    cache.checkedAt = Date.now();
+    renderOffline(false);
+    return renderCrowd(res.bulletin, res.history);
+  }
   document.body.classList.remove('loading');
-  setVerdict('error', tr('verdict_error'));
+  // No signal on the ghat road: keep showing what we saved instead of an error
+  if (cache.bulletin) renderOffline(true);
+  else setVerdict('error', tr(navigator.onLine ? 'verdict_error' : 'offline_nodata'));
 }
+
+/* ---------- Offline: say how old the saved data is ---------- */
+let lastFetchFailed = false;
+function renderOffline(failed = lastFetchFailed) {
+  lastFetchFailed = failed;
+  const el = $('offline-banner');
+  const at = cache.checkedAt ?? cache.bulletin?.publishedAt;
+  const when = at ? formatTime(lang, at) : '';
+  if (!navigator.onLine) {
+    el.hidden = false;
+    el.textContent = at ? tr('offline_banner', { t: when }) : tr('offline_nodata');
+  } else if (failed && at) {
+    el.hidden = false;
+    el.textContent = tr('offline_failed', { t: when });
+  } else el.hidden = true;
+}
+addEventListener('offline', () => renderOffline());
+addEventListener('online', () => refreshAll());
 
 /* ---------- Updates ---------- */
 let nextAt = null;
+let nextLink = null;
+const OPEN_GRACE = 30 * 60_000; // keep the "booking is open" button for 30 min after release
+const OPEN_SOON = 10 * 60_000; // show the shortcut in the last 10 minutes
 
 function splitDuration(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -512,6 +572,16 @@ function relative(ms) {
 function tickCountdown() {
   if (!nextAt) return;
   const left = nextAt - Date.now();
+  // A shortcut only — the pilgrim taps it; we never click anything on TTD's site
+  const btn = $('next-open');
+  btn.hidden = left > OPEN_SOON;
+  btn.classList.toggle('live', left <= 0);
+  btn.textContent = tr(left <= 0 ? 'open_ttd_now' : 'open_ttd_soon');
+  if (left < -OPEN_GRACE) {
+    nextAt = null;
+    renderUpdates(cache.updates); // move on to the next release
+    return;
+  }
   const { d, h: hr, m, s } = splitDuration(left);
   const cell = (v, l) =>
     h('div', {}, h('b', { textContent: String(v).padStart(2, '0') }), h('small', { textContent: tr(l) }));
@@ -521,6 +591,11 @@ function tickCountdown() {
     ...(urgent ? [cell(m, 'mins'), cell(s, 'secs')] : [cell(d, 'days'), cell(hr, 'hrs'), cell(m, 'mins')])
   );
 }
+
+const svc = (u) => u.service ?? serviceOf(u.title, u.text);
+const watched = (u) => cache.watchWords.length > 0 && matchesWatch(u, cache.watchWords);
+const svcChip = (u) =>
+  h('span', { className: 'svc-chip', textContent: `${watched(u) ? '⭐ ' : ''}${tr(`svc_${svc(u)}`)}` });
 
 function linkFor(u) {
   const a = h('a', {
@@ -545,9 +620,14 @@ function renderUpdates(updates = []) {
   }
   items.sort((a, b) => Number(b.open) - Number(a.open) || a.at - b.at);
 
-  const soonest = items.filter((i) => !i.open).sort((a, b) => a.at - b.at)[0];
+  // Next release — or one that opened in the last 30 min, so the "go now" button stays up
+  const soonest = updates
+    .filter((u) => !u.soldOut)
+    .flatMap((u) => u.events.filter((e) => e.kind === 'opens' && e.at > now - OPEN_GRACE).map((e) => ({ u, at: e.at })))
+    .sort((a, b) => a.at - b.at)[0];
   $('next-release').hidden = !soonest;
   nextAt = soonest?.at ?? null;
+  nextLink = soonest?.u.link ?? null;
   if (soonest) {
     $('next-title').textContent = soonest.u.title;
     $('next-title').href = soonest.u.link;
@@ -568,8 +648,9 @@ function renderUpdates(updates = []) {
       ? items.map(({ u, at, open }) =>
           h(
             'li',
-            { className: open ? 'is-open' : '' },
+            { className: `${open ? 'is-open' : ''} ${watched(u) ? 'watched' : ''}`.trim() },
             linkFor(u),
+            svcChip(u),
             h(
               'div',
               { className: 'when' },
@@ -595,7 +676,7 @@ function renderUpdates(updates = []) {
     ...updates.map((u) =>
       h(
         'li',
-        {},
+        { className: watched(u) ? 'watched' : '' },
         linkFor(u),
         u.soldOut &&
           h('span', {
@@ -603,6 +684,7 @@ function renderUpdates(updates = []) {
             textContent: tr('completed'),
             style: 'margin-left:6px'
           }),
+        svcChip(u),
         h('p', {
           textContent: u.text.length > 150 ? u.text.slice(0, 150) + '…' : u.text
         })
@@ -631,7 +713,71 @@ function applyTheme(theme = 'auto') {
   });
 }
 
+// Which services give alerts — saved straight away (the background reschedules reminders)
+function renderServiceChoices(muted = []) {
+  const off = new Set(muted);
+  $('svc-list').replaceChildren(
+    ...SERVICES.map((key) => {
+      const box = h('input', { type: 'checkbox', checked: !off.has(key) });
+      box.dataset.svc = key;
+      box.addEventListener('change', async () => {
+        const muteServices = [...$('svc-list').querySelectorAll('input')]
+          .filter((i) => !i.checked)
+          .map((i) => i.dataset.svc);
+        await saveSettings({ muteServices });
+      });
+      return h('label', {}, box, h('span', { textContent: tr(`svc_${key}`) }));
+    })
+  );
+}
+
+/* Inline errors under the number boxes (the two hours boxes share one line) */
+const errLineOf = (name) => (name === 'minHours' || name === 'maxHours' ? 'err-hours' : `err-${name}`);
+
+function checkNumbers(f) {
+  const raw = Object.fromEntries(Object.keys(NUMBER_LIMITS).map((k) => [k, f.elements[k].value]));
+  const { values, errors } = validateNumbers(raw);
+  const lines = new Map(); // error line id → first message for it
+  for (const name of Object.keys(NUMBER_LIMITS)) {
+    const err = errors[name];
+    f.elements[name].setAttribute('aria-invalid', String(!!err));
+    if (err && !lines.has(errLineOf(name))) lines.set(errLineOf(name), tr(err.key, err.vars));
+  }
+  for (const id of new Set(Object.keys(NUMBER_LIMITS).map(errLineOf))) {
+    $(id).textContent = lines.get(id) ?? '';
+    $(id).hidden = !lines.has(id);
+  }
+  return { values, errors };
+}
+
+function renderWatchState(words = cache.watchWords) {
+  $('watch-state').textContent = words.length ? tr('watch_on', { w: words.join(', ') }) : tr('watch_all');
+}
+
+function setupWatch(words) {
+  const input = $('watch-words');
+  input.placeholder = tr('watch_placeholder');
+  input.value = words.join(', ');
+  renderWatchState(words);
+  const save = async () => {
+    const parsed = parseWatchWords(input.value);
+    input.value = parsed.join(', ');
+    cache.watchWords = parsed;
+    await saveSettings({ watchWords: parsed });
+    renderWatchState(parsed);
+    renderUpdates(cache.updates);
+  };
+  input.addEventListener('change', save);
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); // don't submit the whole settings form
+    save();
+  });
+}
+
 function loadForm(s) {
+  renderServiceChoices(s.muteServices);
+  setupWatch(s.watchWords);
   const f = $('settings');
   for (const [k, v] of Object.entries(s)) {
     const input = f.elements[k];
@@ -641,23 +787,30 @@ function loadForm(s) {
   }
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const n = (k) => Number(f.elements[k].value);
+    f.dataset.checked = '1'; // from now on, errors update live while typing
+    const { values, errors } = checkNumbers(f);
+    const bad = Object.keys(NUMBER_LIMITS).find((k) => errors[k]);
+    if (bad) {
+      f.elements[bad].focus();
+      return;
+    }
     await saveSettings({
       dailySummary: f.elements.dailySummary.checked,
       crowdAlerts: f.elements.crowdAlerts.checked,
-      maxCompartments: n('maxCompartments'),
-      minHours: n('minHours'),
-      maxHours: n('maxHours'),
       updateAlerts: f.elements.updateAlerts.checked,
       releaseReminders: f.elements.releaseReminders.checked,
-      leadMinutes: Math.max(1, n('leadMinutes')),
-      pollMinutes: Math.max(15, n('pollMinutes')),
-      bigText: f.elements.bigText.checked
+      bigText: f.elements.bigText.checked,
+      ...values
     });
     $('saved').textContent = tr('saved');
     setTimeout(() => ($('saved').textContent = ''), 1600);
     renderCrowd(cache.bulletin, cache.history, { quiet: true });
   });
+  // After a failed save, re-check as the pilgrim types so the message goes away once it's fixed
+  for (const k of Object.keys(NUMBER_LIMITS))
+    f.elements[k].addEventListener('input', () => {
+      if (f.dataset.checked) checkNumbers(f);
+    });
   // Large text applies instantly
   $('bigText').addEventListener('change', async (e) => {
     applyBigText(e.target.checked);
@@ -733,6 +886,10 @@ function setupContactSupport() {
 
 /* ---------- Start ---------- */
 async function refreshAll() {
+  if (!navigator.onLine) {
+    renderOffline(); // nothing to fetch — saved data stays on screen
+    return;
+  }
   $('refresh').classList.add('spin');
   await Promise.allSettled([refreshCrowd(false), refreshUpdates(), refreshSsd(), refreshFestivals()]);
   $('refresh').classList.remove('spin');
@@ -742,8 +899,31 @@ $('open-pilgrims').addEventListener('click', () => chrome.runtime.openOptionsPag
 $('helper-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
 /* ---------- Weather at Tirumala ---------- */
+/* ---------- What to pack (from today's weather) ---------- */
+async function renderPacking(w = cache.weather) {
+  const { packed = {} } = await chrome.storage.local.get('packed');
+  $('pack-sub').hidden = !w;
+  $('pack').replaceChildren(
+    ...packingList(w).map((it) => {
+      const box = h('input', { type: 'checkbox', checked: !!packed[it.key] });
+      box.addEventListener('change', async () => {
+        const { packed: now = {} } = await chrome.storage.local.get('packed');
+        await chrome.storage.local.set({ packed: { ...now, [it.key]: box.checked } });
+      });
+      const text = h('span', { className: it.why ? 'wx' : '', textContent: tr(it.key, { lo: w?.min, hi: w?.max }) });
+      return h('li', {}, h('label', {}, box, text));
+    })
+  );
+}
+$('pack-reset').addEventListener('click', async () => {
+  await chrome.storage.local.set({ packed: {} });
+  renderPacking();
+});
+
 async function renderWeather() {
   const w = await getWeather();
+  cache.weather = w;
+  renderPacking(w);
   const card = $('weather-card');
   if (!w) {
     card.hidden = true;
@@ -834,13 +1014,18 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 $('refresh').addEventListener('click', async () => {
   await refreshAll();
-  toast(tr('refreshed'));
+  if (navigator.onLine && !lastFetchFailed) toast(tr('refreshed'));
 });
 $('test').addEventListener('click', () => {
   petalsShown = false;
   refreshCrowd(true);
 });
 setInterval(tickCountdown, 1000);
+$('next-open').addEventListener('click', () => {
+  if (!nextLink) return;
+  chrome.runtime.sendMessage({ type: 'open-ttd', url: nextLink });
+  window.close();
+});
 
 const settings = await getSettings();
 lang = resolveLang(settings.lang);
@@ -852,7 +1037,9 @@ loadForm(settings);
 setupContactSupport();
 if (!settings.onboarded) showWelcome();
 
-const stored = await chrome.storage.local.get(['bulletin', 'history', 'updates', 'ssd', 'festivals']);
+const stored = await chrome.storage.local.get(['bulletin', 'history', 'updates', 'ssd', 'festivals', 'checkedAt']);
+cache.checkedAt = stored.checkedAt ?? null;
+cache.watchWords = settings.watchWords ?? [];
 cache.festivals = stored.festivals ?? [];
 if (stored.bulletin) renderCrowd(stored.bulletin, stored.history);
 renderUpdates(stored.updates);

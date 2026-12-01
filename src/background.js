@@ -1,7 +1,8 @@
 import { fetchBulletins } from './lib/bulletin.js';
 import { evaluateCrowd, rushLevel, hoursLabel } from './lib/rules.js';
 import { getSettings } from './lib/settings.js';
-import { fetchUpdates } from './lib/updates.js';
+import { fetchUpdates, wantsAlert } from './lib/updates.js';
+import { mergeHistory } from './lib/planner.js';
 import { fetchSsd } from './lib/ssd.js';
 import { fetchFestivals } from './lib/festivals.js';
 import { resolveLang, t, reasonText, formatTime } from './lib/i18n.js';
@@ -42,9 +43,15 @@ chrome.runtime.onStartup.addListener(async () => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.tickets) syncTicketAlarms();
   if (area === 'sync' && changes.settings) {
-    const before = changes.settings.oldValue?.pollMinutes;
-    const after = changes.settings.newValue?.pollMinutes;
-    if (before !== after) schedule();
+    const before = changes.settings.oldValue ?? {};
+    const after = changes.settings.newValue ?? {};
+    if (before.pollMinutes !== after.pollMinutes) schedule();
+    if (
+      String(before.muteServices) !== String(after.muteServices) ||
+      String(before.watchWords) !== String(after.watchWords) ||
+      before.releaseReminders !== after.releaseReminders
+    )
+      resyncReleaseAlarms();
   }
 });
 
@@ -140,21 +147,22 @@ async function openUrl(url) {
 /* ---------- Crowd alerts ---------- */
 
 async function checkCrowd({ force = false } = {}) {
-  const list = await fetchBulletins(8);
+  const { history: old = [] } = await chrome.storage.local.get('history');
+  // Seed the best-day planner with a month of bulletins the first time, then just the latest few
+  const list = await fetchBulletins(old.length < 14 ? 30 : 8);
   const bulletin = list[0];
   if (!bulletin) return null;
-  // Keep a slim 8-day history for the trend line and weekly chart
-  const history = list.map(
-    ({ id, publishedAt, compartments, compartmentsFull, directLine, darshanHours, pilgrims }) => ({
-      id,
-      publishedAt,
-      compartments,
-      compartmentsFull,
-      directLine,
-      darshanHours,
-      pilgrims
-    })
-  );
+  // Keep a slim history (up to 60 days) for the trend line, weekly chart and best-day planner
+  const fresh = list.map(({ id, publishedAt, compartments, compartmentsFull, directLine, darshanHours, pilgrims }) => ({
+    id,
+    publishedAt,
+    compartments,
+    compartmentsFull,
+    directLine,
+    darshanHours,
+    pilgrims
+  }));
+  const history = mergeHistory(old, fresh);
   await chrome.storage.local.set({ bulletin, history, checkedAt: Date.now() });
   setBadge(bulletin);
 
@@ -245,7 +253,7 @@ async function checkUpdates() {
   for (const u of updates) {
     const isNew = !(u.id in seen);
     const changed = !isNew && seen[u.id] !== u.hash;
-    if (!firstRun && settings.updateAlerts && (isNew || changed) && !u.soldOut) {
+    if (!firstRun && settings.updateAlerts && (isNew || changed) && !u.soldOut && wantsAlert(u, settings)) {
       await notify(`upd-${u.id}-${Date.now()}`, u.link, {
         title: t(lang, isNew ? 'notif_new' : 'notif_updated', { t: u.title }),
         message: u.text.slice(0, 180),
@@ -264,6 +272,12 @@ async function checkUpdates() {
   return updates;
 }
 
+// Settings changed (services muted/unmuted, watch words): reschedule from the cached announcements
+async function resyncReleaseAlarms() {
+  const { updates = [] } = await chrome.storage.local.get('updates');
+  await syncReleaseAlarms(updates, await getSettings());
+}
+
 async function syncReleaseAlarms(updates, settings) {
   const existing = (await chrome.alarms.getAll()).filter((a) => a.name.startsWith(REL_PREFIX));
   const wanted = new Map();
@@ -271,7 +285,7 @@ async function syncReleaseAlarms(updates, settings) {
   if (settings.releaseReminders) {
     const now = Date.now();
     for (const u of updates) {
-      if (u.soldOut) continue;
+      if (u.soldOut || !wantsAlert(u, settings)) continue;
       for (const e of u.events) {
         const kind = e.kind || 'opens';
         const lead = kind === 'opens' ? settings.leadMinutes * 60_000 : LEAD[kind];

@@ -20,6 +20,7 @@ assert.equal(w.humidity, 84);
 assert.equal(w.max, 24);
 assert.equal(w.min, 16);
 assert.equal(w.code, 0);
+assert.equal(w.dayCode, 3); // the day's overall weather, for the packing list
 assert.ok(typeof w.at === 'number');
 
 // Missing data → null, not a crash

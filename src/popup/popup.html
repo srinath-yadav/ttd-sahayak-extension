@@ -126,6 +126,7 @@
     </nav>
 
     <main>
+      <div id="offline-banner" class="banner offline" role="status" hidden></div>
       <!-- Crowd -->
       <section id="tab-crowd" class="tab active">
         <button id="ticket-card" class="ticket-card" type="button" hidden>
@@ -222,6 +223,14 @@
           </div>
         </div>
 
+        <div id="best-wrap" hidden>
+          <h2 data-i18n="best_title"></h2>
+          <div class="best-card">
+            <ul id="best" class="best"></ul>
+            <p id="best-note" class="muted best-note"></p>
+          </div>
+        </div>
+
         <footer class="foot">
           <span id="updated" class="muted">–</span>
           <span class="foot-actions">
@@ -259,6 +268,7 @@
           <a id="next-title" class="next-title ttd-link" href="#"></a>
           <div class="countdown" id="next-countdown"></div>
           <span id="next-when" class="next-when"></span>
+          <button type="button" id="next-open" class="open-now" hidden></button>
           <ul id="ready" class="ready"></ul>
         </div>
 
@@ -277,6 +287,28 @@
 
       <!-- Info -->
       <section id="tab-info" class="tab">
+        <div class="help-card">
+          <strong class="help-title">🆘 <span data-i18n="help_title"></span></strong>
+          <div class="help-grid">
+            <a class="help-btn" href="tel:155257"><b>155257</b><small data-i18n="help_ttd"></small></a>
+            <a class="help-btn" href="tel:108"><b>108</b><small data-i18n="help_ambulance"></small></a>
+            <a class="help-btn" href="tel:112"><b>112</b><small data-i18n="help_emergency"></small></a>
+            <a class="help-btn" href="tel:08772263636"><b>0877-2263636</b><small data-i18n="help_ghat"></small></a>
+          </div>
+          <p class="muted help-note" data-i18n="help_note"></p>
+        </div>
+
+        <div id="pack-card" class="pack-card">
+          <div class="pack-head">
+            <div>
+              <strong>🎒 <span data-i18n="pk_title"></span></strong>
+              <p id="pack-sub" class="muted" data-i18n="pk_sub"></p>
+            </div>
+            <button type="button" id="pack-reset" class="link-btn" data-i18n="pk_reset"></button>
+          </div>
+          <ul id="pack" class="pack"></ul>
+        </div>
+
         <h2 data-i18n="fests_title"></h2>
         <ul id="fests" class="fests"></ul>
         <p class="muted fests-src" data-i18n="fests_source"></p>
@@ -318,12 +350,98 @@
             </div>
           </div>
         </div>
+
+        <h2 data-i18n="guide_access_t"></h2>
+        <div class="info-list guide">
+          <div class="info-item">
+            <span class="info-ico">🧓</span>
+            <div>
+              <strong data-i18n="info_senior_t"></strong>
+              <p data-i18n="info_senior"></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-ico">♿</span>
+            <div>
+              <strong data-i18n="info_divyang_t"></strong>
+              <p data-i18n="info_divyang"></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-ico">🌏</span>
+            <div>
+              <strong data-i18n="info_nri_t"></strong>
+              <p data-i18n="info_nri"></p>
+            </div>
+          </div>
+        </div>
+        <a
+          class="guide-src"
+          href="https://www.tirumala.org/SpecialDarshanForPhysicallyDisabledAndAged.aspx"
+          target="_blank"
+          rel="noopener"
+          ><span data-i18n="guide_source"></span> <svg class="ico tiny"><use href="#i-ext" /></svg
+        ></a>
+
+        <h2 data-i18n="guide_travel_t"></h2>
+        <div class="info-list guide">
+          <div class="info-item">
+            <span class="info-ico">🚌</span>
+            <div>
+              <strong data-i18n="info_bus_t"></strong>
+              <p data-i18n="info_bus"></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-ico">🛣️</span>
+            <div>
+              <strong data-i18n="info_ghat_t"></strong>
+              <p data-i18n="info_ghat"></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-ico">🚶</span>
+            <div>
+              <strong data-i18n="info_walk_t"></strong>
+              <p data-i18n="info_walk"></p>
+            </div>
+          </div>
+        </div>
+        <a
+          class="guide-src"
+          href="https://www.tirumala.org/TravellingfromTirupatitoTirumala.aspx"
+          target="_blank"
+          rel="noopener"
+          ><span data-i18n="guide_source"></span> <svg class="ico tiny"><use href="#i-ext" /></svg
+        ></a>
+
+        <h2 data-i18n="travel_title"></h2>
+        <div class="travel">
+          <a class="travel-link" href="https://www.apsrtconline.in/" target="_blank" rel="noopener"
+            ><span>🚌</span><span><b data-i18n="tr_bus"></b><small>apsrtconline.in</small></span></a
+          >
+          <a class="travel-link" href="https://www.irctc.co.in/" target="_blank" rel="noopener"
+            ><span>🚆</span><span><b data-i18n="tr_train"></b><small>irctc.co.in</small></span></a
+          >
+          <a class="travel-link" href="https://www.aai.aero/en/airports/tirupati" target="_blank" rel="noopener"
+            ><span>✈️</span><span><b data-i18n="tr_air"></b><small data-i18n="tr_air_sub"></small></span
+          ></a>
+          <a
+            class="travel-link"
+            href="https://www.tirumala.org/Howtoreach_TirupatiandTirumala.aspx"
+            target="_blank"
+            rel="noopener"
+            ><span>🛕</span><span><b data-i18n="tr_ttd"></b><small>tirumala.org</small></span></a
+          >
+        </div>
+        <p class="muted travel-note" data-i18n="tr_note"></p>
+
         <p class="disclaimer" data-i18n="info_note"></p>
       </section>
 
       <!-- Settings -->
       <section id="tab-settings" class="tab">
-        <form id="settings">
+        <form id="settings" novalidate>
           <div class="group">
             <div class="row">
               <div>
@@ -375,16 +493,25 @@
             </div>
             <div class="row sub">
               <span data-i18n="s_comps"></span>
-              <input class="num" type="number" name="maxCompartments" min="0" max="40" />
+              <input
+                class="num"
+                type="number"
+                name="maxCompartments"
+                min="0"
+                max="40"
+                aria-describedby="err-maxCompartments"
+              />
             </div>
+            <p class="field-err" id="err-maxCompartments" role="alert" hidden></p>
             <div class="row sub">
               <span data-i18n="s_hours"></span>
               <span class="range"
-                ><input class="num" type="number" name="minHours" min="0" max="48" />
+                ><input class="num" type="number" name="minHours" min="0" max="48" aria-describedby="err-hours" />
                 –
-                <input class="num" type="number" name="maxHours" min="1" max="48"
+                <input class="num" type="number" name="maxHours" min="0" max="48" aria-describedby="err-hours"
               /></span>
             </div>
+            <p class="field-err" id="err-hours" role="alert" hidden></p>
           </div>
 
           <div class="group">
@@ -404,15 +531,47 @@
             </div>
             <div class="row sub">
               <span data-i18n="remind_before"></span>
-              <input class="num" type="number" name="leadMinutes" min="1" max="180" />
+              <input
+                class="num"
+                type="number"
+                name="leadMinutes"
+                min="1"
+                max="180"
+                aria-describedby="err-leadMinutes"
+              />
+            </div>
+            <p class="field-err" id="err-leadMinutes" role="alert" hidden></p>
+          </div>
+
+          <div class="group">
+            <div class="row">
+              <div>
+                <strong data-i18n="svc_title"></strong>
+                <p class="muted" data-i18n="svc_sub"></p>
+              </div>
+            </div>
+            <div id="svc-list" class="svc-list"></div>
+            <div class="watch">
+              <label for="watch-words"><strong data-i18n="watch_title"></strong></label>
+              <p class="muted" data-i18n="watch_sub"></p>
+              <input id="watch-words" class="text-in" type="text" maxlength="300" autocomplete="off" />
+              <p id="watch-state" class="watch-state" role="status"></p>
             </div>
           </div>
 
           <div class="group">
             <div class="row sub">
               <span data-i18n="check_every"></span>
-              <input class="num" type="number" name="pollMinutes" min="15" max="240" />
+              <input
+                class="num"
+                type="number"
+                name="pollMinutes"
+                min="15"
+                max="240"
+                aria-describedby="err-pollMinutes"
+              />
             </div>
+            <p class="field-err" id="err-pollMinutes" role="alert" hidden></p>
           </div>
 
           <button type="submit" class="primary" data-i18n="save"></button>
