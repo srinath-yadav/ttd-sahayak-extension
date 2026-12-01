@@ -1,6 +1,7 @@
 import { evaluateCrowd, rushLevel, hoursLabel } from '../lib/rules.js';
 import { getSettings, saveSettings } from '../lib/settings.js';
 import { LANGS, resolveLang, t, reasonText, formatTime, localeFor } from '../lib/i18n.js';
+import { getWeather, weatherInfo, COLD_BELOW } from '../lib/weather.js';
 import {
   CONTACT_EMAIL,
   GITHUB_REPO,
@@ -740,6 +741,24 @@ async function refreshAll() {
 $('open-pilgrims').addEventListener('click', () => chrome.runtime.openOptionsPage());
 $('helper-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
+/* ---------- Weather at Tirumala ---------- */
+async function renderWeather() {
+  const w = await getWeather();
+  const card = $('weather-card');
+  if (!w) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const info = weatherInfo(w.code);
+  $('wx-icon').textContent = info.icon;
+  $('wx-temp').textContent = `${w.temp}°C`;
+  $('wx-cond').textContent = tr(info.key);
+  $('wx-range').textContent = tr('wx_range', { hi: w.max, lo: w.min });
+  // Only nudge about warm clothes when the low is genuinely cold (hill mornings)
+  $('wx-note').textContent = w.min < COLD_BELOW ? tr('wx_cold') : '';
+}
+
 /* ---------- Next darshan ticket ---------- */
 async function renderTicket() {
   const { tickets = [] } = await chrome.storage.local.get('tickets');
@@ -811,6 +830,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
   if (changes.tickets) renderTicket();
   if (changes.ttdLogin) renderReady();
+  if (changes.weather) renderWeather();
 });
 $('refresh').addEventListener('click', async () => {
   await refreshAll();
@@ -841,5 +861,6 @@ renderFestival();
 renderHelper();
 renderTicket();
 renderReady();
+renderWeather();
 maybeShowRate();
 refreshAll();

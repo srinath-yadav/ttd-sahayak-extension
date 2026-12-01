@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TTD Sahayak – Tirumala Darshan Helper",
   "short_name": "TTD Sahayak",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Unofficial helper for Tirumala pilgrims: crowd & darshan time, booking alerts, ticket reminders, slot summary and quick pilgrim-form filling.",
   "icons": {
     "16": "icons/swamy16.png",
@@ -27,7 +27,8 @@
   "host_permissions": [
     "https://news.tirumala.org/*",
     "https://ttdevasthanams.ap.gov.in/*",
-    "https://www.tirumala.org/*"
+    "https://www.tirumala.org/*",
+    "https://api.open-meteo.com/*"
   ],
   "options_page": "src/options/pilgrims.html",
   "content_scripts": [
