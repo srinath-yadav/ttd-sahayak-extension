@@ -23,22 +23,22 @@ Crowd & darshan time · booking alerts · free SSD tokens · festivals · one-ta
 
 ## ✨ Features
 
-| | |
-| --- | --- |
-| 🛕 **Crowd at a glance** | Sarva Darshan waiting time and waiting compartments from TTD's daily bulletin, a 4-level rush gauge, "vs yesterday" trend and a 7-day chart with the quietest day |
-| 🏷️ **Toolbar badge** | Darshan hours on the extension icon, coloured green → red by rush level |
-| 🎟 **Free SSD tokens** | Running slot and tokens left for today's Slotted Sarva Darshan |
-| 🔔 **Smart alerts** | Low-crowd notification (you choose the limits), one morning summary, new TTD announcements, and a reminder before each booking quota opens |
-| ⏳ **Booking countdown** | Live countdown to the next release, final-hour seconds, and one-tap **Add to Google Calendar** |
-| 🪔 **Festivals** | TTD's monthly festival list (English + TTD's own Telugu names) with heavy-rush days marked and a warning banner 14 days ahead |
-| ℹ️ **Pilgrim tips** | Dress code, ID proof, mobiles & bags, laddu prasadam, before-you-go checklist |
-| 📝 **Booking helper** | Save family members once (stored only on your computer). On TTD's pilgrim-details page, tap **Fill with TTD Sahayak** and pick who's travelling. Fields are recognised by their labels, so it keeps working when TTD renames them. Where TTD allows it, fields fill automatically; where TTD only accepts real typing, a guided card copies each value and jumps to its box — you just press ⌘V / Ctrl+V, and the right dropdown option glows. Never clicks Continue/Pay, never touches captcha or OTP |
-| 🎫 **Ticket wallet** | On TTD's Booking History, tap **Save to TTD Sahayak** on a booking (or add one by hand). Your next darshan shows in the popup, with reminders the evening before (7 PM) and 2 hours before, plus a before-you-go checklist |
-| 🗓 **Slot summary** | On TTD's slot calendars, a small card lists the dates that are Available, Filling fast and Not released yet — tap a date to jump to it |
-| ✅ **Release-day readiness** | The booking-release reminder and the countdown card show whether you're logged in to TTD and how many pilgrims are saved, so you're ready before the quota opens |
-| 💾 **Backup & share** | Export your pilgrims and tickets to a file and import them on another computer or a family member's Chrome |
-| 💬 **Share** | Send today's crowd status to WhatsApp in your language |
-| 🌐 **For everyone** | 5 languages, Auto / Light / Dark theme, large-text mode, reduced-motion support |
+|                              |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🛕 **Crowd at a glance**     | Sarva Darshan waiting time and waiting compartments from TTD's daily bulletin, a 4-level rush gauge, "vs yesterday" trend and a 7-day chart with the quietest day                                                                                                                                                                                                                                                                                                                                      |
+| 🏷️ **Toolbar badge**         | Darshan hours on the extension icon, coloured green → red by rush level                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 🎟 **Free SSD tokens**        | Running slot and tokens left for today's Slotted Sarva Darshan                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 🔔 **Smart alerts**          | Low-crowd notification (you choose the limits), one morning summary, new TTD announcements, and a reminder before each booking quota opens                                                                                                                                                                                                                                                                                                                                                             |
+| ⏳ **Booking countdown**     | Live countdown to the next release, final-hour seconds, and one-tap **Add to Google Calendar**                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 🪔 **Festivals**             | TTD's monthly festival list (English + TTD's own Telugu names) with heavy-rush days marked and a warning banner 14 days ahead                                                                                                                                                                                                                                                                                                                                                                          |
+| ℹ️ **Pilgrim tips**          | Dress code, ID proof, mobiles & bags, laddu prasadam, before-you-go checklist                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 📝 **Booking helper**        | Save family members once (stored only on your computer). On TTD's pilgrim-details page, tap **Fill with TTD Sahayak** and pick who's travelling. Fields are recognised by their labels, so it keeps working when TTD renames them. Where TTD allows it, fields fill automatically; where TTD only accepts real typing, a guided card copies each value and jumps to its box — you just press ⌘V / Ctrl+V, and the right dropdown option glows. Never clicks Continue/Pay, never touches captcha or OTP |
+| 🎫 **Ticket wallet**         | On TTD's Booking History, tap **Save to TTD Sahayak** on a booking (or add one by hand). Your next darshan shows in the popup, with reminders the evening before (7 PM) and 2 hours before, plus a before-you-go checklist                                                                                                                                                                                                                                                                             |
+| 🗓 **Slot summary**           | On TTD's slot calendars, a small card lists the dates that are Available, Filling fast and Not released yet — tap a date to jump to it                                                                                                                                                                                                                                                                                                                                                                 |
+| ✅ **Release-day readiness** | The booking-release reminder and the countdown card show whether you're logged in to TTD and how many pilgrims are saved, so you're ready before the quota opens                                                                                                                                                                                                                                                                                                                                       |
+| 💾 **Backup & share**        | Export your pilgrims and tickets to a file and import them on another computer or a family member's Chrome                                                                                                                                                                                                                                                                                                                                                                                             |
+| 💬 **Share**                 | Send today's crowd status to WhatsApp in your language                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 🌐 **For everyone**          | 5 languages, Auto / Light / Dark theme, large-text mode, reduced-motion support                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 <p align="center">
   <img src="store-assets/2-updates.png" width="400" alt="Booking updates and countdown" />
@@ -66,12 +66,12 @@ After editing code, click 🔄 **Reload** on the extension card.
 
 TTD Sahayak only reads **public** information published by TTD. It has no server of its own.
 
-| Source | Used for | How |
-| --- | --- | --- |
-| [news.tirumala.org](https://news.tirumala.org/category/darshan/) — *Darshan News* | Daily bulletin: compartments, darshan time, pilgrims, laddus, hundi | WordPress REST API (`/wp-json/wp/v2/posts?categories=2`) |
-| news.tirumala.org — monthly press release | "Important festivals in Tirumala in &lt;month&gt;" | WordPress REST API search + parser |
-| [ttdevasthanams.ap.gov.in](https://ttdevasthanams.ap.gov.in/home/dashboard) | "Latest Updates" booking announcements and release times | Portal CMS (`/cms/api/universal-latest-updates`) |
-| [tirumala.org](https://www.tirumala.org/) | Free SSD token running slot and balance | Home page text |
+| Source                                                                            | Used for                                                            | How                                                      |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------- |
+| [news.tirumala.org](https://news.tirumala.org/category/darshan/) — _Darshan News_ | Daily bulletin: compartments, darshan time, pilgrims, laddus, hundi | WordPress REST API (`/wp-json/wp/v2/posts?categories=2`) |
+| news.tirumala.org — monthly press release                                         | "Important festivals in Tirumala in &lt;month&gt;"                  | WordPress REST API search + parser                       |
+| [ttdevasthanams.ap.gov.in](https://ttdevasthanams.ap.gov.in/home/dashboard)       | "Latest Updates" booking announcements and release times            | Portal CMS (`/cms/api/universal-latest-updates`)         |
+| [tirumala.org](https://www.tirumala.org/)                                         | Free SSD token running slot and balance                             | Home page text                                           |
 
 TTD's figures are **estimates at the time of their update** (usually 7–9 AM). The extension checks every 30 minutes by default.
 
@@ -126,12 +126,12 @@ CI runs `lint`, `format:check` and `test` on every push and pull request.
 
 Everything personal lives in [`src/config.js`](src/config.js):
 
-| Setting | Purpose |
-| --- | --- |
-| `CONTACT_EMAIL`, `GITHUB_REPO`, `LINKEDIN` | Contact screen and footer links |
-| `UPI_ID`, `UPI_QR_IMAGE` | Support screen (QR lives in `assets/upi-qr.png`) |
-| `STORE_URL` | Chrome Web Store link — enables the link in shared messages and the one-time "Rate us" card |
-| `FESTIVALS` | Optional extra festival dates (the monthly TTD list is read automatically) |
+| Setting                                    | Purpose                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `CONTACT_EMAIL`, `GITHUB_REPO`, `LINKEDIN` | Contact screen and footer links                                                             |
+| `UPI_ID`, `UPI_QR_IMAGE`                   | Support screen (QR lives in `assets/upi-qr.png`)                                            |
+| `STORE_URL`                                | Chrome Web Store link — enables the link in shared messages and the one-time "Rate us" card |
+| `FESTIVALS`                                | Optional extra festival dates (the monthly TTD list is read automatically)                  |
 
 ### Adding or fixing a translation
 

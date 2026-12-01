@@ -24,12 +24,26 @@
       <section class="card">
         <h2 data-i18n="pl_contact"></h2>
         <form id="contact-form" class="grid" novalidate>
-          <label class="field"><span data-i18n="pl_email"></span><input name="email" type="email" autocomplete="email" /></label>
-          <label class="field"><span data-i18n="pl_city"></span><input name="city" autocomplete="address-level2" /></label>
-          <label class="field"><span data-i18n="pl_state"></span><input name="state" autocomplete="address-level1" /></label>
-          <label class="field"><span data-i18n="pl_country"></span><input name="country" autocomplete="country-name" /></label>
-          <label class="field"><span data-i18n="pl_pincode"></span><input name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" /></label>
-          <div class="actions"><button class="btn primary" type="submit" data-i18n="pl_save"></button><span class="saved" id="contact-saved"></span></div>
+          <label class="field"
+            ><span data-i18n="pl_email"></span><input name="email" type="email" autocomplete="email"
+          /></label>
+          <label class="field"
+            ><span data-i18n="pl_city"></span><input name="city" autocomplete="address-level2"
+          /></label>
+          <label class="field"
+            ><span data-i18n="pl_state"></span><input name="state" autocomplete="address-level1"
+          /></label>
+          <label class="field"
+            ><span data-i18n="pl_country"></span><input name="country" autocomplete="country-name"
+          /></label>
+          <label class="field"
+            ><span data-i18n="pl_pincode"></span
+            ><input name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code"
+          /></label>
+          <div class="actions">
+            <button class="btn primary" type="submit" data-i18n="pl_save"></button
+            ><span class="saved" id="contact-saved"></span>
+          </div>
         </form>
       </section>
 
@@ -61,7 +75,9 @@
               <option value="Voter ID" data-i18n="pl_voter"></option>
             </select>
           </label>
-          <label class="field"><span data-i18n="pl_idnum"></span><input name="idNumber" autocomplete="off" spellcheck="false" /></label>
+          <label class="field"
+            ><span data-i18n="pl_idnum"></span><input name="idNumber" autocomplete="off" spellcheck="false"
+          /></label>
           <div class="actions">
             <button class="btn primary" type="submit" data-i18n="pl_save"></button>
             <button class="btn" type="button" id="cancel" data-i18n="pl_cancel"></button>
@@ -80,11 +96,17 @@
         <p id="tk-empty" class="empty" data-i18n="tk_empty" hidden></p>
 
         <form id="tk-form" class="grid editor" novalidate hidden>
-          <label class="field"><span data-i18n="tk_no"></span><input name="no" autocomplete="off" spellcheck="false" /></label>
-          <label class="field"><span data-i18n="tk_service"></span><input name="service" placeholder="Special Entry Darshan" /></label>
+          <label class="field"
+            ><span data-i18n="tk_no"></span><input name="no" autocomplete="off" spellcheck="false"
+          /></label>
+          <label class="field"
+            ><span data-i18n="tk_service"></span><input name="service" placeholder="Special Entry Darshan"
+          /></label>
           <label class="field"><span data-i18n="tk_when"></span><input name="when" type="datetime-local" /></label>
           <label class="field"><span data-i18n="tk_place"></span><input name="place" placeholder="ATC circle" /></label>
-          <label class="field"><span data-i18n="tk_pilgrims"></span><input name="pilgrims" type="number" min="1" max="20" /></label>
+          <label class="field"
+            ><span data-i18n="tk_pilgrims"></span><input name="pilgrims" type="number" min="1" max="20"
+          /></label>
           <div class="actions">
             <button class="btn primary" type="submit" data-i18n="pl_save"></button>
             <button class="btn" type="button" id="tk-cancel" data-i18n="pl_cancel"></button>
