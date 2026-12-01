@@ -9,13 +9,13 @@ export const DEFAULT_SETTINGS = {
   releaseReminders: true, // remind before a quota opens
   leadMinutes: 15, // how long before release to remind
   bigText: false,
-  theme: "auto", // auto | light | dark          // large text mode
+  theme: 'auto', // auto | light | dark          // large text mode
   onboarded: false, // first-run welcome screen shown?
-  lang: "", // '' = follow browser language; en | te | ta | hi | kn
+  lang: '' // '' = follow browser language; en | te | ta | hi | kn
 };
 
 export async function getSettings() {
-  const { settings } = await chrome.storage.sync.get("settings");
+  const { settings } = await chrome.storage.sync.get('settings');
   return { ...DEFAULT_SETTINGS, ...(settings || {}) };
 }
 

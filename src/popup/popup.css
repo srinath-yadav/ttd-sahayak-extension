@@ -20,7 +20,7 @@
 :root {
   color-scheme: light;
 }
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   --bg: #15100c;
   --surface: #211a14;
   --ink: #f4ece3;
@@ -30,7 +30,7 @@
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme='light']) {
     --bg: #15100c;
     --surface: #211a14;
     --ink: #f4ece3;
@@ -55,12 +55,12 @@ body {
     13px/1.45 Inter,
     system-ui,
     -apple-system,
-    "Segoe UI",
-    "Noto Sans Telugu",
-    "Noto Sans Tamil",
-    "Noto Sans Devanagari",
-    "Noto Sans Kannada",
-    "Nirmala UI",
+    'Segoe UI',
+    'Noto Sans Telugu',
+    'Noto Sans Tamil',
+    'Noto Sans Devanagari',
+    'Noto Sans Kannada',
+    'Nirmala UI',
     sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -109,17 +109,8 @@ h2 {
   justify-content: space-between;
   padding: 14px 16px 40px;
   background:
-    radial-gradient(
-      90% 120% at 15% 0%,
-      rgba(255, 196, 90, 0.55) 0%,
-      transparent 55%
-    ),
-    linear-gradient(
-      135deg,
-      var(--saffron) 0%,
-      var(--saffron-deep) 45%,
-      var(--maroon) 100%
-    );
+    radial-gradient(90% 120% at 15% 0%, rgba(255, 196, 90, 0.55) 0%, transparent 55%),
+    linear-gradient(135deg, var(--saffron) 0%, var(--saffron-deep) 45%, var(--maroon) 100%);
   color: #fff;
 }
 .brand {
@@ -151,12 +142,7 @@ h2 {
   inset: -10px;
   border-radius: 50%;
   z-index: 0;
-  background: radial-gradient(
-    circle,
-    rgba(255, 214, 120, 0.75) 0%,
-    rgba(255, 170, 60, 0.35) 45%,
-    transparent 70%
-  );
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.75) 0%, rgba(255, 170, 60, 0.35) 45%, transparent 70%);
   animation: glow 3.2s ease-in-out infinite;
 }
 /* Rotating golden prabhavali ring */
@@ -372,22 +358,22 @@ main {
   overflow: hidden;
 }
 .rush-card::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0 0 auto;
   height: 4px;
   background: var(--level);
 }
-.rush-card[data-level="light"] {
+.rush-card[data-level='light'] {
   --level: var(--light);
 }
-.rush-card[data-level="moderate"] {
+.rush-card[data-level='moderate'] {
   --level: var(--moderate);
 }
-.rush-card[data-level="heavy"] {
+.rush-card[data-level='heavy'] {
   --level: var(--heavy);
 }
-.rush-card[data-level="very-heavy"] {
+.rush-card[data-level='very-heavy'] {
   --level: var(--very-heavy);
 }
 
@@ -405,10 +391,10 @@ main {
   stroke: var(--line);
   transition: stroke 0.3s;
 }
-.rush-card[data-level="light"] .seg.light,
-.rush-card[data-level="moderate"] .seg.moderate,
-.rush-card[data-level="heavy"] .seg.heavy,
-.rush-card[data-level="very-heavy"] .seg.very-heavy {
+.rush-card[data-level='light'] .seg.light,
+.rush-card[data-level='moderate'] .seg.moderate,
+.rush-card[data-level='heavy'] .seg.heavy,
+.rush-card[data-level='very-heavy'] .seg.very-heavy {
   stroke: var(--level);
 }
 .seg.light {
@@ -430,16 +416,16 @@ main {
   transform: rotate(0deg);
   transition: transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
-.rush-card[data-level="light"] .needle {
+.rush-card[data-level='light'] .needle {
   transform: rotate(22.5deg);
 }
-.rush-card[data-level="moderate"] .needle {
+.rush-card[data-level='moderate'] .needle {
   transform: rotate(67.5deg);
 }
-.rush-card[data-level="heavy"] .needle {
+.rush-card[data-level='heavy'] .needle {
   transform: rotate(112.5deg);
 }
-.rush-card[data-level="very-heavy"] .needle {
+.rush-card[data-level='very-heavy'] .needle {
   transform: rotate(157.5deg);
 }
 .rush-label {
@@ -575,16 +561,11 @@ main {
   padding: 14px 16px;
   border-radius: var(--radius);
   color: #fff;
-  background: linear-gradient(
-    135deg,
-    var(--saffron) 0%,
-    var(--saffron-deep) 50%,
-    var(--maroon) 100%
-  );
+  background: linear-gradient(135deg, var(--saffron) 0%, var(--saffron-deep) 50%, var(--maroon) 100%);
   box-shadow: var(--shadow);
 }
 .next-card::after {
-  content: "";
+  content: '';
   position: absolute;
   right: -30px;
   top: -30px;
@@ -657,7 +638,7 @@ main {
   box-shadow: var(--shadow);
 }
 .timeline li::before {
-  content: "";
+  content: '';
   position: absolute;
   left: -21px;
   top: 14px;
@@ -726,11 +707,11 @@ main {
   display: none;
 }
 .all summary::before {
-  content: "▸ ";
+  content: '▸ ';
   color: var(--muted);
 }
 .all[open] summary::before {
-  content: "▾ ";
+  content: '▾ ';
 }
 .plain-list {
   list-style: none;
@@ -821,7 +802,7 @@ main {
   transition: background 0.2s;
 }
 .switch span::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 3px;
   left: 3px;
@@ -1149,11 +1130,7 @@ body.big {
   inset: 0;
   z-index: 50;
   overflow: auto;
-  background: linear-gradient(
-    180deg,
-    rgba(110, 20, 20, 0.55),
-    rgba(20, 10, 5, 0.65)
-  );
+  background: linear-gradient(180deg, rgba(110, 20, 20, 0.55), rgba(20, 10, 5, 0.65));
   backdrop-filter: blur(3px);
   display: grid;
   place-items: center;
@@ -1301,7 +1278,7 @@ body.big {
   }
 }
 .tag.open::before {
-  content: "";
+  content: '';
   display: inline-block;
   width: 6px;
   height: 6px;
@@ -1373,16 +1350,11 @@ body.big {
 }
 /* soft shine sweeping across each tile once */
 .stat::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    110deg,
-    transparent 30%,
-    rgba(255, 230, 170, 0.35) 50%,
-    transparent 70%
-  );
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 230, 170, 0.35) 50%, transparent 70%);
   transform: translateX(-120%);
   animation: shine 1.2s ease-out 0.6s 1 both;
 }
@@ -1678,19 +1650,12 @@ body.big {
   box-shadow: 0 6px 20px rgba(60, 30, 10, 0.15);
 }
 .qr-frame::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: -3px;
   border-radius: 20px;
   z-index: -1;
-  background: conic-gradient(
-    from 0deg,
-    #fff3c4,
-    #f6c453,
-    #b9770c,
-    #f6c453,
-    #fff3c4
-  );
+  background: conic-gradient(from 0deg, #fff3c4, #f6c453, #b9770c, #f6c453, #fff3c4);
   animation: spin 8s linear infinite;
 }
 .qr-frame img {
@@ -1824,7 +1789,7 @@ body.big {
     transform 0.15s;
 }
 .week .tip::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 100%;
   left: 50%;
@@ -1985,7 +1950,7 @@ body.big {
   background: linear-gradient(135deg, #fde68a, #fdba74);
 }
 .banner.fest::before {
-  content: "🪔";
+  content: '🪔';
 }
 .banner.stale {
   color: #92400e;
@@ -1993,9 +1958,9 @@ body.big {
   border: 1px solid color-mix(in srgb, #f59e0b 45%, transparent);
 }
 .banner.stale::before {
-  content: "⏳";
+  content: '⏳';
 }
-:root[data-theme="dark"] .banner.fest {
+:root[data-theme='dark'] .banner.fest {
   color: #3b0a0a;
 }
 

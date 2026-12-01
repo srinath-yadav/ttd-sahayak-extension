@@ -1,1 +1,23 @@
-{"type":"module"}
+{
+  "name": "ttd-sahayak",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unofficial Chrome extension for Tirumala pilgrims",
+  "scripts": {
+    "test": "node test/parse.test.mjs && node test/updates.test.mjs && node test/ssd.test.mjs && node test/festivals.test.mjs",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm test",
+    "zip": "rm -f ttd-sahayak-store.zip && zip -r ttd-sahayak-store.zip manifest.json src icons/swamy*.png assets/swamy-128.png assets/upi-qr.png -x '*.DS_Store'"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-prettier": "^10.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.0.0"
+  }
+}
