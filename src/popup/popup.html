@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>TTD Sahayak</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>TTD Sahayak</h1>
+    <nav class="tabs">
+      <button data-tab="crowd" class="active">Crowd</button>
+      <button data-tab="updates">Updates</button>
+      <button data-tab="settings">⚙</button>
+    </nav>
+  </header>
+
+  <!-- Crowd -->
+  <section id="tab-crowd" class="tab active">
+    <p id="updated" class="muted">–</p>
+    <div class="cards">
+      <div class="card"><span class="label">Waiting compartments</span><span id="comps" class="value">–</span></div>
+      <div class="card"><span class="label">Sarva Darshan time</span><span id="hours" class="value">–</span></div>
+      <div class="card"><span class="label">Pilgrims (prev. day)</span><span id="pilgrims" class="value">–</span></div>
+      <div class="card"><span class="label">Laddu sale</span><span id="laddu" class="value">–</span></div>
+    </div>
+    <p id="verdict" class="verdict"></p>
+    <footer>
+      <button id="refresh">Refresh</button>
+      <button id="test">Test alert</button>
+      <a id="source" target="_blank" rel="noopener">Source</a>
+    </footer>
+  </section>
+
+  <!-- Updates -->
+  <section id="tab-updates" class="tab">
+    <h2>Upcoming releases</h2>
+    <ul id="upcoming" class="list"></ul>
+    <h2>All updates</h2>
+    <ul id="all-updates" class="list"></ul>
+  </section>
+
+  <!-- Settings -->
+  <section id="tab-settings" class="tab">
+    <form id="settings">
+      <fieldset>
+        <legend>Crowd alerts</legend>
+        <label><input type="checkbox" name="crowdAlerts" /> On</label>
+        <label>Alert at ≤ <input type="number" name="maxCompartments" min="0" max="40" /> compartments</label>
+        <label>Darshan time from <input type="number" name="minHours" min="0" max="48" /> to under
+          <input type="number" name="maxHours" min="1" max="48" /> h</label>
+      </fieldset>
+      <fieldset>
+        <legend>Booking updates</legend>
+        <label><input type="checkbox" name="updateAlerts" /> Notify on new TTD updates</label>
+        <label><input type="checkbox" name="releaseReminders" /> Remind
+          <input type="number" name="leadMinutes" min="1" max="180" /> min before a quota opens</label>
+      </fieldset>
+      <label>Check every <input type="number" name="pollMinutes" min="15" max="240" /> minutes</label>
+      <button type="submit">Save</button>
+      <span id="saved" class="muted"></span>
+    </form>
+    <p class="muted disclaimer">Unofficial helper — not affiliated with Tirumala Tirupati Devasthanams. Always confirm on the official TTD portal.</p>
+  </section>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

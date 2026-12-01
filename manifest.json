@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "TTD Sahayak",
+  "short_name": "TTD Sahayak",
+  "version": "0.2.0",
+  "description": "Tirumala crowd alerts, TTD booking updates and quick form filling for pilgrims.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "TTD Sahayak",
+    "default_popup": "src/popup/popup.html"
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": ["alarms", "notifications", "storage"],
+  "host_permissions": [
+    "https://news.tirumala.org/*",
+    "https://ttdevasthanams.ap.gov.in/*",
+    "https://www.tirumala.org/*"
+  ]
+}
