@@ -65,6 +65,12 @@
         <p id="empty" class="empty" data-i18n="pl_empty" hidden></p>
 
         <form id="pilgrim-form" class="grid editor" novalidate hidden>
+          <div class="scan wide">
+            <button type="button" id="scan-btn" class="btn" data-i18n="scan_btn"></button>
+            <input type="file" id="scan-file" accept="image/*" hidden />
+            <small class="scan-note">🔒 <span data-i18n="scan_note"></span></small>
+            <p id="scan-msg" class="scan-msg" role="status" hidden></p>
+          </div>
           <label class="field wide"><span data-i18n="pl_name"></span><input name="name" autocomplete="off" /></label>
           <label class="field"><span data-i18n="pl_dob"></span><input name="dob" type="date" /></label>
           <label class="field">

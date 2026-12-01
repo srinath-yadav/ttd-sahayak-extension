@@ -119,6 +119,24 @@ export async function addTicket(ticket) {
   return i < 0;
 }
 
+// Google Calendar link for a saved ticket: 2 hours from the darshan/reporting time
+export function ticketCalendarUrl(tk, { title, details }) {
+  const z = (ts) =>
+    new Date(ts)
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d{3}/, '');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${z(tk.at)}/${z(tk.at + 2 * 3600_000)}`,
+    details,
+    ctz: 'Asia/Kolkata'
+  });
+  if (tk.place) params.set('location', `${tk.place}, Tirumala`);
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
+
 // Upcoming = not more than 6 hours past its time
 export const upcoming = (list, now = Date.now()) =>
   list.filter((t) => t.at > now - 6 * 3600_000).sort((a, b) => a.at - b.at);

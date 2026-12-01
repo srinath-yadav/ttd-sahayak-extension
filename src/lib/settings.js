@@ -2,6 +2,7 @@ import { hoursRangeError } from './rules.js';
 
 export const DEFAULT_SETTINGS = {
   dailySummary: true, // one morning summary notification
+  weeklySummary: true, // Sunday-evening digest: last week's crowd + next week's releases
   crowdAlerts: true,
   maxCompartments: 10, // alert when waiting compartments are at or below this
   minHours: 4, // alert when Sarva Darshan time falls in [minHours, maxHours)

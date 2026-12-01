@@ -16,7 +16,7 @@ export function mergeHistory(old = [], fresh = [], keep = HISTORY_KEEP) {
 export const weekdayOf = (ymd) => new Date(`${ymd}T12:00:00Z`).getUTCDay();
 
 // Hours a bulletin reports; "all compartments full" with no hours counts as a long wait
-const waitOf = (d) => d?.darshanHours?.max ?? (d?.compartmentsFull ? 24 : null);
+export const waitOf = (d) => d?.darshanHours?.max ?? (d?.compartmentsFull ? 24 : null);
 
 export function weekdayStats(history = []) {
   const stats = Array.from({ length: 7 }, () => ({ sum: 0, n: 0 }));

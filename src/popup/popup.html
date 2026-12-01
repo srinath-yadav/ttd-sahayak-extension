@@ -129,6 +129,11 @@
       <div id="offline-banner" class="banner offline" role="status" hidden></div>
       <!-- Crowd -->
       <section id="tab-crowd" class="tab active">
+        <div id="whats-new" class="whats-new" role="status" hidden>
+          <strong id="wn-title"></strong>
+          <ul id="wn-list"></ul>
+          <button type="button" id="wn-close" class="pill-btn gold" data-i18n="wn_close"></button>
+        </div>
         <button id="ticket-card" class="ticket-card" type="button" hidden>
           <span class="tk-badge"><b id="tk-day"></b><small id="tk-mon"></small></span>
           <span class="tk-text">
@@ -480,6 +485,13 @@
                 <p class="muted" data-i18n="daily_summary_sub"></p>
               </div>
               <label class="switch"><input type="checkbox" name="dailySummary" /><span></span></label>
+            </div>
+            <div class="row">
+              <div>
+                <strong data-i18n="weekly_summary"></strong>
+                <p class="muted" data-i18n="weekly_summary_sub"></p>
+              </div>
+              <label class="switch"><input type="checkbox" name="weeklySummary" /><span></span></label>
             </div>
           </div>
 

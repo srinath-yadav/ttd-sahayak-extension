@@ -43,5 +43,8 @@
       "resources": ["assets/swamy-128.png", "src/lib/tickets.js"],
       "matches": ["https://ttdevasthanams.ap.gov.in/*"]
     }
-  ]
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
 }

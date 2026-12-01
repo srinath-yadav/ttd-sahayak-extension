@@ -1,7 +1,8 @@
 import { getSettings } from '../lib/settings.js';
 import { resolveLang, t } from '../lib/i18n.js';
 import { loadBooking, saveBooking, validatePilgrim, validateContact, ageFrom, maskId } from '../lib/pilgrims.js';
-import { loadTickets, saveTickets, validateTicket } from '../lib/tickets.js';
+import { loadTickets, saveTickets, validateTicket, ticketCalendarUrl } from '../lib/tickets.js';
+import { parseIdText } from '../lib/idscan.js';
 
 const $ = (id) => document.getElementById(id);
 let lang = 'en';
@@ -104,6 +105,8 @@ function openEditor(p = null) {
   editingId = p?.id ?? null;
   f.reset();
   showErrors(f, {});
+  scanMsg('');
+  f.querySelectorAll('.scanned').forEach((el) => el.classList.remove('scanned'));
   if (p) for (const k of ['name', 'dob', 'gender', 'idType', 'idNumber']) f.elements[k].value = p[k] ?? '';
   f.hidden = false;
   f.elements.name.focus();
@@ -111,6 +114,70 @@ function openEditor(p = null) {
 }
 
 $('add').addEventListener('click', () => openEditor());
+
+/* ---------- Scan an ID photo (on-device OCR; the image is never stored or sent) ---------- */
+const OCR = (p) => chrome.runtime.getURL(`src/vendor/tesseract/${p}`);
+const FIELD_LABEL = { name: 'pl_name', dob: 'pl_dob', gender: 'pl_gender', idNumber: 'pl_idnum' };
+
+function scanMsg(text, kind = '') {
+  const el = $('scan-msg');
+  el.hidden = !text;
+  el.textContent = text;
+  el.className = `scan-msg ${kind}`.trim();
+}
+
+async function readCard(file) {
+  const { default: Tesseract } = await import('../vendor/tesseract/tesseract.esm.min.js');
+  const worker = await Tesseract.createWorker('eng', 1, {
+    workerPath: OCR('worker.min.js'),
+    corePath: OCR('core'),
+    langPath: OCR('lang'),
+    workerBlobURL: false,
+    cacheMethod: 'none', // nothing written to IndexedDB
+    logger: (m) => {
+      if (m.status === 'recognizing text') scanMsg(tr('scan_loading', { p: Math.round(m.progress * 100) }), 'busy');
+    }
+  });
+  try {
+    const { data } = await worker.recognize(file);
+    return data.text;
+  } finally {
+    await worker.terminate();
+  }
+}
+
+$('scan-btn').addEventListener('click', () => $('scan-file').click());
+$('scan-file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = ''; // forget the file; it is never kept
+  if (!file) return;
+  const f = $('pilgrim-form');
+  $('scan-btn').disabled = true;
+  scanMsg(tr('scan_loading', { p: 0 }), 'busy');
+  let found;
+  try {
+    found = parseIdText(await readCard(file));
+  } catch (err) {
+    console.warn('[TTD Sahayak] scan failed', err);
+    scanMsg(tr('scan_fail'), 'bad');
+    return;
+  } finally {
+    $('scan-btn').disabled = false;
+  }
+  // Fill only what was found; the pilgrim checks everything and presses Save
+  const filled = [];
+  if (found.idType) f.elements.idType.value = found.idType;
+  for (const k of ['name', 'dob', 'gender', 'idNumber']) {
+    if (!found[k]) continue;
+    f.elements[k].value = found[k];
+    f.elements[k].closest('.field')?.classList.add('scanned');
+    filled.push(tr(FIELD_LABEL[k]));
+  }
+  const notes = [];
+  if (filled.length) notes.push(tr('scan_done', { f: filled.join(', ') }));
+  if (found.yob) notes.push(tr('scan_yob', { y: found.yob }));
+  scanMsg(notes.join(' ') || tr('scan_none'), filled.length ? 'ok' : 'bad');
+});
 $('cancel').addEventListener('click', () => {
   $('pilgrim-form').hidden = true;
   editingId = null;
@@ -190,7 +257,19 @@ function renderTickets() {
         await saveTickets(tickets);
         renderTickets();
       });
-      li.append(date, who, del);
+      if (tk.at >= now - 6 * 3600_000) {
+        const cal = Object.assign(document.createElement('a'), {
+          className: 'btn small',
+          textContent: tr('tk_cal'),
+          target: '_blank',
+          rel: 'noopener',
+          href: ticketCalendarUrl(tk, {
+            title: tr('tk_cal_title', { s: tk.service || 'TTD' }),
+            details: tr('tk_cal_details', { no: tk.no })
+          })
+        });
+        li.append(date, who, cal, del);
+      } else li.append(date, who, del);
       return li;
     })
   );

@@ -4,6 +4,7 @@ import { LANGS, resolveLang, t, reasonText, formatTime, localeFor } from '../lib
 import { getWeather, weatherInfo, COLD_BELOW } from '../lib/weather.js';
 import { SERVICES, serviceOf, parseWatchWords, matchesWatch } from '../lib/updates.js';
 import { packingList } from '../lib/packing.js';
+import { notesSince } from '../lib/whatsnew.js';
 import { bestDays, MIN_DAYS } from '../lib/planner.js';
 import {
   CONTACT_EMAIL,
@@ -26,6 +27,13 @@ const h = (tag, props = {}, ...kids) => {
   return node;
 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Restart an element's CSS animation (e.g. after its text changes)
+const replay = (el) => {
+  if (reducedMotion || !el) return;
+  el.style.animation = 'none';
+  void el.offsetWidth; // force a reflow so the animation starts again
+  el.style.animation = '';
+};
 
 let lang = 'en';
 const cache = {
@@ -113,6 +121,7 @@ async function setLang(code) {
   renderWatchState();
   renderPacking();
   renderOffline();
+  whatsNewRender?.();
 }
 
 /* ---------- Tabs ---------- */
@@ -352,6 +361,30 @@ async function maybeShowRate() {
   $('rate-go').addEventListener('click', done);
   $('rate-later').addEventListener('click', done);
 }
+
+/* ---------- What's new (after an update; a fresh install gets the welcome screen) ---------- */
+async function maybeShowWhatsNew() {
+  const current = chrome.runtime.getManifest().version;
+  const { seenVersion } = await chrome.storage.local.get('seenVersion');
+  const notes = notesSince(seenVersion, current);
+  if (!notes.length) {
+    if (seenVersion !== current) await chrome.storage.local.set({ seenVersion: current });
+    return;
+  }
+  const show = () => {
+    $('wn-title').textContent = tr('wn_title', { v: notes[0].version });
+    $('wn-list').replaceChildren(...notes.flatMap((n) => n.keys).map((k) => h('li', { textContent: tr(k) })));
+  };
+  show();
+  $('whats-new').hidden = false;
+  whatsNewRender = show;
+  $('wn-close').addEventListener('click', async () => {
+    $('whats-new').hidden = true;
+    whatsNewRender = null;
+    await chrome.storage.local.set({ seenVersion: current });
+  });
+}
+let whatsNewRender = null; // re-run on language change while the card is open
 
 /* ---------- Toast ---------- */
 let toastTimer;
@@ -717,7 +750,7 @@ function applyTheme(theme = 'auto') {
 function renderServiceChoices(muted = []) {
   const off = new Set(muted);
   $('svc-list').replaceChildren(
-    ...SERVICES.map((key) => {
+    ...SERVICES.map((key, i) => {
       const box = h('input', { type: 'checkbox', checked: !off.has(key) });
       box.dataset.svc = key;
       box.addEventListener('change', async () => {
@@ -726,7 +759,9 @@ function renderServiceChoices(muted = []) {
           .map((i) => i.dataset.svc);
         await saveSettings({ muteServices });
       });
-      return h('label', {}, box, h('span', { textContent: tr(`svc_${key}`) }));
+      const label = h('label', {}, box, h('span', { textContent: tr(`svc_${key}`) }));
+      label.style.setProperty('--i', i); // staggered entrance
+      return label;
     })
   );
 }
@@ -752,6 +787,7 @@ function checkNumbers(f) {
 
 function renderWatchState(words = cache.watchWords) {
   $('watch-state').textContent = words.length ? tr('watch_on', { w: words.join(', ') }) : tr('watch_all');
+  replay($('watch-state'));
 }
 
 function setupWatch(words) {
@@ -791,11 +827,13 @@ function loadForm(s) {
     const { values, errors } = checkNumbers(f);
     const bad = Object.keys(NUMBER_LIMITS).find((k) => errors[k]);
     if (bad) {
+      Object.keys(errors).forEach((k) => replay(f.elements[k])); // nudge every wrong box again
       f.elements[bad].focus();
       return;
     }
     await saveSettings({
       dailySummary: f.elements.dailySummary.checked,
+      weeklySummary: f.elements.weeklySummary.checked,
       crowdAlerts: f.elements.crowdAlerts.checked,
       updateAlerts: f.elements.updateAlerts.checked,
       releaseReminders: f.elements.releaseReminders.checked,
@@ -1050,4 +1088,5 @@ renderTicket();
 renderReady();
 renderWeather();
 maybeShowRate();
+maybeShowWhatsNew();
 refreshAll();

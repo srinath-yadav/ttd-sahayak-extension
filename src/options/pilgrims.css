@@ -257,3 +257,252 @@ main {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Scan an ID photo ---------- */
+.scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in srgb, var(--saffron) 45%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--saffron) 5%, var(--surface));
+}
+.scan-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+.scan-msg {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.scan-msg.ok {
+  color: var(--good);
+}
+.scan-msg.bad {
+  color: var(--bad);
+}
+.field.scanned input,
+.field.scanned select {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+/* =====================================================================
+   Motion — matches the popup: springy rise / tileIn, short stagger,
+   all off under prefers-reduced-motion (end of block).
+   ===================================================================== */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes nudge {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes scanGlow {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent);
+  }
+}
+@keyframes shimmerText {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Swamy logo floats gently in the header */
+.hero .logo {
+  animation: bob 3.6s ease-in-out infinite;
+}
+
+/* Sections rise in one after another */
+main > .note,
+main > .card {
+  animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+main > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+main > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+main > :nth-child(4) {
+  animation-delay: 0.15s;
+}
+main > :nth-child(n + 5) {
+  animation-delay: 0.2s;
+}
+
+/* List rows (pilgrims, tickets) */
+.list li {
+  animation: tileIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s,
+    border-color 0.18s;
+}
+.list li:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.list li:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.list li:nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+.list li:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--saffron) 35%, var(--line));
+  box-shadow: 0 6px 16px rgba(60, 30, 10, 0.08);
+}
+
+/* Editors open with a rise */
+.editor:not([hidden]) {
+  animation: rise 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+/* Buttons: lift on hover, press on click; primary gets a light sweep */
+.btn {
+  transition:
+    transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    box-shadow 0.15s,
+    filter 0.15s;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(60, 30, 10, 0.12);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+.btn.primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  transform: translateX(-110%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.btn.primary:hover::after {
+  transform: translateX(110%);
+}
+
+/* Validation: the wrong field nudges, its message fades in */
+.field.invalid input,
+.field.invalid select {
+  animation: nudge 0.35s ease-in-out;
+}
+.field .err {
+  animation: fade 0.25s ease-out;
+}
+.saved:not(:empty),
+.scan-msg:not([hidden]) {
+  animation: fade 0.25s ease-out;
+}
+
+/* ID scan: reading shimmer + spinner on the button, gold glow on filled fields */
+.scan-msg.busy {
+  color: var(--saffron-deep);
+  background: linear-gradient(90deg, var(--saffron-deep) 40%, var(--gold) 50%, var(--saffron-deep) 60%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmerText 1.4s linear infinite;
+}
+#scan-btn:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+#scan-btn:disabled::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.field.scanned input,
+.field.scanned select {
+  animation: scanGlow 0.8s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .logo,
+  main > .note,
+  main > .card,
+  .list li,
+  .editor:not([hidden]),
+  .field.invalid input,
+  .field.invalid select,
+  .field .err,
+  .saved:not(:empty),
+  .scan-msg:not([hidden]),
+  .scan-msg.busy,
+  .field.scanned input,
+  .field.scanned select {
+    animation: none;
+  }
+  #scan-btn:disabled::before {
+    animation: none;
+    border-right-color: currentColor;
+  }
+  .btn,
+  .list li,
+  .btn.primary::after {
+    transition: none;
+  }
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .list li:hover {
+    transform: none;
+  }
+  .btn.primary::after {
+    display: none;
+  }
+}

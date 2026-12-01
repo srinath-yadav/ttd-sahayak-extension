@@ -4,3 +4,4 @@ store-assets
 *.png
 *.svg
 package-lock.json
+src/vendor

@@ -1,6 +1,6 @@
 # TTD Sahayak — Privacy Policy
 
-_Last updated: 1 December 2026 (v1.1 — Booking helper)_
+_Last updated: 1 December 2026 (v1.4 — ID scan, weather, offline mode)_
 
 TTD Sahayak is an **unofficial** browser extension that helps pilgrims follow the crowd and booking news for Tirumala. It is not made by or affiliated with Tirumala Tirupati Devasthanams (TTD).
 
@@ -17,8 +17,9 @@ The extension saves the following **only in your own browser** (Chrome's extensi
 - **Whether you're logged in to TTD**: a yes/no flag and the time it was seen, read from the TTD page header, used only for the release-day readiness check. No login details, cookies or passwords are ever read.
 - **Backup files** are created only when you press "Export backup" and are saved where you choose. They contain your pilgrims' ID numbers, so keep them private.
 
-- Your settings: language, theme, large-text mode, alert choices and thresholds.
-- A copy of public information it downloaded: TTD's daily darshan bulletin, booking announcements, festival list and free SSD token status — so the popup opens instantly.
+- Your settings: language, theme, large-text mode, alert choices and thresholds, services you muted and words you chose to watch.
+- Your packing-checklist ticks.
+- A copy of public information it downloaded: TTD's daily darshan bulletin (up to 60 days, for the best-day planner), booking announcements, festival list, free SSD token status and today's weather at Tirumala — so the popup opens instantly and still works without a signal.
 - Small bookkeeping values, e.g. which notifications were already shown and the install date.
 
 Your settings may sync between your own Chrome browsers if you have Chrome Sync turned on. This is handled by Google Chrome, not by us.
@@ -34,6 +35,7 @@ The extension only reads **public** pages and feeds from these sites:
 | news.tirumala.org        | TTD's daily darshan bulletin and monthly festival announcements |
 | ttdevasthanams.ap.gov.in | Public "Latest Updates" announcements on the TTD booking portal |
 | www.tirumala.org         | Free Slotted Sarva Darshan (SSD) token status                   |
+| api.open-meteo.com       | Today's weather at Tirumala (a fixed location, not yours)       |
 
 It does not send any of your information to these sites, and it does not read your TTD account, bookings or any other page you visit.
 
@@ -43,9 +45,13 @@ On ttdevasthanams.ap.gov.in, the extension looks at the **pilgrim-details form**
 
 On other TTD pages it only **reads**: the slot calendar (to show the slot summary), your Booking History (to offer "Save to TTD Sahayak") and the page header (to see whether you're logged in). It never clicks, types or books anything there.
 
+## Scanning an ID photo
+
+On the Pilgrims page you can pick a photo of an Aadhaar, passport or Voter ID to fill in a pilgrim's details. The text is read **on your computer** by an OCR engine that ships inside the extension — the photo is **never uploaded, never saved** and is discarded as soon as it has been read. Only the details you then choose to save are kept, as described above. Always check the filled-in details before saving.
+
 ## Links you open
 
-Buttons such as **Share**, **Add to calendar**, **Contact** and **Support** open WhatsApp, Google Calendar, your email app or your UPI app only when you click them. Whatever you send there is between you and those services.
+Buttons such as **Share**, **Add to calendar**, **Contact**, **Support** and the travel links (APSRTC, IRCTC, Airports Authority of India) open WhatsApp, Google Calendar, your email app, your UPI app or those websites only when you click them. Whatever you send there is between you and those services.
 
 ## Support payments
 

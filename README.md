@@ -38,6 +38,8 @@ Crowd & darshan time · booking alerts · ticket reminders · free SSD tokens ·
 | ♿ **Senior, Divyang & travel guide** | Senior citizen / differently-abled darshan rules, free Dharmaratham buses, ghat-road hours and APSRTC fares — only facts from tirumala.org, with source links                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 📶 **Offline mode**                   | No signal on the ghat? The popup keeps the last crowd, updates and tickets on screen and tells you how old they are                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | 🎒 **Packing & travel**               | A packing checklist from today's weather, plus official APSRTC, IRCTC, airport and TTD how-to-reach links                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 📷 **Scan an ID**                     | On the Pilgrims page, pick a photo of an Aadhaar, passport or Voter ID — the details are read on your computer (nothing is uploaded) and filled in for you to check                                                                                                                                                                                                                                                                                                                                                                                               |
+| 🗓 **Weekly summary**                  | Sunday evening: last week's crowd and next week's booking releases; saved tickets can go straight to Google Calendar                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ℹ️ **Pilgrim tips**                   | Dress code, ID proof, mobiles & bags, laddu prasadam, before-you-go checklist                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 📝 **Booking helper**                 | Save family members once — name, age, gender, ID proof, mobile, gothram and address (stored only on your computer). On TTD's pilgrim-details page, tap **Fill with TTD Sahayak** and pick who's travelling. Fields are recognised by their labels, so it keeps working when TTD renames them. Where TTD allows it, fields fill automatically; where TTD only accepts real typing, a guided card copies each value and jumps to its box — you just press ⌘V / Ctrl+V, and the right dropdown option glows. Never clicks Continue/Pay, never touches captcha or OTP |
 | 🎫 **Ticket wallet**                  | On TTD's Booking History, tap **Save to TTD Sahayak** on a booking (or add one by hand). Your next darshan shows in the popup, with reminders the evening before (7 PM) and 2 hours before, plus a before-you-go checklist                                                                                                                                                                                                                                                                                                                                        |
@@ -97,6 +99,7 @@ ttd-sahayak/
 │   ├── content/
 │   │   ├── fill.js          # booking helper on TTD's pilgrim-details page
 │   │   └── ttd.js           # login check, "Save to TTD Sahayak" on Booking History, slot summary
+│   ├── vendor/tesseract/    # on-device OCR (tesseract.js 7, Apache-2.0) — see VERSIONS.md
 │   ├── options/             # Pilgrims page (family details, tickets, backup — all local)
 │   ├── lib/
 │   │   ├── bulletin.js      # TTD daily bulletin fetch + parser
@@ -106,6 +109,9 @@ ttd-sahayak/
 │   │   ├── weather.js       # Tirumala weather (Open-Meteo) + WMO code → condition
 │   │   ├── planner.js       # best-day-to-visit: weekday averages from bulletin history
 │   │   ├── packing.js       # packing checklist from today's weather
+│   │   ├── idscan.js        # ID photo text → pilgrim fields (Verhoeff / MRZ check digits)
+│   │   ├── digest.js        # weekly summary
+│   │   ├── whatsnew.js      # "What's new" notes per version
 │   │   ├── tickets.js       # ticket wallet: TTD date parsing, darshan-day reminders
 │   │   ├── pilgrims.js      # saved pilgrims: validation (Aadhaar/Passport/Voter ID, mobile, gothram), age, masking
 │   │   ├── rules.js         # rush level + alert rules
@@ -118,7 +124,7 @@ ttd-sahayak/
 └── test/                    # parser and rule tests (Node, no dependencies)
 ```
 
-No build step and no runtime dependencies — plain JavaScript modules that Chrome loads directly.
+No build step — plain JavaScript modules that Chrome loads directly. The only third-party code is the vendored OCR engine in `src/vendor/tesseract/` (used only by ID scanning; see its `VERSIONS.md`).
 
 ---
 
@@ -172,7 +178,7 @@ Native speakers: corrections to Tamil, Hindi and Kannada wording are very welcom
 No accounts, no analytics, no tracking. Settings and cached public data stay in your browser.
 Read the full [Privacy Policy](PRIVACY.md).
 
-**Permissions:** `alarms` (periodic checks, reminders) · `notifications` (your alerts) · `storage` (settings, cache and saved pilgrims — local only) · host access to `news.tirumala.org`, `ttdevasthanams.ap.gov.in` and `www.tirumala.org` (public TTD data; on the TTD booking portal also the booking helper, ticket saving and slot summary) · `api.open-meteo.com` (weather only — no personal data is sent).
+**Permissions:** the content security policy adds `'wasm-unsafe-eval'` so the on-device OCR (WebAssembly) can run · `alarms` (periodic checks, reminders) · `notifications` (your alerts) · `storage` (settings, cache and saved pilgrims — local only) · host access to `news.tirumala.org`, `ttdevasthanams.ap.gov.in` and `www.tirumala.org` (public TTD data; on the TTD booking portal also the booking helper, ticket saving and slot summary) · `api.open-meteo.com` (weather only — no personal data is sent).
 
 ---
 
@@ -205,6 +211,10 @@ Read the full [Privacy Policy](PRIVACY.md).
 - [x] Keyword watch — e.g. "Kalyanotsavam": alerts only for announcements that mention your words; matching ones get a ⭐
 - [x] Packing checklist from today's Tirumala weather (warm clothes, umbrella, water), ticks saved
 - [x] Travel links — APSRTC, IRCTC, Tirupati Airport (AAI) and TTD's how-to-reach page
+- [x] Scan an ID photo (Aadhaar, passport, Voter ID) to fill a saved pilgrim — on-device OCR, the photo is never uploaded or kept; Aadhaar numbers are checksum-verified and passport numbers/dates check-digit-verified
+- [x] Add a saved ticket to Google Calendar
+- [x] Weekly summary notification (Sunday evening) — can be turned off in Settings
+- [x] "What's new" card after an update
 
 **Planned**
 

@@ -3,7 +3,7 @@ import globals from 'globals';
 import prettier from 'eslint-config-prettier';
 
 export default [
-  { ignores: ['node_modules/**', 'store-assets/**', '*.zip'] },
+  { ignores: ['node_modules/**', 'store-assets/**', '*.zip', 'src/vendor/**'] },
   js.configs.recommended,
   {
     files: ['src/**/*.js'],

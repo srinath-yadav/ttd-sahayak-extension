@@ -3,9 +3,10 @@ import { evaluateCrowd, rushLevel, hoursLabel } from './lib/rules.js';
 import { getSettings } from './lib/settings.js';
 import { fetchUpdates, wantsAlert } from './lib/updates.js';
 import { mergeHistory } from './lib/planner.js';
+import { digestWeek, weeklyDigest } from './lib/digest.js';
 import { fetchSsd } from './lib/ssd.js';
 import { fetchFestivals } from './lib/festivals.js';
-import { resolveLang, t, reasonText, formatTime } from './lib/i18n.js';
+import { resolveLang, t, reasonText, formatTime, localeFor } from './lib/i18n.js';
 import { loadTickets, reminderTimes, upcoming } from './lib/tickets.js';
 
 const POLL = 'poll';
@@ -109,6 +110,52 @@ async function pollAll() {
   await Promise.allSettled([checkCrowd(), checkUpdates(), checkSsd(), checkFestivals()]).then((r) =>
     r.filter((x) => x.status === 'rejected').forEach((x) => console.warn('[TTD Sahayak]', x.reason))
   );
+  await maybeWeeklySummary().catch((e) => console.warn('[TTD Sahayak]', e));
+}
+
+/* ---------- Weekly summary: Sunday evening, once per week ---------- */
+
+async function maybeWeeklySummary() {
+  const week = digestWeek();
+  const settings = await getSettings();
+  if (!week || !settings.weeklySummary) return;
+  const {
+    lastDigestWeek,
+    history = [],
+    updates = []
+  } = await chrome.storage.local.get(['lastDigestWeek', 'history', 'updates']);
+  if (lastDigestWeek === week) return;
+  const lang = resolveLang(settings.lang);
+  const d = weeklyDigest({ history, updates, settings });
+  const lines = [];
+  if (d.crowd) {
+    const day = new Date(`${d.crowd.quietest.date}T12:00:00+05:30`).toLocaleDateString(localeFor(lang), {
+      weekday: 'long',
+      timeZone: 'Asia/Kolkata'
+    });
+    lines.push(
+      t(lang, 'notif_week_crowd', {
+        h: d.crowd.avg,
+        trend: d.crowd.trend ? t(lang, `week_trend_${d.crowd.trend}`) : '',
+        day: `${day} (${d.crowd.quietest.hours} h)`
+      })
+    );
+  }
+  lines.push(
+    d.releases.first
+      ? t(lang, 'notif_week_rel', {
+          n: d.releases.count,
+          t: d.releases.first.title,
+          when: formatTime(lang, d.releases.first.at)
+        })
+      : t(lang, 'notif_week_norel')
+  );
+  await notify(`week-${week}`, `${TTD_ORIGIN}/home/dashboard`, {
+    title: t(lang, 'notif_week_title'),
+    message: lines.join('\n'),
+    contextMessage: 'TTD Sahayak'
+  });
+  await chrome.storage.local.set({ lastDigestWeek: week });
 }
 
 /* ---------- Free SSD token status (tirumala.org) ---------- */
