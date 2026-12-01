@@ -445,9 +445,16 @@ async function renderCrowd(b, history = cache.history, { quiet = false } = {}) {
   countUp($('laddu'), b.ladduLakh != null ? Math.round(b.ladduLakh * 100000) : null, compact);
   countUp($('hundi'), b.hundiCrore, (v) => `₹${v.toFixed(2)} Cr`);
 
-  $('updated').textContent = tr('updated', {
-    t: formatTime(lang, b.publishedAt)
-  });
+  // TTD posts the bulletin once a day (morning), so say so — otherwise it looks like the data is stuck
+  // Two neat lines on purpose: "DAILY BULLETIN" over the time, so it never wraps mid-phrase
+  $('updated').replaceChildren(
+    h('small', { className: 'upd-label', textContent: tr('bulletin_label') }),
+    h('span', { className: 'upd-time', textContent: formatTime(lang, b.publishedAt) })
+  );
+  const postedToday =
+    new Date(b.publishedAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) ===
+    new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
+  $('updated').title = tr(postedToday ? 'bulletin_next' : 'bulletin_wait');
   $('source').href = b.link;
 
   renderTrend(b, cache.history);

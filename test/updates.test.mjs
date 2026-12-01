@@ -40,6 +40,30 @@ for (const [text, expected] of cases) {
   assert.deepEqual(ev[0], { kind: 'opens', at: ist(expected) }, text);
 }
 
+// Same-day window: "between 10:00 a.m. and 4:00 p.m. on 03.12.2026"
+assert.deepEqual(
+  extractEvents(
+    'Angapradakshinam Seva e-DIP ticket registrations for locals (only) for 05.12.2026 (Saturday) will be available between 10:00 a.m. and 4:00 p.m. on 03.12.2026.'
+  ),
+  [
+    { kind: 'opens', at: ist('2026-12-03T10:00:00') },
+    { kind: 'closes', at: ist('2026-12-03T16:00:00') }
+  ]
+);
+
+// Seva e-DIP: results and the payment deadline ("12 noon")
+assert.deepEqual(
+  extractEvents(
+    'Registration from 18.12.2026 at 10:00 AM till 20.12.2026 at 10:00 AM. Results on 20.12.2026 at 06:00 PM. Selected devotees must complete payment before 12 noon on 22.12.2026.'
+  ),
+  [
+    { kind: 'opens', at: ist('2026-12-18T10:00:00') },
+    { kind: 'closes', at: ist('2026-12-20T10:00:00') },
+    { kind: 'results', at: ist('2026-12-20T18:00:00') },
+    { kind: 'pay', at: ist('2026-12-22T12:00:00') }
+  ]
+);
+
 // Sold-out detection + markdown links
 const done = normalizeUpdate({
   id: 143,

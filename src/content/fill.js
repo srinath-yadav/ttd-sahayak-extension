@@ -46,7 +46,9 @@
       stop: 'Stop',
       skipped: '{n} skipped — please fill those yourself (marked in orange).',
       pilgrim: 'Pilgrim {n}',
-      contact: 'Contact',
+      contact: 'General details',
+      pilTitle: 'Pilgrim details',
+      genNone: 'Not saved yet — add them on the Pilgrims page',
       f_name: 'Name',
       f_age: 'Age',
       f_gender: 'Gender',
@@ -87,7 +89,9 @@
       stop: 'ఆపు',
       skipped: '{n} వదిలేశారు — వాటిని మీరే నింపండి (ఆరెంజ్ రంగులో ఉన్నాయి).',
       pilgrim: 'యాత్రికుడు {n}',
-      contact: 'సంప్రదింపు',
+      contact: 'సాధారణ వివరాలు',
+      pilTitle: 'యాత్రికుల వివరాలు',
+      genNone: 'ఇంకా సేవ్ చేయలేదు — యాత్రికుల పేజీలో చేర్చండి',
       f_name: 'పేరు',
       f_age: 'వయసు',
       f_gender: 'లింగం',
@@ -130,7 +134,9 @@
       stop: 'நிறுத்து',
       skipped: '{n} தவிர்க்கப்பட்டன — அவற்றை நீங்களே நிரப்பவும் (ஆரஞ்சு நிறம்).',
       pilgrim: 'யாத்ரிகர் {n}',
-      contact: 'தொடர்பு',
+      contact: 'பொது விவரங்கள்',
+      pilTitle: 'யாத்ரிகர் விவரங்கள்',
+      genNone: 'இன்னும் சேமிக்கவில்லை — யாத்ரிகர் பக்கத்தில் சேர்க்கவும்',
       f_name: 'பெயர்',
       f_age: 'வயது',
       f_gender: 'பாலினம்',
@@ -172,7 +178,9 @@
       stop: 'रोकें',
       skipped: '{n} छोड़े गए — उन्हें ख़ुद भरें (नारंगी रंग में)।',
       pilgrim: 'यात्री {n}',
-      contact: 'संपर्क',
+      contact: 'सामान्य विवरण',
+      pilTitle: 'यात्री विवरण',
+      genNone: 'अभी सेव नहीं — यात्री पेज पर जोड़ें',
       f_name: 'नाम',
       f_age: 'उम्र',
       f_gender: 'लिंग',
@@ -215,7 +223,9 @@
       stop: 'ನಿಲ್ಲಿಸಿ',
       skipped: '{n} ಬಿಡಲಾಗಿದೆ — ಅವನ್ನು ನೀವೇ ತುಂಬಿ (ಕಿತ್ತಳೆ ಬಣ್ಣ).',
       pilgrim: 'ಯಾತ್ರಿಕ {n}',
-      contact: 'ಸಂಪರ್ಕ',
+      contact: 'ಸಾಮಾನ್ಯ ವಿವರಗಳು',
+      pilTitle: 'ಯಾತ್ರಿಕರ ವಿವರಗಳು',
+      genNone: 'ಇನ್ನೂ ಉಳಿಸಿಲ್ಲ — ಯಾತ್ರಿಕರ ಪುಟದಲ್ಲಿ ಸೇರಿಸಿ',
       f_name: 'ಹೆಸರು',
       f_age: 'ವಯಸ್ಸು',
       f_gender: 'ಲಿಂಗ',
@@ -483,16 +493,37 @@
     box.style.borderRadius = color ? '6px' : '';
   }
 
+  // A box with its own arrow icon (or read-only / <select> / combobox) is a dropdown, e.g. TTD's Country box
+  function looksLikeDropdown(el) {
+    if (el instanceof HTMLSelectElement || el.readOnly) return true;
+    if (el.getAttribute('role') === 'combobox' || el.getAttribute('aria-haspopup') || el.list) return true;
+    for (let p = el.parentElement, i = 0; p && i < 2; p = p.parentElement, i++) {
+      if (p.querySelectorAll('input, select, textarea').length > 1) break;
+      if (p.querySelector('img, svg')) return true;
+    }
+    return false;
+  }
+  const exact = (v) => [new RegExp(`^\\s*${escapeRe(String(v))}\\s*$`, 'i')];
+
   /* ---------------- Build the list of things to fill ---------------- */
   // Each task remembers WHERE its field is (contact key, or row + type), not the element itself,
   // because the site may redraw fields while the pilgrim is filling.
-  function buildTasks(selected, contactData) {
+  function buildTasks(selected, contactData, withContact = true) {
     const { contact, rows } = scanForm();
     const tasks = [];
-    for (const key of CONTACT_KEYS) {
+    for (const key of withContact ? CONTACT_KEYS : []) {
       const el = contact[key];
       if (el && !el.value && contactData?.[key]) {
-        tasks.push({ where: { key }, kind: 'text', value: String(contactData[key]), group: tr('contact'), field: key });
+        const value = String(contactData[key]);
+        const pick = looksLikeDropdown(el);
+        tasks.push({
+          where: { key },
+          kind: pick ? 'pick' : 'text',
+          patterns: pick ? exact(value) : undefined,
+          value,
+          group: tr('contact'),
+          field: key
+        });
       }
     }
     selected.slice(0, rows.length).forEach((p, i) => {
@@ -506,7 +537,14 @@
       add('idType', 'pick', p.idType, IDTYPE[p.idType]);
       add('idNumber', 'text', p.idNumber);
     });
-    return tasks;
+    // Follow the page's own order (TTD: Email, Country, State, City, Pincode, then each pilgrim)
+    const pos = new Map(tasks.map((t) => [t, elOf(t)]));
+    return tasks.sort((a, b) => {
+      const ea = pos.get(a);
+      const eb = pos.get(b);
+      if (!ea || !eb || ea === eb) return 0;
+      return ea.compareDocumentPosition(eb) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
   }
 
   function elOf(task) {
@@ -519,36 +557,38 @@
 
   // Try every task automatically. Once two fields of a kind are refused, the site is clearly blocking
   // extensions, so the rest of that kind go straight to guided paste (saves the pilgrim's time).
+  // Try fields automatically. The site may protect some parts of the form and not others, so we test
+  // each PART separately: General details text boxes, General details dropdowns, pilgrim text boxes and
+  // pilgrim dropdowns. Whatever the site accepts gets filled; only refused parts go to guided paste.
   async function autoFill(tasks) {
-    const refused = { text: 0, pick: 0 };
-    // If the site blocked us last time, test just ONE field of each kind (it still re-checks every time,
-    // so if TTD starts allowing automatic filling again, we notice and fill everything).
     const { fillBlocked = {} } = await chrome.storage.local.get('fillBlocked');
-    const limit = { text: fillBlocked.text ? 1 : 2, pick: fillBlocked.pick ? 1 : 2 };
-    const worked = { text: false, pick: false };
+    const partOf = (t) => `${t.where.key ? 'gen' : 'pil'}-${t.kind}`;
+    const refused = {};
+    const worked = {};
     const left = [];
     let filled = 0;
     for (const task of tasks) {
       const el = elOf(task);
-      if (!el) continue;
-      if (isDone(task, el)) continue;
+      if (!el || isDone(task, el)) continue;
+      const part = partOf(task);
+      // Blocked last time → test just one field of this part; otherwise allow two tries
+      const limit = fillBlocked[part] ? 1 : 2;
       let ok = false;
-      if (refused[task.kind] < limit[task.kind]) {
+      if (worked[part] || (refused[part] ?? 0) < limit) {
         el.scrollIntoView({ block: 'center' });
         ok = task.kind === 'text' ? await autoText(el, task.value) : await autoPick(el, task.patterns);
-        if (!ok) refused[task.kind]++;
+        if (ok) worked[part] = true;
+        else refused[part] = (refused[part] ?? 0) + 1;
       }
       if (ok) {
-        worked[task.kind] = true;
         filled++;
         outline(el, '');
       } else left.push(task);
     }
-    const blocked = {
-      text: refused.text > 0 && !worked.text ? true : worked.text ? false : !!fillBlocked.text,
-      pick: refused.pick > 0 && !worked.pick ? true : worked.pick ? false : !!fillBlocked.pick
-    };
-    chrome.storage.local.set({ fillBlocked: blocked });
+    // Remember per part, so next time we don't waste time — but still re-test one field each time
+    const next = { ...fillBlocked };
+    for (const part of new Set([...Object.keys(refused), ...Object.keys(worked)])) next[part] = !worked[part];
+    chrome.storage.local.set({ fillBlocked: next });
     return { filled, left };
   }
 
@@ -844,6 +884,9 @@
     .body { padding: 12px 16px 16px; font-size: 13px; }
     .muted { color: #7d7268; font-size: 12px; margin: 0 0 8px; }
     .list { display: grid; gap: 6px; margin: 6px 0 10px; }
+    .sec { margin: 2px 0 10px; }
+    .sec-title { font-size: 12px; font-weight: 800; color: #b9400a; text-transform: uppercase; letter-spacing: .05em; margin: 4px 0 2px; }
+    label.p small { overflow-wrap: anywhere; }
     label.p { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid #eadfcf; border-radius: 10px; background: #fff; cursor: pointer; }
     label.p input { width: 16px; height: 16px; accent-color: #e8590c; }
     label.p small { display: block; color: #7d7268; }
@@ -928,6 +971,10 @@
     panel.innerHTML = `
       <div class="head"><img alt=""><b></b><button class="x" type="button">×</button></div>
       <div class="body">
+        <div class="sec gen">
+          <label class="p"><input type="checkbox" class="gen-on"><span><b class="gen-title"></b><small class="gen-sum"></small></span></label>
+        </div>
+        <div class="sec-title pil-title"></div>
         <p class="muted rows"></p>
         <p class="muted choose"></p>
         <div class="list"></div>
@@ -941,6 +988,26 @@
     panel.querySelector('.x').title = tr('close');
     panel.querySelector('.x').addEventListener('click', () => panel.remove());
     panel.querySelector('.rows').textContent = tr('rows', { n: rows.length });
+    // General details (email, country, state, city, pincode) — shown separately from the pilgrims
+    const { contact: contactEls } = scanForm();
+    const genKeys = CONTACT_KEYS.filter((k) => contactEls[k]);
+    const genSaved = genKeys.filter((k) => contactData[k]);
+    const genOn = panel.querySelector('.gen-on');
+    panel.querySelector('.gen-title').textContent = tr('contact');
+    panel.querySelector('.pil-title').textContent = tr('pilTitle');
+    if (!genKeys.length) {
+      panel.querySelector('.gen').hidden = true;
+    } else if (!genSaved.length) {
+      genOn.checked = false;
+      genOn.disabled = true;
+      panel.querySelector('.gen-sum').textContent = tr('genNone');
+    } else {
+      genOn.checked = true;
+      panel.querySelector('.gen-sum').textContent = genKeys
+        .map((k) => contactData[k])
+        .filter(Boolean)
+        .join(' · ');
+    }
     panel.querySelector('.safe').textContent = '🛡️ ' + tr('safety');
     panel.querySelector('.manage').textContent = tr('manage') + ' →';
     panel
@@ -978,7 +1045,7 @@
     fillBtn.addEventListener('click', async () => {
       const ids = [...list.querySelectorAll('input:checked')].map((c) => c.dataset.id);
       const selected = ids.map((id) => pilgrims.find((p) => p.id === id)).filter(Boolean);
-      const tasks = buildTasks(selected, contactData);
+      const tasks = buildTasks(selected, contactData, genOn.checked);
       if (!tasks.length) return showMsg(panel, 'ok', tr('nothing'));
 
       fillBtn.disabled = true;

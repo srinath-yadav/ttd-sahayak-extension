@@ -536,6 +536,25 @@ main {
   display: flex;
   gap: 12px;
   align-items: center;
+  white-space: nowrap;
+}
+#updated {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  white-space: nowrap;
+  min-width: 0;
+}
+.upd-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.upd-time {
+  font-size: 12px;
+  font-weight: 600;
 }
 .link-btn,
 .foot a {
@@ -2290,4 +2309,85 @@ body.big {
     opacity: 0;
     transform: translateY(6px);
   }
+}
+
+/* Next darshan ticket (Crowd tab) */
+.ticket-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 0;
+  border-radius: 14px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow:
+    var(--shadow),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--gold) 70%, transparent);
+  animation: helper-in 0.4s ease both;
+}
+.tk-badge {
+  flex: none;
+  width: 44px;
+  padding: 4px 0;
+  border-radius: 10px;
+  text-align: center;
+  color: #fff;
+  line-height: 1.1;
+  background: linear-gradient(135deg, var(--saffron), var(--maroon));
+}
+.tk-badge b {
+  display: block;
+  font-size: 18px;
+}
+.tk-badge small {
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.tk-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tk-text strong {
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tk-when {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--saffron-deep);
+}
+/* Release-day readiness (Updates tab) */
+.ready {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.35);
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.ready:empty {
+  display: none;
+}
+.ready li {
+  display: flex;
+  gap: 6px;
+}
+.ready a {
+  color: inherit;
+  font-weight: 800;
 }

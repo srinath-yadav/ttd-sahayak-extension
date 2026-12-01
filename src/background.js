@@ -8,7 +8,13 @@ import { resolveLang, t, reasonText, formatTime } from './lib/i18n.js';
 import { loadTickets, reminderTimes, upcoming } from './lib/tickets.js';
 
 const POLL = 'poll';
-const REL_PREFIX = 'rel|'; // rel|<updateId>|<releaseAt>
+const REL_PREFIX = 'rel|'; // rel|<updateId>|<eventAt>|<opens|closes|results|pay>
+// When to remind, relative to each kind of date TTD announces
+const LEAD = {
+  closes: 3 * 3600_000, // "closes in 3 hours — apply now if you haven't"
+  results: 0, // "results are out"
+  pay: 3 * 3600_000 // "pay within 3 hours or lose the ticket"
+};
 const TKT_PREFIX = 'tkt|'; // tkt|<bookingNo>|<eve|soon>
 const TTD_ORIGIN = 'https://ttdevasthanams.ap.gov.in';
 const ICON = () => chrome.runtime.getURL('icons/swamy128.png');
@@ -267,9 +273,11 @@ async function syncReleaseAlarms(updates, settings) {
     for (const u of updates) {
       if (u.soldOut) continue;
       for (const e of u.events) {
-        if (e.kind !== 'opens') continue;
-        const when = e.at - settings.leadMinutes * 60_000;
-        if (when > now) wanted.set(`${REL_PREFIX}${u.id}|${e.at}`, when);
+        const kind = e.kind || 'opens';
+        const lead = kind === 'opens' ? settings.leadMinutes * 60_000 : LEAD[kind];
+        if (lead == null) continue;
+        const when = e.at - lead;
+        if (when > now) wanted.set(`${REL_PREFIX}${u.id}|${e.at}|${kind}`, when);
       }
     }
   }
@@ -281,11 +289,22 @@ async function syncReleaseAlarms(updates, settings) {
 }
 
 async function remindRelease(alarmName) {
-  const [, id, at] = alarmName.split('|');
+  const [, id, at, kind = 'opens'] = alarmName.split('|');
   const { updates = [] } = await chrome.storage.local.get('updates');
   const u = updates.find((x) => String(x.id) === id);
   if (!u) return;
   const lang = resolveLang((await getSettings()).lang);
+  if (kind !== 'opens') {
+    // Registration closing, results out, payment deadline — straight from TTD's own announcement
+    const hours = Math.max(1, Math.round((Number(at) - Date.now()) / 3600_000));
+    await notify(`rel-${id}-${at}-${kind}`, u.link, {
+      title: t(lang, `notif_${kind}_title`, { t: u.title, h: hours }),
+      message: t(lang, `notif_${kind}_msg`, { t: formatTime(lang, Number(at)) }),
+      contextMessage: 'TTD',
+      requireInteraction: kind !== 'results'
+    });
+    return;
+  }
   const mins = Math.max(0, Math.round((Number(at) - Date.now()) / 60_000));
   const r = await readiness();
   const checks = [
