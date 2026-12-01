@@ -51,6 +51,26 @@
         <path
           d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
       </symbol>
+      <symbol id="i-share" viewBox="0 0 24 24">
+        <circle cx="18" cy="5" r="2.6" />
+        <circle cx="6" cy="12" r="2.6" />
+        <circle cx="18" cy="19" r="2.6" />
+        <path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4" />
+      </symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+        <path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />
+      </symbol>
+      <symbol id="i-ticket" viewBox="0 0 24 24">
+        <path
+          d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z" />
+        <path d="M14 6v12" stroke-dasharray="2 2" />
+      </symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3" />
+        <path
+          d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+      </symbol>
       <symbol id="i-globe" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="9" />
         <path
@@ -113,12 +133,18 @@
         <span data-i18n="tab_updates"></span>
         <span id="upcoming-count" class="count" hidden></span>
       </button>
-      <button data-tab="settings" role="tab" data-i18n="tab_settings"></button>
+      <button data-tab="info" role="tab" data-i18n="tab_info"></button>
+      <button data-tab="settings" role="tab" class="tab-gear" title="Settings">
+        <svg class="ico"><use href="#i-gear" /></svg
+        ><span class="sr-only" data-i18n="tab_settings"></span>
+      </button>
     </nav>
 
     <main>
       <!-- Crowd -->
       <section id="tab-crowd" class="tab active">
+        <div id="fest-banner" class="banner fest" hidden></div>
+        <div id="stale-banner" class="banner stale" hidden></div>
         <div id="rush" class="rush-card">
           <div class="gauge">
             <svg viewBox="0 0 160 92" aria-hidden="true">
@@ -164,6 +190,20 @@
           <span id="verdict-text"></span>
         </div>
 
+        <div id="ssd-card" class="ssd-card" hidden>
+          <div class="ssd-ico">
+            <svg class="ico"><use href="#i-ticket" /></svg>
+          </div>
+          <div class="ssd-body">
+            <strong data-i18n="ssd_title"></strong>
+            <div class="ssd-line">
+              <span id="ssd-slot"></span
+              ><span id="ssd-left" class="ssd-left"></span>
+            </div>
+            <small data-i18n="ssd_note"></small>
+          </div>
+        </div>
+
         <h2 data-i18n="yesterday"></h2>
         <div class="stats">
           <div class="stat st-people">
@@ -203,6 +243,10 @@
         <footer class="foot">
           <span id="updated" class="muted">–</span>
           <span class="foot-actions">
+            <a id="share" class="share-btn" target="_blank" rel="noopener"
+              ><svg class="ico tiny"><use href="#i-share" /></svg>
+              <span data-i18n="share"></span
+            ></a>
             <button id="test" class="link-btn" data-i18n="test_alert"></button>
             <a id="source" target="_blank" rel="noopener"
               ><span data-i18n="source"></span>
@@ -210,6 +254,22 @@
             ></a>
           </span>
         </footer>
+
+        <div id="rate-card" class="rate-card" hidden>
+          <span data-i18n="rate_title"></span>
+          <span class="rate-actions">
+            <a
+              id="rate-go"
+              class="pill-btn gold"
+              target="_blank"
+              rel="noopener"
+              data-i18n="rate_btn"></a>
+            <button
+              id="rate-later"
+              class="link-btn"
+              data-i18n="rate_later"></button>
+          </span>
+        </div>
       </section>
 
       <!-- Updates -->
@@ -232,6 +292,52 @@
           <p class="muted note" data-i18n="ttd_note"></p>
           <ul id="all-updates" class="plain-list"></ul>
         </details>
+      </section>
+
+      <!-- Info -->
+      <section id="tab-info" class="tab">
+        <h2 data-i18n="fests_title"></h2>
+        <ul id="fests" class="fests"></ul>
+        <p class="muted fests-src" data-i18n="fests_source"></p>
+
+        <div class="info-list">
+          <div class="info-item">
+            <span class="info-ico">👘</span>
+            <div>
+              <strong data-i18n="info_dress_t"></strong>
+              <p data-i18n="info_dress"></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-ico">🪪</span>
+            <div>
+              <strong data-i18n="info_id_t"></strong>
+              <p data-i18n="info_id"></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-ico">📵</span>
+            <div>
+              <strong data-i18n="info_phone_t"></strong>
+              <p data-i18n="info_phone"></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-ico">🟠</span>
+            <div>
+              <strong data-i18n="info_laddu_t"></strong>
+              <p data-i18n="info_laddu"></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-ico">🧳</span>
+            <div>
+              <strong data-i18n="info_before_t"></strong>
+              <p data-i18n="info_before"></p>
+            </div>
+          </div>
+        </div>
+        <p class="disclaimer" data-i18n="info_note"></p>
       </section>
 
       <!-- Settings -->
@@ -416,6 +522,7 @@
     </div>
 
     <div id="petals" class="petals" aria-hidden="true"></div>
+    <div id="toast" class="toast" role="status" hidden></div>
 
     <!-- Contact sheet -->
     <div id="sheet-contact" class="sheet" hidden>

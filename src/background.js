@@ -2,6 +2,8 @@ import { fetchBulletins } from "./lib/bulletin.js";
 import { evaluateCrowd, rushLevel, hoursLabel } from "./lib/rules.js";
 import { getSettings } from "./lib/settings.js";
 import { fetchUpdates } from "./lib/updates.js";
+import { fetchSsd } from "./lib/ssd.js";
+import { fetchFestivals } from "./lib/festivals.js";
 import { resolveLang, t, reasonText, formatTime } from "./lib/i18n.js";
 
 const POLL = "poll";
@@ -17,7 +19,11 @@ async function schedule() {
   });
 }
 
-chrome.runtime.onInstalled.addListener(schedule);
+chrome.runtime.onInstalled.addListener(async () => {
+  schedule();
+  const { installedAt } = await chrome.storage.local.get("installedAt");
+  if (!installedAt) await chrome.storage.local.set({ installedAt: Date.now() }); // for the one-time "Rate us"
+});
 chrome.runtime.onStartup.addListener(async () => {
   schedule();
   const { bulletin } = await chrome.storage.local.get("bulletin");
@@ -55,17 +61,55 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
       .catch((e) => reply({ ok: false, error: String(e) }));
     return true;
   }
+  if (msg?.type === "refresh-festivals") {
+    checkFestivals()
+      .then((festivals) => reply({ ok: true, festivals }))
+      .catch((e) => reply({ ok: false, error: String(e) }));
+    return true;
+  }
+  if (msg?.type === "refresh-ssd") {
+    checkSsd()
+      .then((ssd) => reply({ ok: true, ssd }))
+      .catch((e) => reply({ ok: false, error: String(e) }));
+    return true;
+  }
   if (msg?.type === "open-ttd") {
     openUrl(msg.url);
   }
 });
 
 async function pollAll() {
-  await Promise.allSettled([checkCrowd(), checkUpdates()]).then((r) =>
+  await Promise.allSettled([
+    checkCrowd(),
+    checkUpdates(),
+    checkSsd(),
+    checkFestivals(),
+  ]).then((r) =>
     r
       .filter((x) => x.status === "rejected")
       .forEach((x) => console.warn("[TTD Sahayak]", x.reason)),
   );
+}
+
+/* ---------- Free SSD token status (tirumala.org) ---------- */
+
+async function checkSsd() {
+  const ssd = await fetchSsd();
+  if (ssd) await chrome.storage.local.set({ ssd });
+  return ssd;
+}
+
+/* ---------- Festivals: TTD's monthly list, refreshed at most every 12 hours ---------- */
+
+async function checkFestivals() {
+  const { festivals, festivalsAt = 0 } = await chrome.storage.local.get([
+    "festivals",
+    "festivalsAt",
+  ]);
+  if (festivals && Date.now() - festivalsAt < 12 * 3600_000) return festivals;
+  const fresh = await fetchFestivals();
+  await chrome.storage.local.set({ festivals: fresh, festivalsAt: Date.now() });
+  return fresh;
 }
 
 /* ---------- Open links: reuse an open TTD tab so the login session carries over ---------- */

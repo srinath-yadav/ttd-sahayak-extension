@@ -295,7 +295,7 @@ h1 {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr 1fr 44px;
   gap: 4px;
   margin: -24px 14px 0;
   padding: 4px;
@@ -1938,4 +1938,346 @@ body.big {
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
+}
+
+/* =========================================================
+   v0.8 — Info tab, banners, SSD card, share, calendar, rate, toast
+   ========================================================= */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.tab-gear {
+  display: grid;
+  place-items: center;
+}
+.tab-gear .ico {
+  width: 17px;
+  height: 17px;
+}
+.tabs button {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+/* Banners */
+.banner {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  animation: fade 0.3s ease-out;
+}
+.banner.fest {
+  color: #7f1d1d;
+  background: linear-gradient(135deg, #fde68a, #fdba74);
+}
+.banner.fest::before {
+  content: "🪔";
+}
+.banner.stale {
+  color: #92400e;
+  background: color-mix(in srgb, #f59e0b 16%, var(--surface));
+  border: 1px solid color-mix(in srgb, #f59e0b 45%, transparent);
+}
+.banner.stale::before {
+  content: "⏳";
+}
+:root[data-theme="dark"] .banner.fest {
+  color: #3b0a0a;
+}
+
+/* SSD token card */
+.ssd-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 11px 13px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.ssd-ico {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--saffron);
+  background: color-mix(in srgb, var(--saffron) 12%, var(--surface));
+}
+.ssd-ico .ico {
+  width: 20px;
+  height: 20px;
+}
+.ssd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ssd-body small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.ssd-line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+.ssd-left {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.ssd-left.ok {
+  color: var(--light);
+  background: color-mix(in srgb, var(--light) 14%, transparent);
+}
+.ssd-left.none {
+  color: var(--heavy);
+  background: color-mix(in srgb, var(--heavy) 12%, transparent);
+}
+
+/* Share */
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #25d366;
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 12px;
+  text-decoration: none !important;
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+.share-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+.share-btn .ico {
+  stroke: #fff;
+}
+
+/* Calendar button on releases */
+.cal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  color: var(--saffron);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.cal-btn:hover {
+  border-color: var(--saffron);
+  background: color-mix(in srgb, var(--saffron) 8%, transparent);
+}
+.cal-btn .ico {
+  width: 13px;
+  height: 13px;
+}
+.next-card .cal-btn {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+  position: relative;
+  z-index: 1;
+}
+.next-card .cal-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Info tab */
+.info-list {
+  display: grid;
+  gap: 8px;
+}
+.info-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 13px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: tileIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.info-item:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.info-item:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.info-item:nth-child(4) {
+  animation-delay: 0.18s;
+}
+.info-item:nth-child(5) {
+  animation-delay: 0.24s;
+}
+.info-ico {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.info-item p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Rate card */
+.rate-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gold) 16%, var(--surface));
+  font-weight: 700;
+  font-size: 12.5px;
+}
+.rate-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rate-card .pill-btn {
+  padding: 5px 10px;
+  text-decoration: none;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 70;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  animation: toastIn 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .info-item,
+  .toast,
+  .banner {
+    animation: none;
+  }
+}
+.foot a.share-btn {
+  padding: 4px 10px;
+  background: #25d366;
+  color: #fff;
+  text-decoration: none;
+}
+.foot a.share-btn:hover {
+  text-decoration: none;
+}
+
+/* ---------- Festivals list (Info tab) ---------- */
+.fests {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.fests li {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.fests .fd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--saffron) 10%, var(--surface));
+  color: var(--saffron-deep);
+  line-height: 1.05;
+}
+.fests .fd b {
+  font-size: 17px;
+}
+.fests .fd small {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.fests li.big .fd {
+  background: linear-gradient(135deg, #fde68a, #fdba74);
+  color: #7f1d1d;
+}
+.fests .ft {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fests .tag {
+  margin-top: 3px;
+  display: inline-block;
+}
+.fests .tag.heavy {
+  color: var(--heavy);
+  background: color-mix(in srgb, var(--heavy) 12%, transparent);
+}
+.fests .tag.today {
+  color: var(--light);
+  background: color-mix(in srgb, var(--light) 14%, transparent);
+}
+.fests .empty {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.fests-src {
+  margin: 6px 2px 14px;
+  font-size: 11px;
 }

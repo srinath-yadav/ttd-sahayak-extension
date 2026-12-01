@@ -14,6 +14,9 @@ import {
   LINKEDIN,
   UPI_ID,
   UPI_QR_IMAGE,
+  STORE_URL,
+  SHARE_URL,
+  FESTIVALS,
 } from "../config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -28,7 +31,13 @@ const h = (tag, props = {}, ...kids) => {
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let lang = "en";
-const cache = { bulletin: null, history: [], updates: [] };
+const cache = {
+  bulletin: null,
+  history: [],
+  updates: [],
+  ssd: null,
+  festivals: [],
+};
 const tr = (key, vars) => t(lang, key, vars);
 const fmt = (n) => (n == null ? "–" : Math.round(n).toLocaleString("en-IN"));
 const compact = (n) =>
@@ -102,6 +111,8 @@ async function setLang(code) {
   applyStaticText();
   renderCrowd(cache.bulletin, cache.history, { quiet: true });
   renderUpdates(cache.updates);
+  renderSsd(cache.ssd);
+  renderFestival();
 }
 
 /* ---------- Tabs ---------- */
@@ -143,6 +154,211 @@ function petalShower() {
     box.append(p);
   }
   setTimeout(() => box.replaceChildren(), 5500);
+}
+
+/* ---------- Dates (IST) ---------- */
+const istDay = (d = Date.now()) =>
+  new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // YYYY-MM-DD
+const prettyDay = (ymd) =>
+  new Date(ymd + "T12:00:00+05:30").toLocaleDateString(localeFor(lang), {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "Asia/Kolkata",
+  });
+
+/* ---------- Festivals: TTD's monthly list (+ extra dates from config.js) ---------- */
+function allFestivals() {
+  const byDate = new Map(cache.festivals.map((f) => [f.date, f]));
+  for (const f of FESTIVALS)
+    if (!byDate.has(f.date))
+      byDate.set(f.date, { date: f.date, title: f.name, big: true });
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+const festTitle = (f) => (lang === "te" && f.titleTe ? f.titleTe : f.title);
+
+function renderFestival() {
+  const today = istDay();
+  const soon = istDay(Date.now() + 14 * 86400000);
+  const fests = allFestivals();
+
+  // Banner: next big-rush day within 14 days
+  const big = fests.find((f) => f.big && f.date >= today && f.date <= soon);
+  $("fest-banner").hidden = !big;
+  if (big) {
+    const name =
+      festTitle(big).length > 70 ?
+        festTitle(big).slice(0, 68) + "…"
+      : festTitle(big);
+    $("fest-banner").textContent = tr("fest_banner", {
+      name,
+      date: prettyDay(big.date),
+    });
+  }
+
+  // Info tab list: today + next 45 days
+  const until = istDay(Date.now() + 45 * 86400000);
+  const upcoming = fests.filter((f) => f.date >= today && f.date <= until);
+  $("fests").replaceChildren(
+    ...(upcoming.length ?
+      upcoming.map((f) => {
+        const d = new Date(f.date + "T12:00:00+05:30");
+        return h(
+          "li",
+          { className: f.big ? "big" : "" },
+          h(
+            "div",
+            { className: "fd" },
+            h("b", {
+              textContent: d.toLocaleDateString("en-IN", {
+                day: "numeric",
+                timeZone: "Asia/Kolkata",
+              }),
+            }),
+            h("small", {
+              textContent: d.toLocaleDateString(localeFor(lang), {
+                month: "short",
+                timeZone: "Asia/Kolkata",
+              }),
+            }),
+          ),
+          h(
+            "div",
+            {},
+            h("div", { className: "ft", textContent: festTitle(f) }),
+            f.date === today &&
+              h("span", {
+                className: "tag today",
+                textContent: tr("fests_today"),
+              }),
+            f.big &&
+              h("span", {
+                className: "tag heavy",
+                textContent: `🔥 ${tr("fests_heavy")}`,
+                style: f.date === today ? "margin-left:6px" : "",
+              }),
+          ),
+        );
+      })
+    : [
+        h(
+          "li",
+          {},
+          h("span", { className: "empty", textContent: tr("fests_none") }),
+        ),
+      ]),
+  );
+}
+
+async function refreshFestivals() {
+  const res = await chrome.runtime.sendMessage({ type: "refresh-festivals" });
+  if (res?.ok) {
+    cache.festivals = res.festivals ?? [];
+    renderFestival();
+  }
+}
+
+/* ---------- Old-data warning ---------- */
+function renderStale(b) {
+  const postedDay = String(b.publishedAt).slice(0, 10); // TTD posts in IST
+  const stale = postedDay !== istDay() && new Date().getHours() >= 10; // give TTD until 10 AM
+  $("stale-banner").hidden = !stale;
+  if (stale)
+    $("stale-banner").textContent = tr("stale", {
+      t: formatTime(lang, b.publishedAt),
+    });
+}
+
+/* ---------- Free SSD tokens ---------- */
+function renderSsd(ssd) {
+  cache.ssd = ssd;
+  $("ssd-card").hidden = !ssd || (ssd.slot == null && ssd.balance == null);
+  if ($("ssd-card").hidden) return;
+  $("ssd-slot").textContent =
+    ssd.slot != null ? tr("ssd_slot", { n: ssd.slot }) : "";
+  const left = $("ssd-left");
+  if (ssd.balance == null) {
+    left.hidden = true;
+    return;
+  }
+  left.hidden = false;
+  left.className = `ssd-left ${ssd.balance > 0 ? "ok" : "none"}`;
+  left.textContent =
+    ssd.balance > 0 ?
+      tr("ssd_left", { n: ssd.balance.toLocaleString("en-IN") })
+    : tr("ssd_soldout");
+}
+
+async function refreshSsd() {
+  const res = await chrome.runtime.sendMessage({ type: "refresh-ssd" });
+  if (res?.ok) renderSsd(res.ssd);
+}
+
+/* ---------- Share today's status on WhatsApp ---------- */
+function updateShareLink(b) {
+  const hours =
+    b.darshanHours ? tr("hours", { h: hoursLabel(b.darshanHours) }) : "–";
+  const comps =
+    b.compartmentsFull ? tr("tip_full")
+    : b.directLine ? tr("tip_direct")
+    : b.compartments != null ? tr("tip_comps", { n: b.compartments })
+    : "";
+  const text = tr("share_text", { hours, comps, link: SHARE_URL });
+  $("share").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+/* ---------- Add booking release to Google Calendar ---------- */
+function calLink(u, at) {
+  const z = (ts) =>
+    new Date(ts)
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "");
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `🙏 ${u.title} — TTD booking opens`,
+    dates: `${z(at - 10 * 60000)}/${z(at + 20 * 60000)}`,
+    details: tr("cal_details", { url: u.link }),
+    ctz: "Asia/Kolkata",
+  });
+  const a = h("a", {
+    className: "cal-btn",
+    href: `https://calendar.google.com/calendar/render?${params}`,
+    target: "_blank",
+    rel: "noopener",
+  });
+  a.innerHTML = '<svg class="ico"><use href="#i-cal"/></svg>';
+  a.append(` ${tr("add_cal")}`);
+  return a;
+}
+
+/* ---------- "Rate us" (once, after a week, only when published) ---------- */
+async function maybeShowRate() {
+  if (!STORE_URL) return;
+  const { installedAt, rateDone } = await chrome.storage.local.get([
+    "installedAt",
+    "rateDone",
+  ]);
+  if (rateDone || !installedAt || Date.now() - installedAt < 7 * 86400000)
+    return;
+  $("rate-card").hidden = false;
+  $("rate-go").href = STORE_URL;
+  const done = () => {
+    $("rate-card").hidden = true;
+    chrome.storage.local.set({ rateDone: true });
+  };
+  $("rate-go").addEventListener("click", done);
+  $("rate-later").addEventListener("click", done);
+}
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), 1800);
 }
 
 /* ---------- Crowd ---------- */
@@ -289,6 +505,8 @@ async function renderCrowd(b, history = cache.history, { quiet = false } = {}) {
 
   renderTrend(b, cache.history);
   renderWeek(cache.history);
+  renderStale(b);
+  updateShareLink(b);
 
   const reasons = evaluateCrowd(b, s);
   setVerdict(
@@ -390,6 +608,9 @@ function renderUpdates(updates = []) {
     $("next-when").textContent = tr("opens", {
       t: formatTime(lang, soonest.at),
     });
+    $("next-when").nextElementSibling?.classList.contains("cal-btn") &&
+      $("next-when").nextElementSibling.remove();
+    $("next-when").after(calLink(soonest.u, soonest.at));
     tickCountdown();
   }
 
@@ -417,6 +638,7 @@ function renderUpdates(updates = []) {
               textContent: open ? tr("open_now") : relative(at - now),
             }),
           ),
+          !open && calLink(u, at),
         ),
       )
     : [h("li", { className: "empty", textContent: tr("no_releases") })]),
@@ -568,11 +790,19 @@ function setupContactSupport() {
 /* ---------- Start ---------- */
 async function refreshAll() {
   $("refresh").classList.add("spin");
-  await Promise.allSettled([refreshCrowd(false), refreshUpdates()]);
+  await Promise.allSettled([
+    refreshCrowd(false),
+    refreshUpdates(),
+    refreshSsd(),
+    refreshFestivals(),
+  ]);
   $("refresh").classList.remove("spin");
 }
 
-$("refresh").addEventListener("click", refreshAll);
+$("refresh").addEventListener("click", async () => {
+  await refreshAll();
+  toast(tr("refreshed"));
+});
 $("test").addEventListener("click", () => {
   petalsShown = false;
   refreshCrowd(true);
@@ -593,7 +823,13 @@ const stored = await chrome.storage.local.get([
   "bulletin",
   "history",
   "updates",
+  "ssd",
+  "festivals",
 ]);
+cache.festivals = stored.festivals ?? [];
 if (stored.bulletin) renderCrowd(stored.bulletin, stored.history);
 renderUpdates(stored.updates);
+renderSsd(stored.ssd);
+renderFestival();
+maybeShowRate();
 refreshAll();
