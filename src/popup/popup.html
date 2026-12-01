@@ -128,6 +128,14 @@
     <main>
       <!-- Crowd -->
       <section id="tab-crowd" class="tab active">
+        <button id="ticket-card" class="ticket-card" type="button" hidden>
+          <span class="tk-badge"><b id="tk-day"></b><small id="tk-mon"></small></span>
+          <span class="tk-text">
+            <strong id="tk-title"></strong>
+            <span id="tk-sub"></span>
+          </span>
+          <span id="tk-when" class="tk-when"></span>
+        </button>
         <div id="fest-banner" class="banner fest" hidden></div>
         <div id="stale-banner" class="banner stale" hidden></div>
         <div id="rush" class="rush-card">
@@ -227,11 +235,20 @@
 
       <!-- Updates -->
       <section id="tab-updates" class="tab">
+        <div id="helper-card" class="helper-card">
+          <svg class="ico helper-ico"><use href="#i-people" /></svg>
+          <div class="helper-text">
+            <strong data-i18n="helper_title"></strong>
+            <span id="helper-sub"></span>
+          </div>
+          <button type="button" id="helper-btn" class="pill-btn gold"></button>
+        </div>
         <div id="next-release" class="next-card" hidden>
           <span class="eyebrow" data-i18n="next_release"></span>
           <a id="next-title" class="next-title ttd-link" href="#"></a>
           <div class="countdown" id="next-countdown"></div>
           <span id="next-when" class="next-when"></span>
+          <ul id="ready" class="ready"></ul>
         </div>
 
         <h2 data-i18n="open_upcoming"></h2>
@@ -296,6 +313,15 @@
       <!-- Settings -->
       <section id="tab-settings" class="tab">
         <form id="settings">
+          <div class="group">
+            <div class="row">
+              <div>
+                <strong data-i18n="manage_pilgrims"></strong>
+                <p class="muted" data-i18n="manage_pilgrims_sub"></p>
+              </div>
+              <button type="button" id="open-pilgrims" class="pill-btn gold" data-i18n="open"></button>
+            </div>
+          </div>
           <div class="group">
             <div class="row">
               <div><strong data-i18n="language"></strong></div>

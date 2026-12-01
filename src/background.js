@@ -5,9 +5,11 @@ import { fetchUpdates } from './lib/updates.js';
 import { fetchSsd } from './lib/ssd.js';
 import { fetchFestivals } from './lib/festivals.js';
 import { resolveLang, t, reasonText, formatTime } from './lib/i18n.js';
+import { loadTickets, reminderTimes, upcoming } from './lib/tickets.js';
 
 const POLL = 'poll';
 const REL_PREFIX = 'rel|'; // rel|<updateId>|<releaseAt>
+const TKT_PREFIX = 'tkt|'; // tkt|<bookingNo>|<eve|soon>
 const TTD_ORIGIN = 'https://ttdevasthanams.ap.gov.in';
 const ICON = () => chrome.runtime.getURL('icons/swamy128.png');
 
@@ -21,15 +23,18 @@ async function schedule() {
 
 chrome.runtime.onInstalled.addListener(async () => {
   schedule();
+  syncTicketAlarms();
   const { installedAt } = await chrome.storage.local.get('installedAt');
   if (!installedAt) await chrome.storage.local.set({ installedAt: Date.now() }); // for the one-time "Rate us"
 });
 chrome.runtime.onStartup.addListener(async () => {
   schedule();
+  syncTicketAlarms();
   const { bulletin } = await chrome.storage.local.get('bulletin');
   setBadge(bulletin);
 });
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.tickets) syncTicketAlarms();
   if (area === 'sync' && changes.settings) {
     const before = changes.settings.oldValue?.pollMinutes;
     const after = changes.settings.newValue?.pollMinutes;
@@ -40,6 +45,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === POLL) pollAll();
   else if (alarm.name.startsWith(REL_PREFIX)) remindRelease(alarm.name);
+  else if (alarm.name.startsWith(TKT_PREFIX)) remindTicket(alarm.name);
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
@@ -72,6 +78,14 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
       .then((ssd) => reply({ ok: true, ssd }))
       .catch((e) => reply({ ok: false, error: String(e) }));
     return true;
+  }
+  if (msg?.type === 'open-pilgrims') {
+    chrome.runtime.openOptionsPage();
+    return;
+  }
+  if (msg?.type === 'open-tickets') {
+    openUrl(chrome.runtime.getURL('src/options/pilgrims.html#tickets'));
+    return;
   }
   if (msg?.type === 'open-ttd') {
     openUrl(msg.url);
@@ -273,14 +287,65 @@ async function remindRelease(alarmName) {
   if (!u) return;
   const lang = resolveLang((await getSettings()).lang);
   const mins = Math.max(0, Math.round((Number(at) - Date.now()) / 60_000));
+  const r = await readiness();
+  const checks = [
+    r.login === 'ok' ? '✓ ' + t(lang, 'rd_login_ok') : '⚠ ' + t(lang, 'rd_login_no'),
+    r.pilgrims ? '✓ ' + t(lang, 'rd_pilgrims', { n: r.pilgrims }) : '⚠ ' + t(lang, 'rd_no_pilgrims')
+  ].join('  ·  ');
   await notify(`rel-${id}-${at}`, u.link, {
     title: t(lang, mins ? 'notif_rel_soon' : 'notif_rel_now', {
       t: u.title,
       m: mins
     }),
-    message: t(lang, 'notif_rel_msg', { t: formatTime(lang, Number(at)) }),
+    message: `${t(lang, 'notif_rel_msg', { t: formatTime(lang, Number(at)) })}\n${checks}`,
     contextMessage: 'TTD',
     requireInteraction: true
+  });
+}
+
+/* ---------- Release-day readiness ---------- */
+
+// login: 'ok' if a TTD tab showed "Log Out" in the last 30 minutes, 'no' if it showed "Login", else 'unknown'
+async function readiness() {
+  const { ttdLogin, booking } = await chrome.storage.local.get(['ttdLogin', 'booking']);
+  const fresh = ttdLogin && Date.now() - ttdLogin.at < 30 * 60_000;
+  return {
+    login: fresh ? (ttdLogin.loggedIn ? 'ok' : 'no') : 'unknown',
+    pilgrims: booking?.pilgrims?.length ?? 0
+  };
+}
+
+/* ---------- Ticket wallet reminders ---------- */
+
+async function syncTicketAlarms() {
+  const existing = (await chrome.alarms.getAll()).filter((a) => a.name.startsWith(TKT_PREFIX));
+  const wanted = new Map();
+  const now = Date.now();
+  for (const tk of upcoming(await loadTickets())) {
+    for (const r of reminderTimes(tk.at)) {
+      if (r.when > now) wanted.set(`${TKT_PREFIX}${tk.no}|${r.kind}`, r.when);
+    }
+  }
+  for (const a of existing) if (wanted.get(a.name) !== a.scheduledTime) await chrome.alarms.clear(a.name);
+  for (const [name, when] of wanted) {
+    if (!existing.some((a) => a.name === name && a.scheduledTime === when)) await chrome.alarms.create(name, { when });
+  }
+}
+
+async function remindTicket(alarmName) {
+  const [, no, kind] = alarmName.split('|');
+  const tk = (await loadTickets()).find((x) => x.no === no);
+  if (!tk) return;
+  const lang = resolveLang((await getSettings()).lang);
+  const service = tk.service || 'TTD';
+  await notify(`tkt-${no}-${kind}`, chrome.runtime.getURL('src/options/pilgrims.html#tickets'), {
+    title: t(lang, kind === 'eve' ? 'tk_notif_eve' : 'tk_notif_soon', { s: service }),
+    message: t(lang, tk.place ? 'tk_notif_msg' : 'tk_notif_msg_noplace', {
+      t: formatTime(lang, tk.at),
+      p: tk.place
+    }),
+    contextMessage: t(lang, 'tk_carry'),
+    requireInteraction: kind === 'soon'
   });
 }
 

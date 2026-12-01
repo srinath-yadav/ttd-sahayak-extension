@@ -730,6 +730,81 @@ async function refreshAll() {
   $('refresh').classList.remove('spin');
 }
 
+$('open-pilgrims').addEventListener('click', () => chrome.runtime.openOptionsPage());
+$('helper-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
+
+/* ---------- Next darshan ticket ---------- */
+async function renderTicket() {
+  const { tickets = [] } = await chrome.storage.local.get('tickets');
+  const now = Date.now();
+  const next = tickets.filter((t) => t.at > now - 6 * 3600_000).sort((a, b) => a.at - b.at)[0];
+  $('ticket-card').hidden = !next;
+  if (!next) return;
+  const d = new Date(next.at);
+  const opt = (o) => d.toLocaleString('en-IN', { ...o, timeZone: 'Asia/Kolkata' });
+  $('tk-day').textContent = opt({ day: 'numeric' });
+  $('tk-mon').textContent = opt({ month: 'short' });
+  $('tk-title').textContent = next.service || next.no;
+  $('tk-sub').textContent = [
+    opt({ hour: 'numeric', minute: '2-digit' }),
+    next.place && tr('tk_report_at', { p: next.place })
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const days = Math.round((new Date(next.at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
+  $('tk-when').textContent =
+    days <= 0 ? tr('tk_today') : days === 1 ? tr('tk_tomorrow') : tr('tk_in_days', { n: days });
+}
+$('ticket-card').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'open-tickets' }));
+
+/* ---------- Release-day readiness ---------- */
+async function renderReady() {
+  const { ttdLogin, booking } = await chrome.storage.local.get(['ttdLogin', 'booking']);
+  const fresh = ttdLogin && Date.now() - ttdLogin.at < 30 * 60_000;
+  const n = booking?.pilgrims?.length ?? 0;
+  const row = (ok, text, action) => {
+    const li = h('li', {}, h('span', { textContent: ok ? '✓' : '⚠' }), h('span', { textContent: text }));
+    if (action) {
+      const a = h('a', { href: '#', textContent: action.label });
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        action.run();
+      });
+      li.append(' ', a);
+    }
+    return li;
+  };
+  $('ready').replaceChildren(
+    fresh && ttdLogin.loggedIn
+      ? row(true, tr('rd_login_ok'))
+      : row(false, tr(fresh ? 'rd_login_no' : 'rd_login_unknown'), {
+          label: tr('rd_open_ttd'),
+          run: () =>
+            chrome.runtime.sendMessage({ type: 'open-ttd', url: 'https://ttdevasthanams.ap.gov.in/home/dashboard' })
+        }),
+    n
+      ? row(true, tr('rd_pilgrims', { n }))
+      : row(false, tr('rd_no_pilgrims'), { label: tr('helper_add'), run: () => chrome.runtime.openOptionsPage() }),
+    row(true, tr('rd_tip'))
+  );
+}
+
+/* ---------- Booking helper card ---------- */
+async function renderHelper() {
+  const { booking } = await chrome.storage.local.get('booking');
+  const n = booking?.pilgrims?.length ?? 0;
+  $('helper-sub').textContent = n ? tr('helper_count', { n }) : tr('helper_none');
+  $('helper-btn').textContent = tr(n ? 'helper_manage' : 'helper_add');
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  if (changes.booking) {
+    renderHelper();
+    renderReady();
+  }
+  if (changes.tickets) renderTicket();
+  if (changes.ttdLogin) renderReady();
+});
 $('refresh').addEventListener('click', async () => {
   await refreshAll();
   toast(tr('refreshed'));
@@ -756,5 +831,8 @@ if (stored.bulletin) renderCrowd(stored.bulletin, stored.history);
 renderUpdates(stored.updates);
 renderSsd(stored.ssd);
 renderFestival();
+renderHelper();
+renderTicket();
+renderReady();
 maybeShowRate();
 refreshAll();

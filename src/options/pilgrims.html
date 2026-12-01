@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TTD Sahayak — Pilgrims</title>
+    <link rel="stylesheet" href="pilgrims.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap hero-in">
+        <img class="logo" src="../../assets/swamy-128.png" alt="" />
+        <div>
+          <h1 data-i18n="pl_title"></h1>
+          <p data-i18n="pl_sub"></p>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="note lock">🔒 <span data-i18n="pl_privacy"></span></div>
+
+      <!-- Contact details -->
+      <section class="card">
+        <h2 data-i18n="pl_contact"></h2>
+        <form id="contact-form" class="grid" novalidate>
+          <label class="field"><span data-i18n="pl_email"></span><input name="email" type="email" autocomplete="email" /></label>
+          <label class="field"><span data-i18n="pl_city"></span><input name="city" autocomplete="address-level2" /></label>
+          <label class="field"><span data-i18n="pl_state"></span><input name="state" autocomplete="address-level1" /></label>
+          <label class="field"><span data-i18n="pl_country"></span><input name="country" autocomplete="country-name" /></label>
+          <label class="field"><span data-i18n="pl_pincode"></span><input name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" /></label>
+          <div class="actions"><button class="btn primary" type="submit" data-i18n="pl_save"></button><span class="saved" id="contact-saved"></span></div>
+        </form>
+      </section>
+
+      <!-- Pilgrims -->
+      <section class="card">
+        <div class="card-head">
+          <h2 data-i18n="pl_list"></h2>
+          <button id="add" class="btn primary" type="button">＋ <span data-i18n="pl_add"></span></button>
+        </div>
+        <ul id="list" class="list"></ul>
+        <p id="empty" class="empty" data-i18n="pl_empty" hidden></p>
+
+        <form id="pilgrim-form" class="grid editor" novalidate hidden>
+          <label class="field wide"><span data-i18n="pl_name"></span><input name="name" autocomplete="off" /></label>
+          <label class="field"><span data-i18n="pl_dob"></span><input name="dob" type="date" /></label>
+          <label class="field">
+            <span data-i18n="pl_gender"></span>
+            <select name="gender">
+              <option value="Male" data-i18n="pl_male"></option>
+              <option value="Female" data-i18n="pl_female"></option>
+              <option value="Transgender" data-i18n="pl_trans"></option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="pl_idtype"></span>
+            <select name="idType">
+              <option value="Aadhaar" data-i18n="pl_aadhaar"></option>
+              <option value="Passport" data-i18n="pl_passport"></option>
+              <option value="Voter ID" data-i18n="pl_voter"></option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="pl_idnum"></span><input name="idNumber" autocomplete="off" spellcheck="false" /></label>
+          <div class="actions">
+            <button class="btn primary" type="submit" data-i18n="pl_save"></button>
+            <button class="btn" type="button" id="cancel" data-i18n="pl_cancel"></button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Ticket wallet -->
+      <section class="card" id="tickets">
+        <div class="card-head">
+          <h2 data-i18n="tk_title"></h2>
+          <button id="tk-add" class="btn primary" type="button">＋ <span data-i18n="tk_add"></span></button>
+        </div>
+        <p class="muted-line" data-i18n="tk_sub"></p>
+        <ul id="tk-list" class="list"></ul>
+        <p id="tk-empty" class="empty" data-i18n="tk_empty" hidden></p>
+
+        <form id="tk-form" class="grid editor" novalidate hidden>
+          <label class="field"><span data-i18n="tk_no"></span><input name="no" autocomplete="off" spellcheck="false" /></label>
+          <label class="field"><span data-i18n="tk_service"></span><input name="service" placeholder="Special Entry Darshan" /></label>
+          <label class="field"><span data-i18n="tk_when"></span><input name="when" type="datetime-local" /></label>
+          <label class="field"><span data-i18n="tk_place"></span><input name="place" placeholder="ATC circle" /></label>
+          <label class="field"><span data-i18n="tk_pilgrims"></span><input name="pilgrims" type="number" min="1" max="20" /></label>
+          <div class="actions">
+            <button class="btn primary" type="submit" data-i18n="pl_save"></button>
+            <button class="btn" type="button" id="tk-cancel" data-i18n="pl_cancel"></button>
+          </div>
+        </form>
+
+        <div class="note checklist">
+          <b data-i18n="tk_check_title"></b>
+          <ul>
+            <li data-i18n="tk_check1"></li>
+            <li data-i18n="tk_check2"></li>
+            <li data-i18n="tk_check3"></li>
+            <li data-i18n="tk_check4"></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Backup -->
+      <section class="card" id="backup">
+        <h2 data-i18n="bk_title"></h2>
+        <p class="muted-line" data-i18n="bk_sub"></p>
+        <div class="actions">
+          <button id="bk-export" class="btn" type="button">⬇ <span data-i18n="bk_export"></span></button>
+          <label class="btn" for="bk-file">⬆ <span data-i18n="bk_import"></span></label>
+          <input id="bk-file" type="file" accept=".json,application/json" hidden />
+          <span id="bk-msg" class="saved"></span>
+        </div>
+        <p class="note warn">⚠️ <span data-i18n="bk_warn"></span></p>
+      </section>
+
+      <!-- How to use -->
+      <section class="card how">
+        <h2 data-i18n="pl_howto"></h2>
+        <ol>
+          <li data-i18n="pl_step1"></li>
+          <li data-i18n="pl_step2"></li>
+          <li data-i18n="pl_step3"></li>
+        </ol>
+        <p class="note safe">🛡️ <span data-i18n="pl_safety"></span></p>
+      </section>
+    </main>
+
+    <script type="module" src="pilgrims.js"></script>
+  </body>
+</html>

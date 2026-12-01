@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "TTD Sahayak – Tirumala Darshan Helper",
   "short_name": "TTD Sahayak",
-  "version": "1.0.0",
-  "description": "Unofficial helper for Tirumala pilgrims: crowd & darshan time, TTD booking alerts and festivals, in 5 Indian languages.",
+  "version": "1.2.0",
+  "description": "Unofficial helper for Tirumala pilgrims: crowd & darshan time, booking alerts, ticket reminders, slot summary and quick pilgrim-form filling.",
   "icons": {
     "16": "icons/swamy16.png",
     "32": "icons/swamy32.png",
@@ -28,5 +28,19 @@
     "https://news.tirumala.org/*",
     "https://ttdevasthanams.ap.gov.in/*",
     "https://www.tirumala.org/*"
+  ],
+  "options_page": "src/options/pilgrims.html",
+  "content_scripts": [
+    {
+      "matches": ["https://ttdevasthanams.ap.gov.in/*"],
+      "js": ["src/content/ttd.js", "src/content/fill.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/swamy-128.png", "src/lib/tickets.js"],
+      "matches": ["https://ttdevasthanams.ap.gov.in/*"]
+    }
   ]
 }
