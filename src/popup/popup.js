@@ -273,7 +273,10 @@ function updateShareLink(b) {
       : b.compartments != null
         ? tr('tip_comps', { n: b.compartments })
         : '';
-  const text = tr('share_text', { hours, comps, link: SHARE_URL });
+  // No link until the extension is published on the Chrome Web Store
+  const text = SHARE_URL
+    ? tr('share_text', { hours, comps, link: SHARE_URL })
+    : tr('share_text_nolink', { hours, comps });
   $('share').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
