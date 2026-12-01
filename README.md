@@ -1,17 +1,180 @@
+<div align="center">
+
+<img src="icons/swamy128.png" width="96" alt="TTD Sahayak logo" />
+
 # TTD Sahayak
 
-Chrome extension for Tirumala pilgrims: crowd alerts, TTD booking updates, quick form filling.
+**Your Tirumala darshan companion — a Chrome extension for pilgrims**
 
-## Data sources
+Crowd & darshan time · booking alerts · free SSD tokens · festivals — in English, తెలుగు, தமிழ், हिन्दी and ಕನ್ನಡ
 
-- Crowd status: TTD News daily bulletin — `news.tirumala.org/wp-json/wp/v2/posts`
-- Booking updates: `ttdevasthanams.ap.gov.in/cms/api/universal-latest-updates`
+[![CI](https://github.com/srinath-yadav/ttd-sahayak-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/srinath-yadav/ttd-sahayak-extension/actions/workflows/ci.yml)
+![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
+![Version](https://img.shields.io/badge/version-1.0.0-e8590c)
 
-## Run locally
+> ⚠️ **Unofficial.** TTD Sahayak is not made by or affiliated with Tirumala Tirupati Devasthanams (TTD).
+> All bookings happen on TTD's official website. Always confirm details there before you travel.
 
-1. `chrome://extensions` → enable Developer mode → **Load unpacked** → pick this folder.
-2. Click the toolbar icon → **Test alert** to see a notification.
+<img src="store-assets/1-crowd.png" width="720" alt="TTD Sahayak — crowd view" />
 
-## Test
+</div>
 
-`node test/parse.test.mjs && node test/updates.test.mjs`
+---
+
+## ✨ Features
+
+|                          |                                                                                                                                                                   |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🛕 **Crowd at a glance** | Sarva Darshan waiting time and waiting compartments from TTD's daily bulletin, a 4-level rush gauge, "vs yesterday" trend and a 7-day chart with the quietest day |
+| 🏷️ **Toolbar badge**     | Darshan hours on the extension icon, coloured green → red by rush level                                                                                           |
+| 🎟 **Free SSD tokens**    | Running slot and tokens left for today's Slotted Sarva Darshan                                                                                                    |
+| 🔔 **Smart alerts**      | Low-crowd notification (you choose the limits), one morning summary, new TTD announcements, and a reminder before each booking quota opens                        |
+| ⏳ **Booking countdown** | Live countdown to the next release, final-hour seconds, and one-tap **Add to Google Calendar**                                                                    |
+| 🪔 **Festivals**         | TTD's monthly festival list (English + TTD's own Telugu names) with heavy-rush days marked and a warning banner 14 days ahead                                     |
+| ℹ️ **Pilgrim tips**      | Dress code, ID proof, mobiles & bags, laddu prasadam, before-you-go checklist                                                                                     |
+| 💬 **Share**             | Send today's crowd status to WhatsApp in your language                                                                                                            |
+| 🌐 **For everyone**      | 5 languages, Auto / Light / Dark theme, large-text mode, reduced-motion support                                                                                   |
+
+<p align="center">
+  <img src="store-assets/2-updates.png" width="400" alt="Booking updates and countdown" />
+  <img src="store-assets/3-info.png" width="400" alt="Festivals and pilgrim tips" />
+</p>
+
+---
+
+## 📥 Install
+
+**Chrome Web Store:** _coming soon (in review)_
+
+**Load from source (developer mode):**
+
+1. Download or clone this repository.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select the project folder (the one containing `manifest.json`).
+4. Pin **TTD Sahayak** from the 🧩 puzzle menu.
+
+After editing code, click 🔄 **Reload** on the extension card.
+
+---
+
+## 🔎 Where the data comes from
+
+TTD Sahayak only reads **public** information published by TTD. It has no server of its own.
+
+| Source                                                                            | Used for                                                            | How                                                      |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------- |
+| [news.tirumala.org](https://news.tirumala.org/category/darshan/) — _Darshan News_ | Daily bulletin: compartments, darshan time, pilgrims, laddus, hundi | WordPress REST API (`/wp-json/wp/v2/posts?categories=2`) |
+| news.tirumala.org — monthly press release                                         | "Important festivals in Tirumala in &lt;month&gt;"                  | WordPress REST API search + parser                       |
+| [ttdevasthanams.ap.gov.in](https://ttdevasthanams.ap.gov.in/home/dashboard)       | "Latest Updates" booking announcements and release times            | Portal CMS (`/cms/api/universal-latest-updates`)         |
+| [tirumala.org](https://www.tirumala.org/)                                         | Free SSD token running slot and balance                             | Home page text                                           |
+
+TTD's figures are **estimates at the time of their update** (usually 7–9 AM). The extension checks every 30 minutes by default.
+
+---
+
+## 🧱 Project structure
+
+```
+ttd-sahayak/
+├── manifest.json            # MV3 manifest
+├── src/
+│   ├── background.js        # service worker: polling, alarms, notifications, badge
+│   ├── config.js            # developer details, UPI, store link, extra festival dates
+│   ├── lib/
+│   │   ├── bulletin.js      # TTD daily bulletin fetch + parser
+│   │   ├── updates.js       # TTD portal announcements + release-time parser (IST)
+│   │   ├── festivals.js     # TTD monthly festival list (English + Telugu)
+│   │   ├── ssd.js           # free SSD token status
+│   │   ├── rules.js         # rush level + alert rules
+│   │   ├── settings.js      # user settings (chrome.storage.sync)
+│   │   └── i18n.js          # translations: en, te, ta, hi, kn
+│   └── popup/               # popup UI (HTML, CSS, JS)
+├── icons/                   # extension icons (16/32/48/128)
+├── assets/                  # Swamy illustration, UPI QR, logo sources
+├── store-assets/            # Chrome Web Store screenshots and promo tiles
+└── test/                    # parser and rule tests (Node, no dependencies)
+```
+
+No build step and no runtime dependencies — plain JavaScript modules that Chrome loads directly.
+
+---
+
+## 🛠 Development
+
+Requires **Node.js 20+** (only for linting, formatting and tests).
+
+```bash
+npm install          # ESLint + Prettier
+npm test             # parser & rule tests
+npm run lint         # ESLint
+npm run format       # Prettier (write)
+npm run check        # lint + format check + tests  ← run before committing
+npm run zip          # clean Chrome Web Store package (ttd-sahayak-store.zip)
+```
+
+CI runs `lint`, `format:check` and `test` on every push and pull request.
+
+### Configuration
+
+Everything personal lives in [`src/config.js`](src/config.js):
+
+| Setting                                    | Purpose                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `CONTACT_EMAIL`, `GITHUB_REPO`, `LINKEDIN` | Contact screen and footer links                                                             |
+| `UPI_ID`, `UPI_QR_IMAGE`                   | Support screen (QR lives in `assets/upi-qr.png`)                                            |
+| `STORE_URL`                                | Chrome Web Store link — enables the link in shared messages and the one-time "Rate us" card |
+| `FESTIVALS`                                | Optional extra festival dates (the monthly TTD list is read automatically)                  |
+
+### Adding or fixing a translation
+
+All text is in [`src/lib/i18n.js`](src/lib/i18n.js). Every language must have every key — check with:
+
+```bash
+node -e "import('./src/lib/i18n.js').then(m=>{const k=Object.keys(m._strings.en);for(const l of ['te','ta','hi','kn'])console.log(l,k.filter(x=>!(x in m._strings[l])))})"
+```
+
+Native speakers: corrections to Tamil, Hindi and Kannada wording are very welcome.
+
+### Releasing a new version
+
+1. Bump `version` in `manifest.json` (and `package.json`).
+2. `npm run check`
+3. `npm run zip` → upload `ttd-sahayak-store.zip` in the Chrome Web Store Developer Dashboard.
+4. Tag the release: `git tag vX.Y.Z && git push --tags`
+
+---
+
+## 🔐 Privacy
+
+No accounts, no analytics, no tracking. Settings and cached public data stay in your browser.
+Read the full [Privacy Policy](PRIVACY.md).
+
+**Permissions:** `alarms` (periodic checks, reminders) · `notifications` (your alerts) · `storage` (settings and cache) · host access to `news.tirumala.org`, `ttdevasthanams.ap.gov.in` and `www.tirumala.org` (public TTD data only).
+
+---
+
+## 🗺 Roadmap
+
+- [ ] Publish on the Chrome Web Store
+- [ ] Booking helper — save family members once and fill TTD's pilgrim form in one click (never auto-submits or bypasses captcha)
+- [ ] Telugu screenshots for the store listing
+
+---
+
+## 🤝 Contributing & support
+
+- 🐞 **Bugs and ideas:** [open an issue](https://github.com/srinath-yadav/ttd-sahayak-extension/issues)
+- ✉️ **Email:** ttdsahayak@gmail.com
+- 🙏 **Support the developer:** use the **Support** button in the extension (UPI). Support goes to the developer, not to TTD — for temple offerings please use TTD's official e-Hundi.
+
+Pull requests are welcome — please run `npm run check` first.
+
+---
+
+<div align="center">
+
+Developed by **[Srinath Yadav](https://github.com/srinath-yadav)** · [LinkedIn](https://www.linkedin.com/in/vayalpatisrinathyadav)
+
+**Om Namo Venkatesaya 🙏 · Govinda Govinda!**
+
+</div>
