@@ -10,5 +10,9 @@
   "extDesc": {
     "message": "Unofficial TTD helper for Tirumala pilgrims: crowd & darshan time, booking alerts, SSD tokens and fast TTD pilgrim form fill.",
     "description": "Store summary / manifest description (max 132 chars)"
+  },
+  "cmdOpen": {
+    "message": "Open TTD Sahayak",
+    "description": "Keyboard shortcut description (chrome://extensions/shortcuts)"
   }
 }

@@ -145,6 +145,22 @@
           <ul id="wn-list"></ul>
           <button type="button" id="wn-close" class="pill-btn gold" data-i18n="wn_close"></button>
         </div>
+        <div id="day-card" class="day-card" hidden>
+          <div class="day-top">
+            <span class="day-badge" data-i18n="dd_badge"></span>
+            <span id="day-service" class="day-service"></span>
+          </div>
+          <div class="day-count"><b id="day-count"></b><small id="day-count-label"></small></div>
+          <p id="day-where" class="day-where"></p>
+          <div class="day-actions">
+            <a id="day-map" class="pill-btn gold" target="_blank" rel="noopener" data-i18n="dd_map"></a>
+            <button type="button" id="day-ticket" class="link-btn"></button>
+          </div>
+          <details class="day-check-box" id="day-check-box">
+            <summary data-i18n="dd_check"></summary>
+            <ul id="day-check" class="pack day-check"></ul>
+          </details>
+        </div>
         <button id="ticket-card" class="ticket-card" type="button" hidden>
           <span class="tk-badge"><b id="tk-day"></b><small id="tk-mon"></small></span>
           <span class="tk-text">
@@ -206,6 +222,7 @@
             <strong data-i18n="ssd_title"></strong>
             <div class="ssd-line"><span id="ssd-slot"></span><span id="ssd-left" class="ssd-left"></span></div>
             <small data-i18n="ssd_note"></small>
+            <small id="ssd-checked" class="ssd-checked"></small>
           </div>
         </div>
 
@@ -336,12 +353,14 @@
             <span><b data-i18n="listen_live"></b><small data-i18n="listen_live_sub"></small></span>
             <span class="play" aria-hidden="true">▶</span>
           </button>
+          <button type="button" id="music-resume" class="music-resume" hidden></button>
           <div class="player" id="player" hidden>
             <div class="player-frame" id="player-frame"></div>
             <div class="player-bar">
               <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
               <b id="now-playing"></b>
               <a id="player-yt" class="player-yt" target="_blank" rel="noopener" data-i18n="listen_on_yt"></a>
+              <button type="button" id="sleep-btn" class="player-stop sleep-btn"></button>
               <button type="button" id="player-stop" class="player-stop" data-i18n="listen_stop"></button>
             </div>
             <div class="player-keep" id="player-keep" hidden>
@@ -562,6 +581,13 @@
                 <button type="button" data-theme="light" data-i18n="theme_light"></button>
                 <button type="button" data-theme="dark" data-i18n="theme_dark"></button>
               </div>
+            </div>
+            <div class="row" id="shortcut-row" hidden>
+              <div>
+                <strong data-i18n="shortcut_title"></strong>
+                <p class="muted" data-i18n="shortcut_sub"></p>
+              </div>
+              <button type="button" id="shortcut-btn" class="pill-btn"></button>
             </div>
             <div class="row open-row" hidden>
               <div>

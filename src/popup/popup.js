@@ -12,7 +12,8 @@ import { shareTargets, SHARE_ICONS } from '../lib/share.js';
 import { bestDays, MIN_DAYS } from '../lib/planner.js';
 import { heatmapCells, HEATMAP_MIN } from '../lib/heatmap.js';
 import { switchedToPopup } from '../lib/openmode.js';
-import { LIVE, TRACKS, playerUrl, youtubeUrl, findTrack } from '../lib/music.js';
+import { LIVE, TRACKS, playerUrl, youtubeUrl, findTrack, isValidSrc } from '../lib/music.js';
+import { darshanDay, countdownParts } from '../lib/dayplan.js';
 import { shouldAskRate, snoozeRate, reviewsUrl } from '../lib/rate.js';
 import {
   CONTACT_EMAIL,
@@ -136,6 +137,8 @@ async function setLang(code) {
   renderWatchState();
   renderPacking();
   renderListen();
+  renderTicket();
+  renderShortcut();
   renderOffline();
   whatsNewRender?.();
   renderPlaces();
@@ -308,6 +311,8 @@ function renderSsd(ssd) {
   $('ssd-card').hidden = !ssd || (ssd.slot == null && ssd.balance == null);
   if ($('ssd-card').hidden) return;
   $('ssd-slot').textContent = ssd.slot != null ? tr('ssd_slot', { n: ssd.slot }) : '';
+  // When we last read tirumala.org — so the pilgrim can see how fresh the numbers are
+  $('ssd-checked').textContent = ssd.checkedAt ? tr('ssd_checked', { t: formatTime(lang, ssd.checkedAt) }) : '';
   const left = $('ssd-left');
   if (ssd.balance == null) {
     left.hidden = true;
@@ -407,6 +412,7 @@ function playTrack(src) {
   const url = playerUrl(src);
   if (!url) return;
   playing = src;
+  chrome.storage.local.set({ lastMusic: src }); // for "Continue" next time
   const frame = h('iframe', {
     src: url,
     title: 'SVBC',
@@ -420,12 +426,49 @@ function playTrack(src) {
   renderListen();
 }
 function stopTrack() {
+  setSleep(0);
   playing = null;
   $('player-frame').replaceChildren();
   $('player').hidden = true;
   renderListen();
 }
+// Sleep timer: tap to cycle Off → 15 → 30 → 60 min; the music stops by itself when it runs out
+const SLEEP_STEPS = [0, 15, 30, 60];
+let sleepAt = 0;
+let sleepTick = null;
+function setSleep(min) {
+  clearInterval(sleepTick);
+  sleepAt = min ? Date.now() + min * 60_000 : 0;
+  if (min)
+    sleepTick = setInterval(() => {
+      if (Date.now() >= sleepAt) stopTrack();
+      else renderSleep();
+    }, 15_000);
+  renderSleep();
+}
+function renderSleep() {
+  const left = sleepAt ? Math.max(1, Math.ceil((sleepAt - Date.now()) / 60_000)) : 0;
+  $('sleep-btn').textContent = left ? `⏱ ${tr('dd_m', { m: left })}` : `⏱ ${tr('listen_sleep_off')}`;
+  $('sleep-btn').title = tr('listen_sleep');
+  $('sleep-btn').classList.toggle('on', !!left);
+}
+$('sleep-btn').addEventListener('click', () => {
+  const left = sleepAt ? Math.ceil((sleepAt - Date.now()) / 60_000) : 0;
+  setSleep(SLEEP_STEPS.find((m) => m > left) ?? 0);
+});
+let lastMusic = null;
+chrome.storage.local.get('lastMusic').then(({ lastMusic: src }) => {
+  if (isValidSrc(src)) lastMusic = src;
+  renderListen();
+});
+$('music-resume').addEventListener('click', () => lastMusic && playTrack(lastMusic));
+
 function renderListen() {
+  const last = !playing && lastMusic && findTrack(lastMusic);
+  $('music-resume').hidden = !last;
+  if (last) $('music-resume').textContent = `▶ ${tr('listen_continue', { t: tr(last.key) })}`;
+  if (playing) lastMusic = playing;
+  renderSleep();
   const t = playing && findTrack(playing);
   $('now-playing').textContent = t ? tr(t.key) : '';
   $('svbc-live').classList.toggle('on', playing === LIVE.src);
@@ -1300,6 +1343,16 @@ function setupOpenChoice(current) {
     .forEach((b) => b.addEventListener('click', () => markOpenChoice(b.dataset.open)));
 }
 
+/* ---------- Keyboard shortcut (manifest command: opens TTD Sahayak from any page) ---------- */
+async function renderShortcut() {
+  const cmd = (await chrome.commands?.getAll?.())?.find((c) => c.name === '_execute_action');
+  if (!cmd) return;
+  $('shortcut-row').hidden = false;
+  $('shortcut-btn').textContent = cmd.shortcut || tr('shortcut_set');
+  $('shortcut-btn').title = tr('shortcut_change');
+}
+$('shortcut-btn').addEventListener('click', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
+
 function labelPanelButton() {
   const label = tr(isPopup ? 'open_panel' : 'open_popup_now');
   $('open-panel').title = label;
@@ -1309,20 +1362,23 @@ $('helper-btn').addEventListener('click', () => chrome.runtime.openOptionsPage()
 
 /* ---------- Weather at Tirumala ---------- */
 /* ---------- What to pack (from today's weather) ---------- */
-async function renderPacking(w = cache.weather) {
+// The same checklist (and the same ticks) on the Info tab and on the darshan-day card
+async function packItems(w) {
   const { packed = {} } = await chrome.storage.local.get('packed');
+  return packingList(w).map((it) => {
+    const box = h('input', { type: 'checkbox', checked: !!packed[it.key] });
+    box.addEventListener('change', async () => {
+      const { packed: now = {} } = await chrome.storage.local.get('packed');
+      await chrome.storage.local.set({ packed: { ...now, [it.key]: box.checked } });
+    });
+    const text = h('span', { className: it.why ? 'wx' : '', textContent: tr(it.key, { lo: w?.min, hi: w?.max }) });
+    return h('li', {}, h('label', {}, box, text));
+  });
+}
+async function renderPacking(w = cache.weather) {
   $('pack-sub').hidden = !w;
-  $('pack').replaceChildren(
-    ...packingList(w).map((it) => {
-      const box = h('input', { type: 'checkbox', checked: !!packed[it.key] });
-      box.addEventListener('change', async () => {
-        const { packed: now = {} } = await chrome.storage.local.get('packed');
-        await chrome.storage.local.set({ packed: { ...now, [it.key]: box.checked } });
-      });
-      const text = h('span', { className: it.why ? 'wx' : '', textContent: tr(it.key, { lo: w?.min, hi: w?.max }) });
-      return h('li', {}, h('label', {}, box, text));
-    })
-  );
+  $('pack').replaceChildren(...(await packItems(w)));
+  if (!$('day-card').hidden) $('day-check').replaceChildren(...(await packItems(w)));
 }
 $('pack-reset').addEventListener('click', async () => {
   await chrome.storage.local.set({ packed: {} });
@@ -1349,7 +1405,56 @@ async function renderWeather() {
 }
 
 /* ---------- Next darshan ticket ---------- */
+/* ---------- Darshan-day mode: on the ticket's day, a day plan leads the Crowd tab ---------- */
+let dayTimer = null;
+async function renderDayPlan() {
+  const { tickets = [] } = await chrome.storage.local.get('tickets');
+  const day = darshanDay(tickets);
+  const card = $('day-card');
+  const wasHidden = card.hidden;
+  card.hidden = !day;
+  card.dataset.phase = day?.phase ?? '';
+  clearInterval(dayTimer);
+  if (!day) return false;
+  const { ticket: t, phase, msLeft } = day;
+  const time = new Date(t.at).toLocaleTimeString(localeFor(lang), {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'Asia/Kolkata'
+  });
+  $('day-service').textContent = t.service || t.no;
+  if (phase === 'before') {
+    const { h: hh, m } = countdownParts(msLeft);
+    $('day-count').textContent = hh ? tr('dd_hm', { h: hh, m }) : tr('dd_m', { m: Math.max(1, m) });
+    $('day-count-label').textContent = tr('dd_to_report');
+  } else {
+    $('day-count').textContent = tr(phase === 'now' ? 'dd_time' : 'dd_after_title');
+    $('day-count-label').textContent = phase === 'now' ? '' : tr('dd_after');
+  }
+  $('day-where').textContent = [
+    time,
+    t.place && tr('tk_report_at', { p: t.place }),
+    t.pilgrims && tr('dd_people', { n: t.pilgrims })
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  $('day-map').hidden = !t.place;
+  if (t.place) $('day-map').href = mapsUrl(`${t.place}, Tirumala`);
+  $('day-ticket').textContent = tr(phase === 'after' ? 'dd_visit' : 'dd_ticket');
+  if (wasHidden) {
+    $('day-check').replaceChildren(...(await packItems(cache.weather)));
+    $('day-check-box').open = phase === 'before';
+  }
+  dayTimer = setInterval(renderDayPlan, 30_000);
+  return true;
+}
+$('day-ticket').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'open-tickets' }));
+
 async function renderTicket() {
+  if (await renderDayPlan()) {
+    $('ticket-card').hidden = true; // the day plan already shows today's ticket
+    return;
+  }
   const { tickets = [] } = await chrome.storage.local.get('tickets');
   const now = Date.now();
   const next = tickets.filter((t) => t.at > now - 6 * 3600_000).sort((a, b) => a.at - b.at)[0];
@@ -1470,6 +1575,7 @@ renderWeather();
 renderPlaces();
 renderGuides();
 renderListen();
+renderShortcut();
 await maybeShowWhatsNew();
 maybeShowRate();
 refreshAll();

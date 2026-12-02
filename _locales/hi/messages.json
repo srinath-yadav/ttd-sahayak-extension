@@ -10,5 +10,9 @@
   "extDesc": {
     "message": "तिरुमला यात्रियों के लिए अनौपचारिक TTD सहायक: भीड़, दर्शन समय, बुकिंग अलर्ट, SSD टोकन और TTD फ़ॉर्म जल्दी भरना।",
     "description": "Store summary / manifest description (max 132 chars)"
+  },
+  "cmdOpen": {
+    "message": "TTD सहायक खोलें",
+    "description": "Keyboard shortcut description (chrome://extensions/shortcuts)"
   }
 }

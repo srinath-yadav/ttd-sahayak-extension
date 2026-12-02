@@ -10,5 +10,9 @@
   "extDesc": {
     "message": "తిరుమల యాత్రికులకు అనధికారిక TTD సహాయకుడు: రద్దీ, దర్శన సమయం, బుకింగ్ అలర్ట్‌లు, SSD టోకెన్లు, TTD ఫారం త్వరగా నింపడం.",
     "description": "Store summary / manifest description (max 132 chars)"
+  },
+  "cmdOpen": {
+    "message": "TTD సహాయక్ తెరవండి",
+    "description": "Keyboard shortcut description (chrome://extensions/shortcuts)"
   }
 }

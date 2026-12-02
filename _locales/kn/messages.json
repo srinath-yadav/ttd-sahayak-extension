@@ -10,5 +10,9 @@
   "extDesc": {
     "message": "ತಿರುಮಲ ಭಕ್ತರಿಗೆ ಅನಧಿಕೃತ TTD ಸಹಾಯಕ: ಜನಸಂದಣಿ, ದರ್ಶನ ಸಮಯ, ಬುಕಿಂಗ್ ಅಲರ್ಟ್, SSD ಟೋಕನ್, TTD ಫಾರ್ಮ್ ವೇಗವಾಗಿ ತುಂಬುವುದು.",
     "description": "Store summary / manifest description (max 132 chars)"
+  },
+  "cmdOpen": {
+    "message": "TTD ಸಹಾಯಕ್ ತೆರೆಯಿರಿ",
+    "description": "Keyboard shortcut description (chrome://extensions/shortcuts)"
   }
 }
