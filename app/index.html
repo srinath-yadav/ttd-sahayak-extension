@@ -50,7 +50,21 @@
           <span class="web-go">↗</span>
         </a>`;
           doc.querySelector('#tab-crowd .foot')?.before(extras);
+          // Big "Quick copy" button on the first screen: TTD's app can't be auto-filled on a phone
+          const qc = doc.createElement('button');
+          qc.type = 'button';
+          qc.id = 'web-qc';
+          qc.className = 'web-qc';
+          qc.innerHTML = `<span class="web-ico">📋</span><span><b data-i18n="qc_title"></b><small data-i18n="web_qc_s"></small></span><span class="web-go">→</span>`;
+          doc.querySelector('#tab-crowd')?.prepend(qc);
         }
+      });
+
+      document.getElementById('web-qc')?.addEventListener('click', () => {
+        document.querySelector('[data-tab=updates]')?.click();
+        const card = document.getElementById('quick-copy');
+        card.open = true;
+        setTimeout(() => card.scrollIntoView({ block: 'start' }), 50);
       });
 
       // "Install app": Android/desktop Chrome offer a prompt; iPhone needs Share → Add to Home Screen

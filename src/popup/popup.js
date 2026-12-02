@@ -1614,21 +1614,25 @@ async function renderQuickCopy() {
   $('qc-fields').replaceChildren(
     ...chips.map((c) => {
       const label = h('small', { textContent: tr(c.label, { n: '' }).replace(/\s*\(.*\)$/, '') });
+      const act = h('span', { className: 'qc-act', textContent: tr('qc_copy_btn') });
       const b = h(
         'button',
         { type: 'button', className: 'qc-chip' },
-        label,
-        h('b', { textContent: c.show || (c.i18n ? tr(c.i18n) : c.value) })
+        h('span', { className: 'qc-txt' }, label, h('b', { textContent: c.show || (c.i18n ? tr(c.i18n) : c.value) })),
+        act
       );
       b.addEventListener('click', async () => {
-        if (!(await copyText(c.value))) return toast(tr('qc_blocked'));
+        if (!(await copyText(c.value))) return toast(tr('qc_blocked'), 4000);
+        $('qc-fields')
+          .querySelectorAll('.qc-chip.done')
+          .forEach((x) => {
+            x.classList.remove('done');
+            x.querySelector('.qc-act').textContent = tr('qc_copy_btn');
+          });
         b.classList.add('done');
-        label.textContent = tr('qc_copied_short');
-        toast(tr('qc_copied'), 2200);
-        setTimeout(() => {
-          b.classList.remove('done');
-          label.textContent = tr(c.label, { n: '' }).replace(/\s*\(.*\)$/, '');
-        }, 1400);
+        act.textContent = tr('qc_copied_short');
+        toast(tr('qc_copied'), 4500);
+        navigator.vibrate?.(30);
       });
       return b;
     })

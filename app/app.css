@@ -100,3 +100,79 @@ body.web-tickets #tickets > .muted-line {
 body.web-pilgrims main > section:nth-of-type(n + 3) {
   display: none !important;
 }
+
+/* ---------- Quick copy, phone size: big rows that are easy to tap ---------- */
+body.web .qc-card summary b {
+  font-size: 17px;
+}
+body.web .qc-card summary small {
+  font-size: 13px;
+}
+body.web .qc-people button {
+  padding: 9px 16px;
+  font-size: 15px;
+}
+body.web .qc-fields {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+body.web .qc-chip {
+  min-height: 62px;
+  padding: 10px 12px 10px 14px;
+  border-width: 1.5px;
+  border-radius: 14px;
+}
+body.web .qc-chip small {
+  font-size: 13px;
+}
+body.web .qc-chip b {
+  font-size: 19px;
+}
+body.web .qc-act {
+  padding: 9px 16px;
+  font-size: 15px;
+}
+body.web .qc-tip {
+  font-size: 14px;
+}
+body.web .qc-foot small {
+  font-size: 12px;
+}
+body.web .qc-foot .link-btn {
+  font-size: 14px;
+}
+
+/* Big Quick copy button at the top of the phone app */
+.web-qc {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--saffron), #7a2a08);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 8px 22px rgba(122, 42, 8, 0.3);
+  cursor: pointer;
+}
+.web-qc .web-ico {
+  font-size: 28px;
+}
+.web-qc b {
+  display: block;
+  font-size: 17px;
+}
+.web-qc small {
+  display: block;
+  font-size: 13px;
+  opacity: 0.9;
+}
+.web-qc .web-go {
+  margin-left: auto;
+  color: #fff;
+  font-size: 20px;
+}
