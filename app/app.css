@@ -101,45 +101,49 @@ body.web-pilgrims main > section:nth-of-type(n + 3) {
   display: none !important;
 }
 
-/* ---------- Quick copy, phone size: big rows that are easy to tap ---------- */
+/* ---------- Quick copy, phone size: comfortable to tap, compact enough for 10 pilgrims ---------- */
 body.web .qc-card summary b {
-  font-size: 17px;
+  font-size: 16px;
 }
 body.web .qc-card summary small {
-  font-size: 13px;
+  font-size: 12.5px;
 }
 body.web .qc-people button {
-  padding: 9px 16px;
-  font-size: 15px;
+  padding: 6px 12px;
+  font-size: 13.5px;
 }
 body.web .qc-fields {
   grid-template-columns: 1fr;
-  gap: 8px;
+  gap: 6px;
 }
 body.web .qc-chip {
-  min-height: 62px;
-  padding: 10px 12px 10px 14px;
-  border-width: 1.5px;
-  border-radius: 14px;
+  min-height: 48px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 12px;
 }
 body.web .qc-chip small {
-  font-size: 13px;
+  font-size: 11.5px;
 }
 body.web .qc-chip b {
-  font-size: 19px;
+  font-size: 16px;
 }
 body.web .qc-act {
-  padding: 9px 16px;
-  font-size: 15px;
+  padding: 7px 14px;
+  font-size: 13.5px;
 }
+body.web .qc-pick,
 body.web .qc-tip {
-  font-size: 14px;
+  font-size: 13px;
+}
+body.web .qc-next {
+  padding: 11px 14px;
+  font-size: 14.5px;
 }
 body.web .qc-foot small {
-  font-size: 12px;
+  font-size: 11.5px;
 }
 body.web .qc-foot .link-btn {
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 /* Big Quick copy button at the top of the phone app */

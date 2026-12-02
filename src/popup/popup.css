@@ -3922,10 +3922,9 @@ body.panel .hills {
 }
 .qc-people {
   display: flex;
+  flex-wrap: wrap; /* all pilgrims visible at once, even 10 */
   gap: 6px;
-  overflow-x: auto;
   margin: 12px 0 8px;
-  padding-bottom: 2px;
 }
 .qc-people button {
   flex: none;
@@ -4030,4 +4029,23 @@ body.panel .hills {
 }
 .qc-foot .link-btn {
   flex: none;
+}
+
+.qc-pick {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.qc-next {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--saffron);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--saffron);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
 }

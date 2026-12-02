@@ -20,6 +20,15 @@ const id = chips.find((c) => c.key === 'idNumber');
 assert.equal(id.value, '234567890124'); // full number is what gets copied…
 assert.equal(id.show, 'XXXX XXXX 0124'); // …but the screen shows it masked
 assert.equal(chips.find((c) => c.key === 'gender').i18n, 'pl_male');
+// Dropdown fields in TTD's forms are for reference (picked by hand), not copied
+assert.deepEqual(
+  chips.filter((c) => c.pick).map((c) => c.key),
+  ['gender', 'idType']
+);
+assert.deepEqual(
+  chips.filter((c) => !c.pick).map((c) => c.key),
+  ['name', 'age', 'idNumber']
+);
 
 // Missing details are skipped
 assert.deepEqual(

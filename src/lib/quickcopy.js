@@ -14,8 +14,9 @@ export function pilgrimChips(p, now = new Date()) {
   return [
     { key: 'name', label: 'pl_name', value: p.name },
     { key: 'age', label: 'qc_age', value: age != null ? String(age) : '' },
-    { key: 'gender', label: 'pl_gender', value: p.gender, i18n: GENDER[p.gender] },
-    { key: 'idType', label: 'pl_idtype', value: p.idType, i18n: IDTYPE[p.idType] },
+    // TTD asks for these from a list (dropdown): shown for reference, picked by hand
+    { key: 'gender', label: 'pl_gender', value: p.gender, i18n: GENDER[p.gender], pick: true },
+    { key: 'idType', label: 'pl_idtype', value: p.idType, i18n: IDTYPE[p.idType], pick: true },
     { key: 'idNumber', label: 'pl_idnum', value: p.idNumber, show: p.idNumber ? maskId(p.idType, p.idNumber) : '' }
   ].filter((c) => c.value);
 }

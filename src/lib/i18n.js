@@ -536,6 +536,8 @@ const STRINGS = {
     qc_copied:
       'Copied ✓ Now in TTD’s app: tap the box, then tap the copied text above your keyboard (or long-press → Paste)',
     qc_copy_btn: 'Copy',
+    qc_pick: 'choose these from TTD’s list',
+    qc_next: 'Next: {name} →',
     qc_paste_tip:
       'No “Paste” in TTD’s app? Tap the box in TTD’s app — your keyboard (Gboard, Samsung Keyboard) shows the copied text just above the keys. Tap it and it’s typed in.',
     web_qc_s: 'Copy pilgrim details into TTD’s app',
@@ -1090,6 +1092,8 @@ const STRINGS = {
     qc_general: 'సాధారణ వివరాలు',
     qc_copied: 'కాపీ అయింది ✓ ఇప్పుడు TTD యాప్‌లో: బాక్స్ నొక్కి, కీబోర్డ్ పైన కనిపించే కాపీ టెక్స్ట్‌ను నొక్కండి (లేదా నొక్కి పట్టుకుని → Paste)',
     qc_copy_btn: 'కాపీ',
+    qc_pick: 'వీటిని TTD జాబితా నుండి ఎంచుకోండి',
+    qc_next: 'తర్వాత: {name} →',
     qc_paste_tip:
       'TTD యాప్‌లో “Paste” రావడం లేదా? TTD యాప్‌లో బాక్స్‌ను నొక్కండి — మీ కీబోర్డ్ (Gboard, Samsung Keyboard) కీల పైన కాపీ చేసిన టెక్స్ట్ చూపిస్తుంది. దాన్ని నొక్కితే టైప్ అవుతుంది.',
     web_qc_s: 'యాత్రికుల వివరాలను TTD యాప్‌లోకి కాపీ చేయండి',
@@ -1658,6 +1662,8 @@ const STRINGS = {
     qc_copied:
       'நகலெடுக்கப்பட்டது ✓ இப்போது TTD செயலியில்: பெட்டியைத் தொட்டு, விசைப்பலகைக்கு மேலே தெரியும் நகல் உரையைத் தொடுங்கள் (அல்லது அழுத்திப் பிடி → Paste)',
     qc_copy_btn: 'நகல்',
+    qc_pick: 'இவற்றை TTD பட்டியலிலிருந்து தேர்ந்தெடுக்கவும்',
+    qc_next: 'அடுத்து: {name} →',
     qc_paste_tip:
       'TTD செயலியில் “Paste” வரவில்லையா? TTD செயலியில் பெட்டியைத் தொடுங்கள் — உங்கள் விசைப்பலகை (Gboard, Samsung Keyboard) விசைகளுக்கு மேலே நகலெடுத்த உரையைக் காட்டும். அதைத் தொட்டால் தட்டச்சு ஆகும்.',
     web_qc_s: 'பக்தர் விவரங்களை TTD செயலியில் நகலெடுக்கவும்',
@@ -2214,6 +2220,8 @@ const STRINGS = {
     qc_copied:
       'कॉपी हो गया ✓ अब TTD ऐप में: बॉक्स पर टैप करें, फिर कीबोर्ड के ऊपर दिख रहे कॉपी टेक्स्ट पर टैप करें (या दबाकर रखें → Paste)',
     qc_copy_btn: 'कॉपी',
+    qc_pick: 'इन्हें TTD की सूची से चुनें',
+    qc_next: 'अगला: {name} →',
     qc_paste_tip:
       'TTD ऐप में “Paste” नहीं आ रहा? TTD ऐप में बॉक्स पर टैप करें — आपका कीबोर्ड (Gboard, Samsung Keyboard) बटनों के ठीक ऊपर कॉपी किया टेक्स्ट दिखाता है। उस पर टैप करें, टाइप हो जाएगा।',
     web_qc_s: 'यात्री विवरण TTD ऐप में कॉपी करें',
@@ -2772,6 +2780,8 @@ const STRINGS = {
     qc_general: 'ಸಾಮಾನ್ಯ ವಿವರಗಳು',
     qc_copied: 'ಕಾಪಿ ಆಯಿತು ✓ ಈಗ TTD ಆ್ಯಪ್‌ನಲ್ಲಿ: ಬಾಕ್ಸ್ ಒತ್ತಿ, ಕೀಬೋರ್ಡ್ ಮೇಲೆ ಕಾಣುವ ಕಾಪಿ ಪಠ್ಯವನ್ನು ಒತ್ತಿ (ಅಥವಾ ಒತ್ತಿ ಹಿಡಿಯಿರಿ → Paste)',
     qc_copy_btn: 'ಕಾಪಿ',
+    qc_pick: 'ಇವನ್ನು TTD ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ',
+    qc_next: 'ಮುಂದಿನವರು: {name} →',
     qc_paste_tip:
       'TTD ಆ್ಯಪ್‌ನಲ್ಲಿ “Paste” ಬರುತ್ತಿಲ್ಲವೇ? TTD ಆ್ಯಪ್‌ನಲ್ಲಿ ಬಾಕ್ಸ್ ಒತ್ತಿ — ನಿಮ್ಮ ಕೀಬೋರ್ಡ್ (Gboard, Samsung Keyboard) ಕೀಗಳ ಮೇಲೆ ಕಾಪಿ ಮಾಡಿದ ಪಠ್ಯ ತೋರಿಸುತ್ತದೆ. ಅದನ್ನು ಒತ್ತಿದರೆ ಟೈಪ್ ಆಗುತ್ತದೆ.',
     web_qc_s: 'ಯಾತ್ರಿಕರ ವಿವರಗಳನ್ನು TTD ಆ್ಯಪ್‌ಗೆ ಕಾಪಿ ಮಾಡಿ',

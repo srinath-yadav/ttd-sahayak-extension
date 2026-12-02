@@ -1591,7 +1591,7 @@ async function renderQuickCopy() {
   const contact = booking?.contact ?? {};
   const people = [
     ...(hasContact(contact) ? [{ id: 'contact', label: tr('qc_general') }] : []),
-    ...pilgrims.map((p) => ({ id: p.id, label: p.name }))
+    ...pilgrims.map((p, i) => ({ id: p.id, label: `${i + 1} · ${p.name}` })) // numbered like TTD's Pilgrim 1, 2…
   ];
   if (!people.some((x) => x.id === qcWho)) qcWho = people[0]?.id ?? null;
   // On the phone (no auto-fill there) the card starts open
@@ -1610,7 +1610,26 @@ async function renderQuickCopy() {
       return b;
     })
   );
-  const chips = qcWho === 'contact' ? contactChips(contact) : pilgrimChips(pilgrims.find((p) => p.id === qcWho));
+  const all = qcWho === 'contact' ? contactChips(contact) : pilgrimChips(pilgrims.find((p) => p.id === qcWho));
+  const chips = all.filter((c) => !c.pick);
+  // Dropdown fields (gender, ID type): one reference line — TTD wants them picked from its list
+  const picks = all.filter((c) => c.pick);
+  $('qc-pick').hidden = !picks.length;
+  $('qc-pick').textContent = picks.length
+    ? `${picks.map((c) => `${tr(c.label)}: ${c.i18n ? tr(c.i18n) : c.value}`).join(' · ')} — ${tr('qc_pick')}`
+    : '';
+  // "Next pilgrim" so a family of 10 is one smooth pass: Name → Age → ID → next
+  const idx = people.findIndex((x) => x.id === qcWho);
+  const next = people[idx + 1];
+  $('qc-next').hidden = !next;
+  if (next) {
+    $('qc-next').textContent = tr('qc_next', { name: next.label });
+    $('qc-next').onclick = () => {
+      qcWho = next.id;
+      renderQuickCopy();
+      $('quick-copy').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+  }
   $('qc-fields').replaceChildren(
     ...chips.map((c) => {
       const label = h('small', { textContent: tr(c.label, { n: '' }).replace(/\s*\(.*\)$/, '') });
