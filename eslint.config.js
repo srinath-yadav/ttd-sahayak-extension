@@ -20,6 +20,15 @@ export default [
     }
   },
   {
+    // Mobile web app (GitHub Pages): bridge.js is a classic browser script, sw.js a service worker
+    files: ['app/bridge.js'],
+    languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: { ...globals.browser } }
+  },
+  {
+    files: ['app/sw.js'],
+    languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: { ...globals.serviceworker } }
+  },
+  {
     files: ['test/**/*.mjs', 'scripts/**/*.mjs', 'eslint.config.js'],
     languageOptions: {
       ecmaVersion: 2023,

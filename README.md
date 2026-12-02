@@ -65,6 +65,8 @@ Crowd & darshan time · booking alerts · ticket reminders · free SSD tokens ·
 
 **Chrome Web Store:** [**Add TTD Sahayak to Chrome**](https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb) — free, works on Chrome, Edge, Brave, Opera and Vivaldi.
 
+**On your phone:** open **[the free web app](https://srinath-yadav.github.io/ttd-sahayak-extension/app/)** and add it to your home screen (Android: _Install_; iPhone: _Share → Add to Home Screen_). It shows the crowd, 30-day calendar, best days, SSD tokens, festivals, weather, booking countdowns, guides and SVBC music. Alerts and the booking helper need the Chrome extension on a computer.
+
 **Website:** https://srinath-yadav.github.io/ttd-sahayak-extension/
 
 **Load from source (developer mode):**

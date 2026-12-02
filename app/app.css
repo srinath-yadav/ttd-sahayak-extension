@@ -1,0 +1,75 @@
+/* TTD Sahayak mobile web app: the extension's popup, full width, minus extension-only parts. */
+
+body.web {
+  width: auto;
+  max-width: 560px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+body.web .hills {
+  width: 100%;
+}
+
+/* Extension-only: booking helper & release readiness (need the TTD site in the same browser),
+   alerts (need the extension's background), side panel / shortcut, test alert, rate-the-extension */
+body.web #helper-card,
+body.web #ready,
+body.web #open-panel,
+body.web #test,
+body.web #rate-card,
+body.web #shortcut-row,
+body.web .open-row,
+body.web .player-keep,
+body.web #settings > .group:not(:has(#lang)),
+body.web #settings > .field-err,
+body.web #settings button[type='submit'],
+body.web #saved,
+body.web .welcome .group,
+body.web .welcome-label:has(+ .group) {
+  display: none !important;
+}
+
+/* Web-only cards: install the app, get the Chrome extension */
+#web-extras {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.web-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+}
+.web-card[hidden] {
+  display: none;
+}
+.web-card > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.web-card b {
+  display: block;
+  font-size: 13px;
+}
+.web-card small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.web-card small[hidden] {
+  display: none;
+}
+.web-ico {
+  font-size: 22px;
+}
+.web-go {
+  color: var(--saffron);
+  font-weight: 800;
+}

@@ -60,6 +60,10 @@ Buttons such as **Share**, **Add to calendar**, **Contact**, **Support** and the
 
 The **Listen** card plays videos from SVBC (TTD's Sri Venkateswara Bhakthi Channel) on YouTube inside the extension, only after you press play. To do this it shows a small player page from the TTD Sahayak website (srinath-yadav.github.io), which loads YouTube's own player; YouTube may set its cookies and apply its own privacy policy while you listen. TTD Sahayak hosts no music, and nothing is loaded from YouTube until you press play.
 
+## The mobile web app
+
+The web app at srinath-yadav.github.io/ttd-sahayak-extension/app/ shows the same public TTD information on a phone. Phone browsers can't read TTD's websites directly, so a scheduled job on GitHub fetches TTD's public pages every 30 minutes and publishes the result as one file; the app reads that file from GitHub (raw.githubusercontent.com). Your language, theme and other choices are saved only in your phone's browser storage. The app has no account, no tracking and no analytics. It can show weather from Open-Meteo and play SVBC videos from YouTube when you press play, as described above.
+
 ## Support payments
 
 The optional **Support** screen shows a UPI QR code and UPI ID. Payments go directly through your UPI app to the developer; the extension never sees or handles payment details. Support payments go to the developer, not to TTD.
