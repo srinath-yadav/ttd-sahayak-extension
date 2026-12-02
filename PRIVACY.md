@@ -68,7 +68,7 @@ The web app at srinath-yadav.github.io/ttd-sahayak-extension/app/ shows the same
 
 On the phone, pilgrims you add on the web app's **Pilgrims** page are saved only in that phone's browser, like everything else there. **Quick copy** puts one detail at a time (for example a name or an ID number) on your phone's clipboard so you can paste it into TTD's app or website; it stays there until you copy something else, as with any copied text.
 
-**TTD Fill (mobile Chrome)** is an optional bookmark you create yourself. On TTD's website it loads TTD Sahayak's form helper (the same code as the extension) from the TTD Sahayak website into that page. When you tap "Fill with TTD Sahayak", a TTD Sahayak tab opens for a moment, reads the pilgrims saved in your phone's browser and passes them **only to TTD's website in that same browser**, then closes. Nothing is sent to any server, and the helper never presses Continue or Pay and never touches captcha or OTP.
+**TTD Fill (mobile Chrome)** is an optional bookmark (named "ttdfill") you create yourself. On TTD's website it loads TTD Sahayak's form helper (the same code as the extension) from the TTD Sahayak website into that page. When you tap "Bring my pilgrims", a TTD Sahayak tab opens for a moment, reads the pilgrims saved in your phone's browser and passes them **only to TTD's website in that same browser**, then closes. They are kept in that TTD tab's session storage on your phone so the form can be filled later in the same visit, and are cleared when you close the tab. Nothing is sent to any server, and the helper never presses Continue or Pay and never touches captcha or OTP.
 
 ## Support payments
 

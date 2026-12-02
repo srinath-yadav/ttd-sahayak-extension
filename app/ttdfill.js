@@ -2,7 +2,7 @@
 // file into TTD's own page; it then runs the extension's real form helper (src/content/fill.js) with a
 // small stand-in for the extension APIs. Saved pilgrims come from the TTD Sahayak web app through a
 // short-lived tab (app/handoff.html) that sends them ONLY to TTD's website and closes itself; they are
-// kept in this tab's memory only. Like the extension, it never presses Continue/Pay and never touches
+// brought in before the slot is chosen and kept in that TTD tab's session storage until it is closed. Like the extension, it never presses Continue/Pay and never touches
 // captcha or OTP.
 
 (() => {
@@ -12,7 +12,7 @@
   const lang = new URL(me?.src || location.href).searchParams.get('l') || '';
 
   // One message at a time, at the bottom of the screen
-  const toast = (msg, { ok = false, ms = 6000 } = {}) => {
+  const toast = (msg, { ok = false, ms = 6000, action = null } = {}) => {
     document.getElementById('ttds-toast')?.remove();
     const t = document.createElement('div');
     t.id = 'ttds-toast';
@@ -21,6 +21,16 @@
       'position:fixed;left:12px;right:12px;bottom:16px;z-index:2147483647;padding:12px 14px;border-radius:12px;' +
       `background:${ok ? '#1b7a3a' : '#1d1712'};color:#fff;font:600 14px/1.4 system-ui,sans-serif;` +
       'box-shadow:0 8px 24px rgba(0,0,0,.35)';
+    if (action) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = action[0];
+      b.style.cssText =
+        'display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#e8590c;' +
+        'color:#fff;font:700 16px/1.2 system-ui,sans-serif';
+      b.onclick = action[1];
+      t.append(b);
+    }
     document.body.append(t);
     if (ms) setTimeout(() => t.remove(), ms);
   };
@@ -48,38 +58,117 @@
     kn: 'TTD ಸಹಾಯಕ್: ಲೋಡ್ ಆಗುತ್ತಿದೆ…'
   };
 
+  const LOAD = {
+    en: 'Step 1: bring your saved pilgrims into this TTD tab. Do it now, BEFORE choosing your slot — a TTD Sahayak tab opens for a second.',
+    te: 'దశ 1: మీ యాత్రికుల వివరాలను ఈ TTD ట్యాబ్‌లోకి తెండి. స్లాట్ ఎంచుకునే ముందే ఇప్పుడే చేయండి — TTD సహాయక్ ట్యాబ్ ఒక్క క్షణం తెరుచుకుంటుంది.',
+    ta: 'படி 1: உங்கள் பக்தர் விவரங்களை இந்த TTD தாவலுக்குக் கொண்டுவரவும். ஸ்லாட் தேர்வு செய்யும் முன் இப்போதே — TTD சகாயக் தாவல் ஒரு கணம் திறக்கும்.',
+    hi: 'चरण 1: अपने सहेजे यात्री इस TTD टैब में लाएँ। स्लॉट चुनने से पहले अभी करें — TTD सहायक टैब एक पल के लिए खुलेगा।',
+    kn: 'ಹಂತ 1: ನಿಮ್ಮ ಯಾತ್ರಿಕರ ವಿವರಗಳನ್ನು ಈ TTD ಟ್ಯಾಬ್‌ಗೆ ತನ್ನಿ. ಸ್ಲಾಟ್ ಆಯ್ಕೆಗೆ ಮೊದಲೇ ಈಗಲೇ ಮಾಡಿ — TTD ಸಹಾಯಕ್ ಟ್ಯಾಬ್ ಒಂದು ಕ್ಷಣ ತೆರೆಯುತ್ತದೆ.'
+  };
+  const LOAD_BTN = {
+    en: '📥 Bring my pilgrims',
+    te: '📥 నా యాత్రికులను తే',
+    ta: '📥 என் பக்தர்களைக் கொண்டுவா',
+    hi: '📥 मेरे यात्री लाएँ',
+    kn: '📥 ನನ್ನ ಯಾತ್ರಿಕರನ್ನು ತನ್ನಿ'
+  };
+  const READY = {
+    en: '✓ {n} pilgrim(s) ready in this tab. Now choose your darshan/seva and slot. On the pilgrim details page, tap ttdfill again.',
+    te: '✓ {n} యాత్రికులు ఈ ట్యాబ్‌లో సిద్ధం. ఇప్పుడు దర్శనం/సేవ, స్లాట్ ఎంచుకోండి. యాత్రికుల వివరాల పేజీలో మళ్లీ ttdfill నొక్కండి.',
+    ta: '✓ {n} பக்தர்(கள்) இந்தத் தாவலில் தயார். இப்போது தரிசனம்/சேவை, ஸ்லாட் தேர்வு செய்யவும். பக்தர் விவரப் பக்கத்தில் மீண்டும் ttdfill தொடவும்.',
+    hi: '✓ {n} यात्री इस टैब में तैयार। अब दर्शन/सेवा और स्लॉट चुनें। यात्री विवरण पेज पर फिर से ttdfill दबाएँ।',
+    kn: '✓ {n} ಯಾತ್ರಿಕರು ಈ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಸಿದ್ಧ. ಈಗ ದರ್ಶನ/ಸೇವೆ, ಸ್ಲಾಟ್ ಆಯ್ಕೆಮಾಡಿ. ಯಾತ್ರಿಕರ ವಿವರ ಪುಟದಲ್ಲಿ ಮತ್ತೆ ttdfill ಒತ್ತಿ.'
+  };
+  const NONE = {
+    en: 'No pilgrims are saved in the TTD Sahayak app on this phone. Add them there (Updates → Quick copy → Add pilgrims), then try again.',
+    te: 'ఈ ఫోన్‌లోని TTD సహాయక్ యాప్‌లో యాత్రికులు సేవ్ కాలేదు. ముందు అక్కడ జోడించి (Updates → క్విక్ కాపీ), మళ్లీ ప్రయత్నించండి.',
+    ta: 'இந்தத் தொலைபேசியின் TTD சகாயக் செயலியில் பக்தர்கள் சேமிக்கப்படவில்லை. முதலில் அங்கே சேர்த்து (Updates → விரைவு நகல்), மீண்டும் முயலவும்.',
+    hi: 'इस फ़ोन के TTD सहायक ऐप में कोई यात्री सहेजा नहीं है। पहले वहाँ जोड़ें (Updates → क्विक कॉपी), फिर दोबारा कोशिश करें।',
+    kn: 'ಈ ಫೋನ್‌ನ TTD ಸಹಾಯಕ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಯಾತ್ರಿಕರು ಉಳಿಸಿಲ್ಲ. ಮೊದಲು ಅಲ್ಲಿ ಸೇರಿಸಿ (Updates → ಕ್ವಿಕ್ ಕಾಪಿ), ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'
+  };
+
   if (!/(^|\.)ttdevasthanams\.ap\.gov\.in$/.test(location.hostname)) {
     // The "test it here" step on the TTD Sahayak page, or any other site
     if (location.origin === APP_ORIGIN) toast(say(WORKS), { ok: true, ms: 10000 });
     else toast('TTD Sahayak: open TTD’s website (ttdevasthanams.ap.gov.in) in Chrome first, then tap ttdfill.');
     return;
   }
+
+  // Saved pilgrims. Fetching them opens a TTD Sahayak tab for a second, and leaving the page can make
+  // TTD restart the booking — so they are brought in once, before the slot is chosen, and kept in this
+  // TTD tab's session storage (on this phone only; gone when the tab is closed).
+  const KEY = 'ttds-booking';
+  let saved = null;
+  try {
+    const b = JSON.parse(sessionStorage.getItem(KEY));
+    if (b?.pilgrims?.length) saved = { booking: b };
+  } catch {
+    // storage blocked: keep pilgrims in memory only
+  }
+  const count = () => saved?.booking?.pilgrims?.length || 0;
+
+  let asking = null;
+  function fromApp() {
+    if (saved) return Promise.resolve(saved);
+    if (asking) return asking;
+    asking = new Promise((resolve) => {
+      const onMsg = (e) => {
+        if (e.origin !== APP_ORIGIN || e.data?.type !== 'ttds-booking') return;
+        removeEventListener('message', onMsg);
+        const booking = e.data.booking || null;
+        if (booking?.pilgrims?.length) {
+          saved = { booking };
+          try {
+            sessionStorage.setItem(KEY, JSON.stringify(booking));
+          } catch {
+            // storage blocked: keep pilgrims in memory only
+          }
+        }
+        asking = null;
+        resolve(saved || { booking });
+      };
+      addEventListener('message', onMsg);
+      // Opened straight from a tap, so Chrome allows it
+      window.open(`${BASE}app/handoff.html`, 'ttds-handoff');
+      setTimeout(() => {
+        asking = null;
+        resolve(saved || { booking: null });
+      }, 30000);
+    });
+    return asking;
+  }
+
+  const formOpen = () => !!document.getElementById('ttd-sahayak-fill-host');
+  function askToLoad() {
+    toast(say(LOAD), {
+      ms: 0,
+      action: [
+        say(LOAD_BTN),
+        () =>
+          fromApp().then(() => {
+            if (!count()) return toast(say(NONE), { ms: 10000 });
+            if (formOpen()) document.getElementById('ttds-toast')?.remove();
+            else toast(say(READY).replace('{n}', count()), { ok: true, ms: 15000 });
+          })
+      ]
+    });
+  }
+  const afterStart = () => {
+    if (!count()) askToLoad();
+    else if (formOpen()) document.getElementById('ttds-toast')?.remove();
+    else toast(say(READY).replace('{n}', count()), { ok: true, ms: 10000 });
+  };
+
   // Already loaded on this page: open the panel again, or say what to do
   if (window.__ttdSahayakFill) {
     const fab = document.getElementById('ttd-sahayak-fill-host')?.shadowRoot?.querySelector('.fab');
-    if (fab) fab.click();
+    if (fab && count()) fab.click();
+    else if (!count()) askToLoad();
     else toast(say(NOT_FORM));
     return;
   }
   toast(say(LOADING), { ms: 0 });
 
-  // Saved pilgrims, fetched once per page from the web app (kept in memory only)
-  let saved = null;
-  function fromApp() {
-    if (saved) return Promise.resolve(saved);
-    return new Promise((resolve) => {
-      const onMsg = (e) => {
-        if (e.origin !== APP_ORIGIN || e.data?.type !== 'ttds-booking') return;
-        removeEventListener('message', onMsg);
-        saved = { booking: e.data.booking || null };
-        resolve(saved);
-      };
-      addEventListener('message', onMsg);
-      // Opened straight from the tap on "Fill with TTD Sahayak", so Chrome allows it
-      window.open(`${BASE}app/handoff.html`, 'ttds-handoff');
-      setTimeout(() => resolve(saved || { booking: null }), 30000);
-    });
-  }
   const memory = {};
   const shim = {
     storage: {
@@ -109,10 +198,7 @@
     .then(([health, fill]) => {
       new Function(health)(); // sets globalThis.TTDSahayakFormHealth
       new Function('chrome', fill)(shim); // the extension's form helper, with the stand-in APIs
-      setTimeout(() => {
-        if (document.getElementById('ttd-sahayak-fill-host')) document.getElementById('ttds-toast')?.remove();
-        else toast(say(NOT_FORM));
-      }, 2500);
+      setTimeout(afterStart, 2500);
     })
     .catch(() => toast('TTD Sahayak: could not load — check your internet and tap ttdfill again.'));
 })();

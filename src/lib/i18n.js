@@ -547,9 +547,10 @@ const STRINGS = {
       'Tap ⋮ → Bookmarks, long-press the new bookmark → Edit. Name it ttdfill (one word), clear the URL box, paste the code and save. The URL must start with javascript:',
     tf_s4:
       'Test it here: tap the address bar, type ttdfill and tap the ★ ttdfill suggestion (hide the keyboard if you can’t see it). A green “TTD Fill works” message appears at the bottom.',
-    tf_s5: 'On TTD’s pilgrim details page in Chrome, do the same: type ttdfill and tap the ★ suggestion.',
+    tf_s5:
+      'On TTD’s website in Chrome, right after logging in (BEFORE choosing a slot): type ttdfill, tap the ★ suggestion, then tap “Bring my pilgrims”.',
     tf_s6:
-      'Tap “Fill with TTD Sahayak” → “Fill now”. A TTD Sahayak tab opens for a second to bring your pilgrims, then closes.',
+      'Choose your darshan/seva and slot. On the pilgrim details page, tap ttdfill again → “Fill with TTD Sahayak” → “Fill now”.',
     tf_copy: '📋 Copy setup code',
     tf_open: 'Open TTD website ↗',
     tf_note:
@@ -1118,8 +1119,8 @@ const STRINGS = {
       '⋮ → Bookmarks, కొత్త బుక్‌మార్క్‌ను నొక్కి పట్టుకుని → Edit. పేరు ttdfill (ఒకే పదం) పెట్టండి, URL బాక్స్ ఖాళీ చేసి కోడ్ పేస్ట్ చేసి సేవ్ చేయండి. URL javascript: తో మొదలవ్వాలి.',
     tf_s4:
       'ఇక్కడే పరీక్షించండి: అడ్రస్ బార్ నొక్కి ttdfill టైప్ చేసి ★ ttdfill సూచనను నొక్కండి (కనిపించకపోతే కీబోర్డ్ మూసేయండి). కింద ఆకుపచ్చ “TTD Fill పనిచేస్తోంది” సందేశం వస్తుంది.',
-    tf_s5: 'Chrome లో TTD యాత్రికుల వివరాల పేజీలో కూడా అలాగే: ttdfill టైప్ చేసి ★ సూచనను నొక్కండి.',
-    tf_s6: '“TTD సహాయక్‌తో నింపండి” → “ఇప్పుడు నింపండి” నొక్కండి. మీ యాత్రికులను తేవడానికి TTD సహాయక్ ట్యాబ్ ఒక్క క్షణం తెరుచుకుని మూసుకుంటుంది.',
+    tf_s5: 'Chrome లో TTD వెబ్‌సైట్‌కి లాగిన్ అయిన వెంటనే (స్లాట్ ఎంచుకునే ముందే): ttdfill టైప్ చేసి ★ సూచన నొక్కి, “నా యాత్రికులను తే” నొక్కండి.',
+    tf_s6: 'దర్శనం/సేవ, స్లాట్ ఎంచుకోండి. యాత్రికుల వివరాల పేజీలో మళ్లీ ttdfill నొక్కి → “TTD సహాయక్‌తో నింపండి” → “ఇప్పుడు నింపండి”.',
     tf_copy: '📋 సెటప్ కోడ్ కాపీ',
     tf_open: 'TTD వెబ్‌సైట్ తెరవండి ↗',
     tf_note:
@@ -1703,9 +1704,10 @@ const STRINGS = {
       '⋮ → Bookmarks, புதிய புக்மார்க்கை அழுத்திப் பிடித்து → Edit. பெயர் ttdfill (ஒரே சொல்), URL பெட்டியை அழித்து குறியீட்டை ஒட்டி சேமிக்கவும். URL javascript: என்று தொடங்க வேண்டும்.',
     tf_s4:
       'இங்கேயே சோதிக்கவும்: முகவரிப் பட்டியைத் தொட்டு ttdfill என தட்டச்சு செய்து ★ ttdfill பரிந்துரையைத் தொடவும் (தெரியவில்லை எனில் விசைப்பலகையை மூடவும்). கீழே பச்சை “TTD Fill வேலை செய்கிறது” செய்தி வரும்.',
-    tf_s5: 'Chrome-இல் TTD பக்தர் விவரப் பக்கத்திலும் இப்படியே: ttdfill என தட்டச்சு செய்து ★ பரிந்துரையைத் தொடவும்.',
+    tf_s5:
+      'Chrome-இல் TTD இணையதளத்தில் உள்நுழைந்தவுடன் (ஸ்லாட் தேர்வுக்கு முன்): ttdfill என தட்டச்சு செய்து ★ பரிந்துரையைத் தொட்டு, “என் பக்தர்களைக் கொண்டுவா” அழுத்தவும்.',
     tf_s6:
-      '“TTD சகாயக்கால் நிரப்பு” → “இப்போது நிரப்பு” அழுத்தவும். உங்கள் பக்தர்களைக் கொண்டுவர TTD சகாயக் தாவல் ஒரு கணம் திறந்து மூடும்.',
+      'தரிசனம்/சேவை, ஸ்லாட் தேர்வு செய்யவும். பக்தர் விவரப் பக்கத்தில் மீண்டும் ttdfill → “TTD சகாயக்கால் நிரப்பு” → “இப்போது நிரப்பு”.',
     tf_copy: '📋 அமைப்புக் குறியீட்டை நகலெடு',
     tf_open: 'TTD இணையதளம் திற ↗',
     tf_note:
@@ -2276,8 +2278,9 @@ const STRINGS = {
       '⋮ → Bookmarks, नए बुकमार्क को दबाकर रखें → Edit. नाम ttdfill (एक शब्द) रखें, URL बॉक्स खाली करके कोड पेस्ट करें और सेव करें। URL javascript: से शुरू होना चाहिए।',
     tf_s4:
       'यहीं जाँचें: एड्रेस बार दबाएँ, ttdfill टाइप करें और ★ ttdfill सुझाव दबाएँ (न दिखे तो कीबोर्ड बंद करें)। नीचे हरा “TTD Fill काम कर रहा है” संदेश आएगा।',
-    tf_s5: 'Chrome में TTD के यात्री विवरण पेज पर भी यही करें: ttdfill टाइप करें और ★ सुझाव दबाएँ।',
-    tf_s6: '“TTD सहायक से भरें” → “अभी भरें” दबाएँ। आपके यात्री लाने के लिए TTD सहायक टैब एक पल खुलकर बंद हो जाएगा।',
+    tf_s5:
+      'Chrome में TTD वेबसाइट पर लॉग इन करते ही (स्लॉट चुनने से पहले): ttdfill टाइप करें, ★ सुझाव दबाएँ, फिर “मेरे यात्री लाएँ” दबाएँ।',
+    tf_s6: 'दर्शन/सेवा और स्लॉट चुनें। यात्री विवरण पेज पर फिर ttdfill → “TTD सहायक से भरें” → “अभी भरें”।',
     tf_copy: '📋 सेटअप कोड कॉपी करें',
     tf_open: 'TTD वेबसाइट खोलें ↗',
     tf_note:
@@ -2851,8 +2854,9 @@ const STRINGS = {
       '⋮ → Bookmarks, ಹೊಸ ಬುಕ್‌ಮಾರ್ಕ್ ಒತ್ತಿ ಹಿಡಿದು → Edit. ಹೆಸರು ttdfill (ಒಂದೇ ಪದ), URL ಬಾಕ್ಸ್ ಖಾಲಿ ಮಾಡಿ ಕೋಡ್ ಪೇಸ್ಟ್ ಮಾಡಿ ಉಳಿಸಿ. URL javascript: ನಿಂದ ಶುರುವಾಗಬೇಕು.',
     tf_s4:
       'ಇಲ್ಲೇ ಪರೀಕ್ಷಿಸಿ: ವಿಳಾಸ ಪಟ್ಟಿ ಒತ್ತಿ ttdfill ಟೈಪ್ ಮಾಡಿ ★ ttdfill ಸಲಹೆ ಒತ್ತಿ (ಕಾಣದಿದ್ದರೆ ಕೀಬೋರ್ಡ್ ಮುಚ್ಚಿ). ಕೆಳಗೆ ಹಸಿರು “TTD Fill ಕೆಲಸ ಮಾಡುತ್ತಿದೆ” ಸಂದೇಶ ಬರುತ್ತದೆ.',
-    tf_s5: 'Chrome ನಲ್ಲಿ TTD ಯಾತ್ರಿಕರ ವಿವರ ಪುಟದಲ್ಲೂ ಹೀಗೆಯೇ: ttdfill ಟೈಪ್ ಮಾಡಿ ★ ಸಲಹೆ ಒತ್ತಿ.',
-    tf_s6: '“TTD ಸಹಾಯಕ್‌ನಿಂದ ತುಂಬಿ” → “ಈಗ ತುಂಬಿ” ಒತ್ತಿ. ನಿಮ್ಮ ಯಾತ್ರಿಕರನ್ನು ತರಲು TTD ಸಹಾಯಕ್ ಟ್ಯಾಬ್ ಒಂದು ಕ್ಷಣ ತೆರೆದು ಮುಚ್ಚುತ್ತದೆ.',
+    tf_s5:
+      'Chrome ನಲ್ಲಿ TTD ವೆಬ್‌ಸೈಟ್‌ಗೆ ಲಾಗಿನ್ ಆದ ತಕ್ಷಣ (ಸ್ಲಾಟ್ ಆಯ್ಕೆಗೆ ಮೊದಲು): ttdfill ಟೈಪ್ ಮಾಡಿ ★ ಸಲಹೆ ಒತ್ತಿ, “ನನ್ನ ಯಾತ್ರಿಕರನ್ನು ತನ್ನಿ” ಒತ್ತಿ.',
+    tf_s6: 'ದರ್ಶನ/ಸೇವೆ, ಸ್ಲಾಟ್ ಆಯ್ಕೆಮಾಡಿ. ಯಾತ್ರಿಕರ ವಿವರ ಪುಟದಲ್ಲಿ ಮತ್ತೆ ttdfill → “TTD ಸಹಾಯಕ್‌ನಿಂದ ತುಂಬಿ” → “ಈಗ ತುಂಬಿ”.',
     tf_copy: '📋 ಸೆಟಪ್ ಕೋಡ್ ಕಾಪಿ',
     tf_open: 'TTD ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ ↗',
     tf_note:
