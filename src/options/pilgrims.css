@@ -506,3 +506,84 @@ main > :nth-child(n + 5) {
     display: none;
   }
 }
+
+/* ---------- Shared by Ticket wallet and My visits (these were unstyled before) ---------- */
+.muted-line {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tk-date {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  padding: 6px 0;
+  border-radius: 10px;
+  background: linear-gradient(160deg, var(--saffron), var(--saffron-deep));
+  color: #fff;
+  line-height: 1.1;
+  text-align: center;
+}
+.tk-date b {
+  font-size: 18px;
+}
+.tk-date small {
+  font-size: 10.5px;
+  opacity: 0.9;
+  text-transform: uppercase;
+}
+.list li .who {
+  flex: 1;
+  min-width: 0;
+}
+.list li .who small {
+  display: block;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.when-chip {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--saffron-deep);
+  background: color-mix(in srgb, var(--saffron) 12%, transparent);
+}
+.list li.past {
+  opacity: 0.6;
+}
+.list li.past .tk-date {
+  background: var(--muted);
+}
+
+/* My visits */
+.vs-stats {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--maroon);
+  background: color-mix(in srgb, var(--gold) 20%, var(--surface));
+}
+:root[data-theme='dark'] .vs-stats {
+  color: var(--gold);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .vs-stats {
+    color: var(--gold);
+  }
+}
+.vs-pending {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in srgb, var(--saffron) 45%, transparent);
+  border-radius: 12px;
+  font-size: 13px;
+}
+.vs-pending .list {
+  margin-top: 8px;
+}

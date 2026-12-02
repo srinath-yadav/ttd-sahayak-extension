@@ -2979,3 +2979,121 @@ body.big {
     transform: none;
   }
 }
+
+/* ---------- Expandable guides on the Info tab (first-timer, temples, SRIVANI) ---------- */
+.guide-box {
+  margin: 0 0 12px;
+  padding: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.guide-box > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 11px 13px;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--saffron-deep);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.guide-box > summary::-webkit-details-marker {
+  display: none;
+}
+.guide-box > summary::after {
+  content: '▾';
+  margin-left: auto;
+  transition: transform 0.2s;
+}
+.guide-box[open] > summary::after {
+  transform: rotate(180deg);
+}
+.guide-box > :not(summary) {
+  margin-left: 13px;
+  margin-right: 13px;
+}
+.guide-box[open] > :not(summary) {
+  animation: fade 0.25s ease-out;
+}
+.guide-box > :last-child {
+  margin-bottom: 12px;
+}
+
+.ft-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+}
+.ft-steps strong {
+  font-size: 12.5px;
+}
+.ft-steps p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.mini-src {
+  font-size: 10.5px;
+  color: var(--saffron);
+  text-decoration: none;
+}
+
+.temples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.temples li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--saffron) 5%, transparent);
+  font-size: 12.5px;
+}
+.temples li.not-ttd {
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+.tmp-facts {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.tmp-links {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+}
+.tmp-links a {
+  color: var(--saffron);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.sv-facts {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.sv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-box[open] > :not(summary) {
+    animation: none;
+  }
+  .guide-box > summary::after {
+    transition: none;
+  }
+}

@@ -5,6 +5,8 @@ import { getWeather, weatherInfo, COLD_BELOW } from '../lib/weather.js';
 import { SERVICES, serviceOf, parseWatchWords, matchesWatch } from '../lib/updates.js';
 import { packingList } from '../lib/packing.js';
 import { notesSince } from '../lib/whatsnew.js';
+import { PLACES, mapsUrl } from '../lib/places.js';
+import { TEMPLES, LINKS } from '../lib/temples.js';
 import { bestDays, MIN_DAYS } from '../lib/planner.js';
 import {
   CONTACT_EMAIL,
@@ -122,6 +124,8 @@ async function setLang(code) {
   renderPacking();
   renderOffline();
   whatsNewRender?.();
+  renderPlaces();
+  renderGuides();
 }
 
 /* ---------- Tabs ---------- */
@@ -320,6 +324,71 @@ function updateShareLink(b) {
     ? tr('share_text', { hours, comps, link: SHARE_URL })
     : tr('share_text_nolink', { hours, comps });
   $('share').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+/* ---------- Key places: Google Maps searches by name ---------- */
+function renderPlaces() {
+  $('places').replaceChildren(
+    ...PLACES.map((p) =>
+      h(
+        'a',
+        { className: 'travel-link', href: mapsUrl(p.query), target: '_blank', rel: 'noopener' },
+        h('span', { textContent: p.icon }),
+        h('span', {}, h('b', { textContent: tr(p.key) }), h('small', { textContent: 'Google Maps' }))
+      )
+    )
+  );
+}
+
+/* ---------- First-timer guide, nearby temples, SRIVANI (facts from tirumala.org only) ---------- */
+const FT_STEPS = [
+  ['ft_1', LINKS.sarva],
+  ['ft_2', null],
+  ['ft_3', LINKS.sed],
+  ['ft_4', null],
+  ['ft_5', LINKS.dress],
+  ['ft_6', LINKS.dos]
+];
+function renderGuides() {
+  $('ft-steps').replaceChildren(
+    ...FT_STEPS.map(([k, src]) =>
+      h(
+        'li',
+        {},
+        h('strong', { textContent: tr(`${k}_t`) }),
+        h('p', { textContent: tr(k) }),
+        src &&
+          h('a', { className: 'mini-src', href: src, target: '_blank', rel: 'noopener', textContent: 'tirumala.org ↗' })
+      )
+    )
+  );
+  $('ft-src').href = LINKS.sarva;
+
+  $('temples').replaceChildren(
+    ...TEMPLES.map((t) => {
+      const facts = [
+        t.town ? tr('tmp_in_town') : t.km != null ? tr('tmp_km', { n: t.km }) : null,
+        t.hours && tr('tmp_open', { t: t.hours }),
+        t.note && tr(t.note)
+      ].filter(Boolean);
+      return h(
+        'li',
+        { className: t.ttd === false ? 'not-ttd' : '' },
+        h('strong', { textContent: tr(t.key) }),
+        h('span', { className: 'tmp-facts', textContent: facts.join(' · ') }),
+        h(
+          'span',
+          { className: 'tmp-links' },
+          h('a', { href: mapsUrl(t.query), target: '_blank', rel: 'noopener', textContent: `📍 ${tr('tmp_map')}` }),
+          t.src && h('a', { href: t.src, target: '_blank', rel: 'noopener', textContent: `${tr('tmp_src')} ↗` })
+        )
+      );
+    })
+  );
+
+  $('sv-donate').href = LINKS.srivaniDonate;
+  $('sv-hundi').href = LINKS.hundi;
+  $('sv-src').href = LINKS.srivani;
 }
 
 /* ---------- Add booking release to Google Calendar ---------- */
@@ -1087,6 +1156,8 @@ renderHelper();
 renderTicket();
 renderReady();
 renderWeather();
+renderPlaces();
+renderGuides();
 maybeShowRate();
 maybeShowWhatsNew();
 refreshAll();

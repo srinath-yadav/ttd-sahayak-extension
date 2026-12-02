@@ -138,6 +138,39 @@
         </div>
       </section>
 
+      <!-- My visits: a private darshan diary -->
+      <section class="card" id="visits">
+        <div class="card-head">
+          <h2 data-i18n="vs_title"></h2>
+          <button id="vs-add" class="btn primary" type="button">＋ <span data-i18n="vs_add"></span></button>
+        </div>
+        <p class="muted-line" data-i18n="vs_sub"></p>
+        <p id="vs-stats" class="vs-stats" hidden></p>
+
+        <div id="vs-pending" class="vs-pending" hidden>
+          <b data-i18n="vs_from_tickets"></b>
+          <ul id="vs-pending-list" class="list"></ul>
+        </div>
+
+        <form id="vs-form" class="grid editor" novalidate hidden>
+          <label class="field"><span data-i18n="vs_date"></span><input name="date" type="date" /></label>
+          <label class="field"><span data-i18n="vs_kind"></span><input name="kind" maxlength="60" /></label>
+          <label class="field"
+            ><span data-i18n="vs_people"></span><input name="people" type="number" min="1" max="50"
+          /></label>
+          <label class="field wide"
+            ><span data-i18n="vs_note"></span><input name="note" maxlength="300" id="vs-note"
+          /></label>
+          <div class="actions">
+            <button class="btn primary" type="submit" data-i18n="pl_save"></button>
+            <button class="btn" type="button" id="vs-cancel" data-i18n="pl_cancel"></button>
+          </div>
+        </form>
+
+        <ul id="vs-list" class="list"></ul>
+        <p id="vs-empty" class="empty" data-i18n="vs_empty" hidden></p>
+      </section>
+
       <!-- Backup -->
       <section class="card" id="backup">
         <h2 data-i18n="bk_title"></h2>

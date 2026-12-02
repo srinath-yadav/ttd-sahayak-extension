@@ -215,6 +215,9 @@ Read the full [Privacy Policy](PRIVACY.md).
 - [x] Add a saved ticket to Google Calendar
 - [x] Weekly summary notification (Sunday evening) — can be turned off in Settings
 - [x] "What's new" card after an update
+- [x] My visits — a private darshan diary on the Pilgrims page, with one-tap add from past tickets
+- [x] Key places — Google Maps searches for the queue complex, Annaprasadam, laddu counters, Kalyana Katta, CRO, footpaths and bus stand
+- [x] First-timer "how darshan works" guide, temples near Tirupati (TTD temples with tirumala.org distances/timings; Srikalahasti & Kanipakam map-only) and SRIVANI / e-Hundi info — all from tirumala.org with source links
 
 **Planned**
 

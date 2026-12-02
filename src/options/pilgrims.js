@@ -3,6 +3,15 @@ import { resolveLang, t } from '../lib/i18n.js';
 import { loadBooking, saveBooking, validatePilgrim, validateContact, ageFrom, maskId } from '../lib/pilgrims.js';
 import { loadTickets, saveTickets, validateTicket, ticketCalendarUrl } from '../lib/tickets.js';
 import { parseIdText } from '../lib/idscan.js';
+import {
+  loadVisits,
+  saveVisits,
+  validateVisit,
+  visitFromTicket,
+  pendingFromTickets,
+  visitStats,
+  sortVisits
+} from '../lib/visits.js';
 
 const $ = (id) => document.getElementById(id);
 let lang = 'en';
@@ -296,6 +305,111 @@ $('tk-form').addEventListener('submit', async (e) => {
   renderTickets();
 });
 
+/* ---------- My visits (private darshan diary) ---------- */
+let visits = [];
+const el = (tag, props = {}, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids.filter((k) => k != null && k !== false));
+  return node;
+};
+const prettyDate = (ymd) =>
+  new Date(`${ymd}T12:00:00+05:30`).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata'
+  });
+
+function renderVisits() {
+  const stats = visitStats(visits);
+  $('vs-stats').hidden = !stats.count;
+  if (stats.count)
+    $('vs-stats').textContent = tr('vs_stats', { n: stats.count, y: stats.thisYear, d: prettyDate(stats.last) });
+
+  // Past tickets not yet in the diary: one tap to add
+  const pending = pendingFromTickets(tickets, visits).slice(0, 5);
+  $('vs-pending').hidden = !pending.length;
+  $('vs-pending-list').replaceChildren(
+    ...pending.map((tk) => {
+      const add = el('button', { className: 'btn small', type: 'button', textContent: tr('vs_add_ticket') });
+      add.addEventListener('click', async () => {
+        visits = sortVisits([...visits, visitFromTicket(tk)]);
+        await saveVisits(visits);
+        renderVisits();
+      });
+      return el(
+        'li',
+        {},
+        el(
+          'div',
+          { className: 'who' },
+          el('strong', { textContent: tk.service || tk.no }),
+          el('small', { textContent: prettyDate(visitFromTicket(tk).date) })
+        ),
+        add
+      );
+    })
+  );
+
+  $('vs-list').replaceChildren(
+    ...visits.map((v) => {
+      const del = el('button', { className: 'btn small danger', type: 'button', textContent: tr('pl_delete') });
+      del.addEventListener('click', async () => {
+        if (!confirm(tr('pl_confirm_delete', { name: v.kind || prettyDate(v.date) }))) return;
+        visits = visits.filter((x) => x.id !== v.id);
+        await saveVisits(visits);
+        renderVisits();
+      });
+      const [y, , d] = v.date.split('-');
+      const month = new Date(`${v.date}T12:00:00+05:30`).toLocaleDateString('en-IN', {
+        month: 'short',
+        timeZone: 'Asia/Kolkata'
+      });
+      return el(
+        'li',
+        {},
+        el(
+          'div',
+          { className: 'tk-date' },
+          el('b', { textContent: String(Number(d)) }),
+          el('small', { textContent: `${month} ${y}` })
+        ),
+        el(
+          'div',
+          { className: 'who' },
+          el('strong', { textContent: v.kind || '🙏' }),
+          el('small', {
+            textContent: [v.people && tr('vs_people_n', { n: v.people }), v.note].filter(Boolean).join(' · ')
+          })
+        ),
+        del
+      );
+    })
+  );
+  $('vs-empty').hidden = visits.length > 0;
+}
+
+$('vs-add').addEventListener('click', () => {
+  const f = $('vs-form');
+  f.reset();
+  showErrors(f, {});
+  f.elements.date.max = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+  f.hidden = false;
+  f.elements.date.focus();
+});
+$('vs-cancel').addEventListener('click', () => ($('vs-form').hidden = true));
+$('vs-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const res = validateVisit(Object.fromEntries(new FormData(f)));
+  showErrors(f, res.errors);
+  if (!res.ok) return;
+  visits = sortVisits([...visits, res.value]);
+  await saveVisits(visits);
+  f.hidden = true;
+  renderVisits();
+});
+
 /* ---------- Backup & restore ---------- */
 $('bk-export').addEventListener('click', async () => {
   const backup = {
@@ -379,6 +493,7 @@ chrome.storage.onChanged.addListener(async (c, area) => {
   if (area === 'local' && c.tickets) {
     tickets = await loadTickets();
     renderTickets();
+    renderVisits();
   }
 });
 
@@ -392,5 +507,8 @@ loadContact();
 renderList();
 tickets = await loadTickets();
 renderTickets();
+visits = await loadVisits();
+$('vs-note').placeholder = tr('vs_note_ph');
+renderVisits();
 if (new URLSearchParams(location.search).has('add')) openEditor();
 if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: 'smooth' });
