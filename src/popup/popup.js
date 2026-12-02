@@ -14,6 +14,8 @@ import { heatmapCells, HEATMAP_MIN } from '../lib/heatmap.js';
 import { switchedToPopup } from '../lib/openmode.js';
 import { LIVE, TRACKS, playerUrl, youtubeUrl, findTrack, isValidSrc } from '../lib/music.js';
 import { darshanDay, countdownParts } from '../lib/dayplan.js';
+import { tripMessage } from '../lib/trip.js';
+import { festivalCalendarUrl } from '../lib/festivals.js';
 import { shouldAskRate, snoozeRate, reviewsUrl } from '../lib/rate.js';
 import {
   CONTACT_EMAIL,
@@ -221,6 +223,24 @@ function allFestivals() {
 }
 const festTitle = (f) => (lang === 'te' && f.titleTe ? f.titleTe : f.title);
 
+// 📅 on each festival: add it to Google Calendar (all day) to plan around the rush
+function festCalLink(f) {
+  const href = festivalCalendarUrl(f, {
+    title: `${festTitle(f)} — Tirumala`,
+    details: tr(f.big ? 'fest_cal_heavy' : 'fest_cal_note')
+  });
+  if (!href) return null;
+  const a = h('a', {
+    className: 'fest-cal',
+    href,
+    target: '_blank',
+    rel: 'noopener',
+    title: tr('add_cal'),
+    ariaLabel: tr('add_cal')
+  });
+  a.innerHTML = '<svg class="ico"><use href="#i-cal"/></svg>';
+  return a;
+}
 function renderFestival() {
   const today = istDay();
   const soon = istDay(Date.now() + 14 * 86400000);
@@ -263,6 +283,7 @@ function renderFestival() {
                 })
               })
             ),
+            festCalLink(f),
             h(
               'div',
               {},
@@ -348,9 +369,11 @@ function updateShareLink(b) {
 }
 
 /* ---------- Share sheet: WhatsApp, Telegram, X, Facebook, email, copy, or the system share menu ---------- */
-function openShare() {
-  const sh = cache.share;
+let activeShare = null; // what the open share sheet is sharing (today's crowd, or a trip)
+function openShare(sh = cache.share) {
   if (!sh) return;
+  activeShare = sh;
+  $('share-title').textContent = sh.subject || tr('share_title');
   $('share-preview').textContent = sh.text;
   $('share-targets').replaceChildren(
     ...shareTargets(sh).map((t) =>
@@ -367,10 +390,10 @@ function openShare() {
   $('share-more').hidden = !navigator.canShare?.({ text: sh.text });
   openSheet('sheet-share');
 }
-$('share').addEventListener('click', openShare);
+$('share').addEventListener('click', () => openShare());
 $('share-copy').addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText(cache.share.text);
+    await navigator.clipboard.writeText(activeShare.text);
     $('share-copy').textContent = tr('share_copied');
   } catch {
     /* clipboard blocked: the preview text can still be selected */
@@ -378,7 +401,7 @@ $('share-copy').addEventListener('click', async () => {
 });
 $('share-more').addEventListener('click', () =>
   navigator
-    .share({ title: cache.share.subject, text: cache.share.plain, url: cache.share.url || undefined })
+    .share({ title: activeShare.subject, text: activeShare.plain, url: activeShare.url || undefined })
     .catch(() => {})
 );
 
@@ -1141,6 +1164,7 @@ function loadForm(s) {
       openIn,
       dailySummary: f.elements.dailySummary.checked,
       weeklySummary: f.elements.weeklySummary.checked,
+      ssdAlerts: f.elements.ssdAlerts.checked,
       crowdAlerts: f.elements.crowdAlerts.checked,
       updateAlerts: f.elements.updateAlerts.checked,
       releaseReminders: f.elements.releaseReminders.checked,
@@ -1417,6 +1441,8 @@ async function renderDayPlan() {
   clearInterval(dayTimer);
   if (!day) return false;
   const { ticket: t, phase, msLeft } = day;
+  tripTicket = t;
+  $('day-share').hidden = phase === 'after';
   const time = new Date(t.at).toLocaleTimeString(localeFor(lang), {
     hour: 'numeric',
     minute: '2-digit',
@@ -1450,16 +1476,30 @@ async function renderDayPlan() {
 }
 $('day-ticket').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'open-tickets' }));
 
+// Share trip: the plan for a ticket, for family (no ticket number or names)
+let tripTicket = null;
+function shareTrip() {
+  const m = tripTicket && tripMessage(tripTicket, { tr, locale: localeFor(lang), link: SHARE_URL });
+  if (m) openShare(m);
+}
+$('day-share').addEventListener('click', shareTrip);
+$('tk-share').addEventListener('click', shareTrip);
+
 async function renderTicket() {
   if (await renderDayPlan()) {
     $('ticket-card').hidden = true; // the day plan already shows today's ticket
+    $('tk-share').hidden = true;
     return;
   }
   const { tickets = [] } = await chrome.storage.local.get('tickets');
   const now = Date.now();
   const next = tickets.filter((t) => t.at > now - 6 * 3600_000).sort((a, b) => a.at - b.at)[0];
   $('ticket-card').hidden = !next;
+  $('tk-share').hidden = !next;
+  $('tk-share').title = tr('trip_share');
+  $('tk-share').setAttribute('aria-label', tr('trip_share'));
   if (!next) return;
+  tripTicket = next;
   const d = new Date(next.at);
   const opt = (o) => d.toLocaleString('en-IN', { ...o, timeZone: 'Asia/Kolkata' });
   $('tk-day').textContent = opt({ day: 'numeric' });

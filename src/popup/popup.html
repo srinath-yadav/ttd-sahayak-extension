@@ -155,20 +155,26 @@
           <div class="day-actions">
             <a id="day-map" class="pill-btn gold" target="_blank" rel="noopener" data-i18n="dd_map"></a>
             <button type="button" id="day-ticket" class="link-btn"></button>
+            <button type="button" id="day-share" class="link-btn day-share" data-i18n="trip_share"></button>
           </div>
           <details class="day-check-box" id="day-check-box">
             <summary data-i18n="dd_check"></summary>
             <ul id="day-check" class="pack day-check"></ul>
           </details>
         </div>
-        <button id="ticket-card" class="ticket-card" type="button" hidden>
-          <span class="tk-badge"><b id="tk-day"></b><small id="tk-mon"></small></span>
-          <span class="tk-text">
-            <strong id="tk-title"></strong>
-            <span id="tk-sub"></span>
-          </span>
-          <span id="tk-when" class="tk-when"></span>
-        </button>
+        <div class="ticket-row">
+          <button id="ticket-card" class="ticket-card" type="button" hidden>
+            <span class="tk-badge"><b id="tk-day"></b><small id="tk-mon"></small></span>
+            <span class="tk-text">
+              <strong id="tk-title"></strong>
+              <span id="tk-sub"></span>
+            </span>
+            <span id="tk-when" class="tk-when"></span>
+          </button>
+          <button type="button" id="tk-share" class="tk-share" hidden>
+            <svg class="ico"><use href="#i-share" /></svg>
+          </button>
+        </div>
         <div id="weather-card" class="weather-card" hidden>
           <span id="wx-icon" class="wx-icon"></span>
           <span class="wx-main">
@@ -615,6 +621,13 @@
                 <p class="muted" data-i18n="weekly_summary_sub"></p>
               </div>
               <label class="switch"><input type="checkbox" name="weeklySummary" /><span></span></label>
+            </div>
+            <div class="row">
+              <div>
+                <strong data-i18n="ssd_alerts"></strong>
+                <p class="muted" data-i18n="ssd_alerts_sub"></p>
+              </div>
+              <label class="switch"><input type="checkbox" name="ssdAlerts" /><span></span></label>
             </div>
           </div>
 

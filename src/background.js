@@ -6,6 +6,7 @@ import { mergeHistory } from './lib/planner.js';
 import { digestWeek, weeklyDigest } from './lib/digest.js';
 import { actionConfig } from './lib/openmode.js';
 import { fetchSsd } from './lib/ssd.js';
+import { ssdAlert } from './lib/ssdalert.js';
 import { fetchFestivals } from './lib/festivals.js';
 import { resolveLang, t, reasonText, formatTime, localeFor } from './lib/i18n.js';
 import { loadTickets, reminderTimes, upcoming } from './lib/tickets.js';
@@ -205,7 +206,20 @@ async function maybeWeeklySummary() {
 
 async function checkSsd() {
   const ssd = await fetchSsd();
-  if (ssd) await chrome.storage.local.set({ ssd });
+  if (!ssd) return ssd;
+  // Alert once when the day's free tokens start being issued, and once when they are running out
+  const { ssdAlertState } = await chrome.storage.local.get('ssdAlertState');
+  const { state, alert } = ssdAlert(ssdAlertState, ssd);
+  await chrome.storage.local.set({ ssd, ssdAlertState: state });
+  const settings = await getSettings();
+  if (alert && settings.ssdAlerts) {
+    const lang = resolveLang(settings.lang);
+    const n = ssd.balance.toLocaleString('en-IN');
+    await notify(`ssd-${state.date}-${alert}`, 'https://www.tirumala.org/', {
+      title: t(lang, alert === 'open' ? 'notif_ssd_open' : 'notif_ssd_low'),
+      message: t(lang, alert === 'open' ? 'notif_ssd_open_msg' : 'notif_ssd_low_msg', { n, s: ssd.slot ?? '–' })
+    });
+  }
   return ssd;
 }
 

@@ -54,3 +54,14 @@ assert.deepEqual(
 );
 
 console.log('all festival tests passed');
+
+// Festival → Google Calendar (all-day; month/year roll-over)
+{
+  const { festivalCalendarUrl } = await import('../src/lib/festivals.js');
+  const u = new URL(festivalCalendarUrl({ date: '2026-12-31' }, { title: 'Vaikunta Ekadasi', details: 'Heavy rush' }));
+  assert.equal(u.searchParams.get('dates'), '20261231/20270101');
+  assert.equal(u.searchParams.get('text'), 'Vaikunta Ekadasi');
+  assert.equal(u.searchParams.get('location'), 'Tirumala');
+  assert.equal(festivalCalendarUrl({ date: 'soon' }, { title: 'x', details: '' }), null);
+  console.log('festival calendar tests passed');
+}

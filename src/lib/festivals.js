@@ -101,3 +101,19 @@ export async function fetchFestivals() {
   }
   return [...all.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
+
+// Google Calendar link for a festival: an all-day event on its date (YYYY-MM-DD)
+export function festivalCalendarUrl(f, { title, details }) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f?.date ?? '')) return null;
+  const day = f.date.replace(/-/g, '');
+  const next = new Date(Date.parse(`${f.date}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10).replace(/-/g, '');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${day}/${next}`,
+    details,
+    ctz: 'Asia/Kolkata'
+  });
+  params.set('location', 'Tirumala');
+  return `https://calendar.google.com/calendar/render?${params}`;
+}

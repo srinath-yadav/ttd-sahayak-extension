@@ -3782,3 +3782,49 @@ body.panel .hills {
   color: var(--muted);
   opacity: 0.85;
 }
+
+/* ---------- Share trip + festival calendar ---------- */
+.ticket-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.ticket-row .ticket-card {
+  flex: 1;
+  min-width: 0;
+}
+.tk-share {
+  flex: none;
+  width: 44px;
+  margin-bottom: 10px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--saffron);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.tk-share:hover {
+  background: color-mix(in srgb, var(--saffron) 10%, var(--surface));
+}
+.day-actions {
+  flex-wrap: wrap;
+}
+.fests li {
+  grid-template-columns: 46px 1fr auto;
+}
+.fest-cal {
+  order: 3;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--saffron);
+  background: color-mix(in srgb, var(--saffron) 8%, transparent);
+}
+.fest-cal:hover {
+  background: color-mix(in srgb, var(--saffron) 18%, transparent);
+}

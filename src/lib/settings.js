@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
   pollMinutes: 30,
   updateAlerts: true, // notify when TTD posts a new or changed update
   releaseReminders: true, // remind before a quota opens
+  ssdAlerts: true, // free SSD tokens: started being issued / running out
   leadMinutes: 15, // how long before release to remind
   muteServices: [], // services (see SERVICES in updates.js) the pilgrim doesn't want alerts for
   watchWords: [], // optional: only alert for announcements containing one of these words
