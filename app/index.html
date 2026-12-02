@@ -24,6 +24,7 @@
     <script type="module">
       // Run the extension's own popup here: same screens, same code, always in step with the extension.
       import { mount, importFromLink } from './boot.js';
+      const TTD_FILL = false; // auto-fill on TTD's website (app/ttdfill.js) — paused
       await importFromLink(); // tickets sent from the extension by QR code, before the screens read them
       await mount({
         page: '../src/popup/popup.html',
@@ -57,7 +58,9 @@
           qc.className = 'web-qc';
           qc.innerHTML = `<span class="web-ico">📋</span><span><b data-i18n="qc_title"></b><small data-i18n="web_qc_s"></small></span><span class="web-go">→</span>`;
           doc.querySelector('#tab-crowd')?.prepend(qc);
-          // "TTD Fill" bookmark: auto-fill on TTD's website in mobile Chrome (no extensions there)
+          // "TTD Fill" bookmark: auto-fill on TTD's website in mobile Chrome (no extensions there).
+          // Paused for now: it didn't work reliably on TTD's real booking flow.
+          if (!TTD_FILL) return;
           const tf = doc.createElement('details');
           tf.id = 'ttd-fill';
           tf.className = 'qc-card tf-card';

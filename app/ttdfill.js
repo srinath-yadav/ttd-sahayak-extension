@@ -43,6 +43,23 @@
   };
   const say = (m) => m[lang] || m[(navigator.language || 'en').slice(0, 2)] || m.en;
 
+  // Paused: auto-fill didn't work reliably on TTD's real booking flow. Bookmarks already saved on
+  // phones only show this note. Set PAUSED = false (and TTD_FILL in app/index.html) to bring it back.
+  const PAUSED = true;
+  if (PAUSED) {
+    toast(
+      say({
+        en: 'TTD Fill is paused for now. Please use Quick copy in the TTD Sahayak app, or type the details yourself. You can delete the ttdfill bookmark.',
+        te: 'TTD Fill ప్రస్తుతం నిలిపివేయబడింది. TTD సహాయక్ యాప్‌లోని క్విక్ కాపీ వాడండి లేదా వివరాలు మీరే టైప్ చేయండి. ttdfill బుక్‌మార్క్‌ను తొలగించవచ్చు.',
+        ta: 'TTD Fill தற்போது நிறுத்தப்பட்டுள்ளது. TTD சகாயக் செயலியில் விரைவு நகலைப் பயன்படுத்தவும் அல்லது விவரங்களை நீங்களே தட்டச்சு செய்யவும். ttdfill புக்மார்க்கை நீக்கலாம்.',
+        hi: 'TTD Fill अभी रोका गया है। TTD सहायक ऐप में क्विक कॉपी इस्तेमाल करें या विवरण खुद टाइप करें। ttdfill बुकमार्क हटा सकते हैं।',
+        kn: 'TTD Fill ಸದ್ಯಕ್ಕೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ. TTD ಸಹಾಯಕ್ ಆ್ಯಪ್‌ನ ಕ್ವಿಕ್ ಕಾಪಿ ಬಳಸಿ ಅಥವಾ ವಿವರಗಳನ್ನು ನೀವೇ ಟೈಪ್ ಮಾಡಿ. ttdfill ಬುಕ್‌ಮಾರ್ಕ್ ಅಳಿಸಬಹುದು.'
+      }),
+      { ms: 12000 }
+    );
+    return;
+  }
+
   const WORKS = {
     en: '✓ TTD Fill works! Now open TTD’s pilgrim details page in Chrome and tap ttdfill there.',
     te: '✓ TTD Fill పనిచేస్తోంది! ఇప్పుడు Chrome లో TTD యాత్రికుల వివరాల పేజీ తెరిచి అక్కడ ttdfill నొక్కండి.',
