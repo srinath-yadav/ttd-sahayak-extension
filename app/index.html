@@ -23,39 +23,35 @@
     <noscript><p style="padding: 24px">TTD Sahayak needs JavaScript turned on.</p></noscript>
     <script type="module">
       // Run the extension's own popup here: same screens, same code, always in step with the extension.
-      const [html, manifest] = await Promise.all([
-        fetch('../src/popup/popup.html').then((r) => r.text()),
-        fetch('../manifest.json')
-          .then((r) => r.json())
-          .catch(() => ({}))
-      ]);
-      window.TTD_SAHAYAK_VERSION = manifest.version || '';
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      doc.querySelectorAll('script, link[rel="stylesheet"]').forEach((el) => el.remove());
-      doc
-        .querySelectorAll('[src^="../../assets/"]')
-        .forEach((el) => el.setAttribute('src', el.getAttribute('src').replace('../../assets/', '../assets/')));
-
-      // Web-only: install the app, and point computer users to the Chrome extension
-      const extras = document.createElement('div');
-      extras.id = 'web-extras';
-      extras.innerHTML = `
+      import { mount, importFromLink } from './boot.js';
+      await importFromLink(); // tickets sent from the extension by QR code, before the screens read them
+      await mount({
+        page: '../src/popup/popup.html',
+        script: '../src/popup/popup.js',
+        extras: (doc) => {
+          // Web-only: install the app, and point computer users to the Chrome extension
+          const extras = doc.createElement('div');
+          extras.id = 'web-extras';
+          extras.innerHTML = `
         <div class="web-card" id="web-install" hidden>
           <span class="web-ico">📲</span>
           <span><b data-i18n="web_install_t"></b><small id="web-install-sub" data-i18n="web_install_s"></small><small id="web-install-ios" data-i18n="web_install_ios" hidden></small></span>
           <button type="button" id="web-install-btn" class="pill-btn gold" data-i18n="web_install_btn"></button>
         </div>
+        <a class="web-card" id="web-tickets" href="tickets.html">
+          <span class="web-ico">🎫</span>
+          <span><b data-i18n="web_tickets_t"></b><small data-i18n="web_tickets_s"></small></span>
+          <span class="web-go">→</span>
+        </a>
         <a class="web-card" id="web-ext" target="_blank" rel="noopener"
           href="https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb">
           <span class="web-ico">💻</span>
           <span><b data-i18n="web_ext_t"></b><small data-i18n="web_ext_s"></small></span>
           <span class="web-go">↗</span>
         </a>`;
-      doc.querySelector('#tab-crowd .foot')?.before(extras);
-
-      document.body.className = `${doc.body.className} web`;
-      document.body.prepend(...doc.body.childNodes);
-      await import('../src/popup/popup.js');
+          doc.querySelector('#tab-crowd .foot')?.before(extras);
+        }
+      });
 
       // "Install app": Android/desktop Chrome offer a prompt; iPhone needs Share → Add to Home Screen
       const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;

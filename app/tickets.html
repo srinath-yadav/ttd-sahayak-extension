@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>TTD Sahayak – my tickets</title>
+    <meta name="theme-color" content="#e8590c" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="../src/options/pilgrims.css" />
+    <link rel="stylesheet" href="app.css" />
+    <script src="bridge.js"></script>
+  </head>
+  <body class="web web-tickets">
+    <script type="module">
+      // The extension's Tickets & My visits page, on the phone (pilgrim/ID sections are hidden by app.css)
+      import { mount, importFromLink } from './boot.js';
+      await importFromLink();
+      await mount({
+        page: '../src/options/pilgrims.html',
+        script: '../src/options/pilgrims.js',
+        bodyClass: 'web-tickets',
+        extras: (doc) => {
+          const back = doc.createElement('a');
+          back.href = './';
+          back.className = 'web-back';
+          back.textContent = '← TTD Sahayak';
+          doc.querySelector('.hero-in')?.prepend(back);
+          const h1 = doc.querySelector('.hero h1');
+          if (h1) h1.dataset.i18n = 'web_tickets_t';
+          const sub = doc.querySelector('.hero p');
+          if (sub) sub.dataset.i18n = 'web_tickets_s';
+          if (location.hash === '#visits') setTimeout(() => document.getElementById('visits')?.scrollIntoView(), 300);
+        }
+      });
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    </script>
+  </body>
+</html>

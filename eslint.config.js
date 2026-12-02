@@ -6,7 +6,7 @@ export default [
   { ignores: ['node_modules/**', 'store-assets/**', '*.zip', 'src/vendor/**'] },
   js.configs.recommended,
   {
-    files: ['src/**/*.js'],
+    files: ['src/**/*.js', 'app/boot.js'],
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: 'module',

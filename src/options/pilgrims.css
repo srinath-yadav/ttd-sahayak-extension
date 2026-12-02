@@ -592,3 +592,86 @@ main > :nth-child(n + 5) {
 .scan {
   grid-column: 1 / -1;
 }
+
+/* ---------- Ticket QR photo + Send to phone ---------- */
+.head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn.qr-has {
+  border-color: var(--saffron, #e8590c);
+  color: var(--saffron, #e8590c);
+}
+.qr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 10, 4, 0.7);
+  animation: qrIn 0.2s ease-out;
+}
+@keyframes qrIn {
+  from {
+    opacity: 0;
+  }
+}
+.qr-card {
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 18px;
+  border-radius: 18px;
+  background: #fff; /* always white: scanners need contrast, also in dark mode */
+  color: #1d1712;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+.qr-card small {
+  color: #6b5d50;
+}
+.qr-img {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.qr-code {
+  width: min(280px, 80vw);
+}
+.qr-code svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.qr-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Narrow screens (phone web app, narrow windows): ticket/visit rows wrap — text on top, buttons below */
+@media (max-width: 600px) {
+  .list li {
+    flex-wrap: wrap;
+  }
+  .list li .who {
+    flex: 1 1 calc(100% - 70px);
+  }
+  .list li > .btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .card-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+.list li > a.btn {
+  text-decoration: none;
+}

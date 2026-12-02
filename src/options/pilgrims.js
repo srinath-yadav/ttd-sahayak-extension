@@ -1,7 +1,9 @@
+/* global qrcode */ // src/vendor/qrcode/qrcode.js (classic script, loaded first)
 import { getSettings } from '../lib/settings.js';
 import { resolveLang, t } from '../lib/i18n.js';
 import { loadBooking, saveBooking, validatePilgrim, validateContact, ageFrom, maskId } from '../lib/pilgrims.js';
 import { loadTickets, saveTickets, validateTicket, ticketCalendarUrl } from '../lib/tickets.js';
+import { transferUrl } from '../lib/transfer.js';
 import { parseIdText } from '../lib/idscan.js';
 import {
   loadVisits,
@@ -277,7 +279,7 @@ function renderTickets() {
             details: tr('tk_cal_details', { no: tk.no })
           })
         });
-        li.append(date, who, cal, del);
+        li.append(date, who, qrButton(tk), cal, del);
       } else li.append(date, who, del);
       return li;
     })
@@ -299,10 +301,133 @@ $('tk-form').addEventListener('submit', async (e) => {
   const res = validateTicket(Object.fromEntries(new FormData(f)));
   showErrors(f, res.errors);
   if (!res.ok) return;
-  tickets = [...tickets.filter((x) => x.no !== res.value.no), res.value];
+  const old = tickets.find((x) => x.no === res.value.no);
+  tickets = [...tickets.filter((x) => x.no !== res.value.no), old?.qr ? { ...res.value, qr: old.qr } : res.value];
   await saveTickets(tickets);
   f.hidden = true;
   renderTickets();
+});
+
+/* ---------- Ticket QR photo: kept on this device, shown full screen at the gate ---------- */
+const QR_MAX_PX = 1000;
+const QR_MAX_BYTES = 900_000;
+async function shrinkPhoto(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, QR_MAX_PX / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement('canvas'), {
+    width: Math.round(bmp.width * k),
+    height: Math.round(bmp.height * k)
+  });
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+function qrButton(tk) {
+  const b = Object.assign(document.createElement('button'), {
+    className: 'btn small' + (tk.qr ? ' qr-has' : ''),
+    type: 'button',
+    textContent: tr(tk.qr ? 'tk_qr_show' : 'tk_qr_add')
+  });
+  b.addEventListener('click', () => (tk.qr ? showQr(tk) : pickQr(tk)));
+  return b;
+}
+function pickQr(tk) {
+  const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const qr = await shrinkPhoto(file);
+      if (qr.length > QR_MAX_BYTES) return alert(tr('tk_qr_big'));
+      tickets = tickets.map((x) => (x.no === tk.no ? { ...x, qr } : x));
+      await saveTickets(tickets);
+      renderTickets();
+      showQr({ ...tk, qr });
+    } catch {
+      alert(tr('tk_qr_big'));
+    }
+  });
+  input.click();
+}
+function overlay(id, build) {
+  document.getElementById(id)?.remove();
+  const o = Object.assign(document.createElement('div'), { id, className: 'qr-overlay' });
+  o.setAttribute('role', 'dialog');
+  o.setAttribute('aria-modal', 'true');
+  build(o);
+  const close = () => o.remove();
+  o.addEventListener('click', (e) => e.target === o && close());
+  document.addEventListener('keydown', function esc(e) {
+    if (e.key === 'Escape') {
+      close();
+      document.removeEventListener('keydown', esc);
+    }
+  });
+  document.body.append(o);
+  return close;
+}
+function showQr(tk) {
+  const close = overlay('qr-view', (o) => {
+    const card = Object.assign(document.createElement('div'), { className: 'qr-card' });
+    const done = Object.assign(document.createElement('button'), {
+      className: 'btn primary',
+      type: 'button',
+      textContent: tr('tk_qr_done')
+    });
+    const remove = Object.assign(document.createElement('button'), {
+      className: 'btn small danger',
+      type: 'button',
+      textContent: tr('tk_qr_remove')
+    });
+    card.append(
+      Object.assign(document.createElement('strong'), { textContent: tk.service || tk.no }),
+      Object.assign(document.createElement('small'), { textContent: tr('tk_qr_tip') }),
+      Object.assign(document.createElement('img'), { src: tk.qr, alt: tr('tk_qr_title'), className: 'qr-img' }),
+      Object.assign(document.createElement('div'), { className: 'qr-actions' })
+    );
+    card.lastChild.append(done, remove);
+    done.addEventListener('click', () => close());
+    remove.addEventListener('click', async () => {
+      tickets = tickets.map((x) => (x.no === tk.no ? { ...x, qr: undefined } : x));
+      await saveTickets(tickets);
+      renderTickets();
+      close();
+    });
+    o.append(card);
+  });
+}
+
+/* ---------- Send tickets to my phone (QR code → the web app; nothing is uploaded) ---------- */
+$('tk-phone')?.addEventListener('click', () => {
+  const url = transferUrl(tickets);
+  const close = overlay('phone-view', (o) => {
+    const card = Object.assign(document.createElement('div'), { className: 'qr-card' });
+    card.append(
+      Object.assign(document.createElement('strong'), { textContent: tr(url ? 'tk_phone_title' : 'tk_phone_none') })
+    );
+    if (url && typeof qrcode === 'function') {
+      const q = qrcode(0, 'M');
+      q.addData(url);
+      q.make();
+      const box = Object.assign(document.createElement('div'), { className: 'qr-code' });
+      box.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); // generated SVG (URL-safe data only)
+      card.append(
+        Object.assign(document.createElement('small'), { textContent: tr('tk_phone_sub') }),
+        box,
+        Object.assign(document.createElement('small'), { className: 'muted', textContent: tr('tk_phone_photo') })
+      );
+    }
+    const done = Object.assign(document.createElement('button'), {
+      className: 'btn primary',
+      type: 'button',
+      textContent: tr('tk_qr_done')
+    });
+    done.addEventListener('click', () => close());
+    card.append(done);
+    o.append(card);
+  });
 });
 
 /* ---------- My visits (private darshan diary) ---------- */

@@ -1443,6 +1443,7 @@ async function renderDayPlan() {
   const { ticket: t, phase, msLeft } = day;
   tripTicket = t;
   $('day-share').hidden = phase === 'after';
+  $('day-qr').hidden = !t.qr || phase === 'after';
   const time = new Date(t.at).toLocaleTimeString(localeFor(lang), {
     hour: 'numeric',
     minute: '2-digit',
@@ -1483,6 +1484,27 @@ function shareTrip() {
   if (m) openShare(m);
 }
 $('day-share').addEventListener('click', shareTrip);
+
+// The ticket's QR photo, full screen on white (scanners need contrast), for the gate
+$('day-qr').addEventListener('click', () => {
+  const t = tripTicket;
+  if (!t?.qr) return;
+  const o = h(
+    'div',
+    { className: 'qr-overlay', role: 'dialog' },
+    h(
+      'div',
+      { className: 'qr-card' },
+      h('strong', { textContent: t.service || t.no }),
+      h('small', { textContent: tr('tk_qr_tip') }),
+      h('img', { src: t.qr, alt: tr('dd_qr'), className: 'qr-img' }),
+      h('button', { type: 'button', className: 'primary', textContent: tr('tk_qr_done') })
+    )
+  );
+  const close = () => o.remove();
+  o.addEventListener('click', (e) => (e.target === o || e.target.tagName === 'BUTTON') && close());
+  document.body.append(o);
+});
 $('tk-share').addEventListener('click', shareTrip);
 
 async function renderTicket() {

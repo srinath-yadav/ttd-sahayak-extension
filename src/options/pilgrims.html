@@ -103,7 +103,10 @@
       <section class="card" id="tickets">
         <div class="card-head">
           <h2 data-i18n="tk_title"></h2>
-          <button id="tk-add" class="btn primary" type="button">＋ <span data-i18n="tk_add"></span></button>
+          <span class="head-actions">
+            <button id="tk-phone" class="btn" type="button" data-i18n="tk_phone"></button>
+            <button id="tk-add" class="btn primary" type="button">＋ <span data-i18n="tk_add"></span></button>
+          </span>
         </div>
         <p class="muted-line" data-i18n="tk_sub"></p>
         <ul id="tk-list" class="list"></ul>
@@ -196,6 +199,7 @@
       </section>
     </main>
 
+    <script src="../vendor/qrcode/qrcode.js"></script>
     <script type="module" src="pilgrims.js"></script>
   </body>
 </html>

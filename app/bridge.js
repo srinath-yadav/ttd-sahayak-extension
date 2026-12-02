@@ -89,6 +89,10 @@
       await local.set({ festivals: f.festivals ?? [] });
       return { ok: true, festivals: f.festivals ?? [] };
     },
+    async 'open-tickets'() {
+      location.href = 'tickets.html'; // the phone's own Tickets page
+      return { ok: true };
+    },
     async 'open-ttd'(msg) {
       open(msg.url);
       return { ok: true };

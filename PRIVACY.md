@@ -64,6 +64,8 @@ The **Listen** card plays videos from SVBC (TTD's Sri Venkateswara Bhakthi Chann
 
 The web app at srinath-yadav.github.io/ttd-sahayak-extension/app/ shows the same public TTD information on a phone. Phone browsers can't read TTD's websites directly, so a scheduled job on GitHub fetches TTD's public pages every 30 minutes and publishes the result as one file; the app reads that file from GitHub (raw.githubusercontent.com). Your language, theme and other choices are saved only in your phone's browser storage. The app has no account, no tracking and no analytics. It can show weather from Open-Meteo and play SVBC videos from YouTube when you press play, as described above.
 
+**Ticket QR photos** you add are shrunk and saved only on that device (the extension's local storage, or the phone browser's storage for the web app). **Send to phone** shows a QR code containing your upcoming tickets' basics (ticket number, service, time, reporting place, number of pilgrims — no photos, no names). Scanning it opens the web app with that data in the link's # part, which browsers never send to any server; the web app asks before adding them.
+
 ## Support payments
 
 The optional **Support** screen shows a UPI QR code and UPI ID. Payments go directly through your UPI app to the developer; the extension never sees or handles payment details. Support payments go to the developer, not to TTD.

@@ -73,3 +73,24 @@ body.web .welcome-label:has(+ .group) {
   color: var(--saffron);
   font-weight: 800;
 }
+
+/* ---------- Tickets page on the phone: only Tickets + My visits ---------- */
+body.web-tickets main > section:not(#tickets, #visits),
+body.web-tickets main > .note.lock,
+body.web-tickets #tk-phone {
+  display: none !important;
+}
+body.web-tickets .hero-in {
+  flex-wrap: wrap;
+}
+.web-back {
+  flex-basis: 100%;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  opacity: 0.9;
+}
+/* Reminders and "Save to TTD Sahayak" are extension features: skip that intro on the phone */
+body.web-tickets #tickets > .muted-line {
+  display: none;
+}
