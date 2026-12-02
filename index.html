@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TTD Sahayak – Tirumala Darshan Helper &amp; TTD Booking Alerts</title>
+    <meta
+      name="description"
+      content="Free Chrome extension for Tirumala pilgrims: today's darshan crowd, TTD booking alerts and fast TTD pilgrim form fill. In 5 Indian languages. Unofficial."
+    />
+    <link rel="canonical" href="https://srinath-yadav.github.io/ttd-sahayak-extension/" />
+    <meta name="theme-color" content="#e8590c" />
+    <link rel="icon" href="assets/swamy-128.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="TTD Sahayak – Tirumala Darshan & Booking Helper" />
+    <meta
+      property="og:description"
+      content="Check the Tirumala crowd, catch TTD booking releases on time and fill the TTD pilgrim form faster. Free, unofficial, 5 languages."
+    />
+    <meta property="og:url" content="https://srinath-yadav.github.io/ttd-sahayak-extension/" />
+    <meta
+      property="og:image"
+      content="https://srinath-yadav.github.io/ttd-sahayak-extension/store-assets/1.4/1-crowd.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "TTD Sahayak – Tirumala Darshan & Booking Help",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi",
+        "description": "Unofficial helper for Tirumala pilgrims: crowd and darshan time, TTD booking release alerts, free SSD token status and fast TTD pilgrim form filling, in English, Telugu, Tamil, Hindi and Kannada.",
+        "url": "https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb",
+        "image": "https://srinath-yadav.github.io/ttd-sahayak-extension/store-assets/1.4/1-crowd.png",
+        "inLanguage": ["en", "te", "ta", "hi", "kn"],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+        "author": { "@type": "Person", "name": "Srinath Yadav" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is TTD Sahayak the official TTD app?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. TTD Sahayak is an unofficial helper. It is not made by or affiliated with Tirumala Tirupati Devasthanams (TTD). All bookings and payments happen on TTD's official website."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it book darshan tickets for me?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It alerts you when TTD releases a quota, opens the TTD website for you and helps fill the pilgrim details form. It never presses Continue or Pay and never touches captcha or OTP."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does it fill the TTD pilgrim form?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Save your family members once. On TTD's pilgrim-details page, press Fill with TTD Sahayak and pick who is travelling. Fields TTD lets an extension fill are filled automatically; for the rest it copies each value and jumps to the right box so you just paste."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my Aadhaar and family data safe?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your pilgrims, tickets and settings stay in your browser on your own computer. They are never uploaded. ID photos you scan are read on your computer and not saved or sent anywhere."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which languages does it support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "English, Telugu, Tamil, Hindi and Kannada. You can switch any time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. TTD Sahayak is free, with no account, no ads and no tracking."
+            }
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      :root {
+        --saffron: #e8590c;
+        --saffron-deep: #b9400a;
+        --maroon: #6e1414;
+        --gold: #f6c453;
+        --bg: #fbf7f1;
+        --surface: #fff;
+        --ink: #1d1712;
+        --muted: #6b5f55;
+        --line: #eee4d6;
+        --shadow: 0 1px 2px rgba(60, 30, 10, 0.06), 0 10px 28px rgba(60, 30, 10, 0.09);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #15100c;
+          --surface: #211a14;
+          --ink: #f4ece3;
+          --muted: #b3a597;
+          --line: #3a2f25;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          17px/1.6 system-ui,
+          -apple-system,
+          'Segoe UI',
+          'Noto Sans',
+          'Noto Sans Telugu',
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      a {
+        color: var(--saffron);
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-inline: 22px; /* sides only, so sections keep their own top spacing */
+      }
+      .skip {
+        position: absolute;
+        left: -999px;
+      }
+      .skip:focus {
+        left: 12px;
+        top: 12px;
+        background: #fff;
+        padding: 8px 12px;
+        z-index: 10;
+      }
+
+      /* Header + hero */
+      .hero {
+        color: #fff;
+        background:
+          radial-gradient(70% 90% at 10% 0%, rgba(255, 196, 90, 0.55), transparent 55%),
+          linear-gradient(135deg, var(--saffron) 0%, var(--saffron-deep) 45%, var(--maroon) 100%);
+        padding-bottom: 70px;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 19px;
+      }
+      .brand img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px var(--gold);
+      }
+      nav ul {
+        display: flex;
+        gap: 20px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 15px;
+      }
+      nav ul a {
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+      }
+      nav ul a:hover {
+        color: #fff;
+        text-decoration: underline;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 48px;
+        align-items: center;
+        padding-top: 36px;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 54px);
+        line-height: 1.08;
+        margin: 0 0 18px;
+      }
+      .lead {
+        font-size: 20px;
+        color: rgba(255, 255, 255, 0.92);
+        margin: 0 0 26px;
+        max-width: 560px;
+      }
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 26px;
+        border-radius: 14px;
+        background: var(--gold);
+        color: var(--maroon);
+        font-weight: 800;
+        font-size: 18px;
+        text-decoration: none;
+        box-shadow: 0 10px 24px rgba(40, 10, 0, 0.35);
+        transition: transform 0.15s;
+      }
+      .cta:hover {
+        transform: translateY(-2px);
+      }
+      .cta-note {
+        display: block;
+        margin-top: 12px;
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .unofficial {
+        display: inline-block;
+        margin-top: 22px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        background: rgba(0, 0, 0, 0.22);
+        font-size: 14px;
+      }
+      .hero-shot {
+        justify-self: center;
+        width: min(100%, 360px);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow:
+          0 30px 70px rgba(40, 10, 0, 0.5),
+          0 0 0 6px rgba(255, 255, 255, 0.18);
+      }
+      .hero-shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Sections */
+      section {
+        padding: 64px 0 0;
+      }
+      h2 {
+        font-size: clamp(26px, 3.4vw, 36px);
+        margin: 0 0 10px;
+        line-height: 1.15;
+      }
+      .section-sub {
+        color: var(--muted);
+        margin: 0 0 28px;
+        max-width: 720px;
+      }
+      .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .card {
+        background: var(--surface);
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+      .card h3 {
+        margin: 6px 0 8px;
+        font-size: 19px;
+      }
+      .card p,
+      .card ul {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15.5px;
+      }
+      .card ul {
+        padding-left: 18px;
+      }
+      .ico {
+        font-size: 28px;
+      }
+      .shots {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: min(78%, 640px);
+        gap: 18px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 14px;
+      }
+      .shots figure {
+        margin: 0;
+        scroll-snap-align: start;
+      }
+      .shots img {
+        width: 100%;
+        height: auto;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+      }
+      .shots figcaption {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .langs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .langs span {
+        padding: 8px 16px;
+        border-radius: 99px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        font-weight: 700;
+      }
+      .privacy {
+        background: color-mix(in srgb, #16a34a 9%, var(--surface));
+        border: 1px solid color-mix(in srgb, #16a34a 30%, transparent);
+      }
+      details {
+        background: var(--surface);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 14px 18px;
+        margin-bottom: 10px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      details p {
+        margin: 10px 0 2px;
+        color: var(--muted);
+      }
+      .final {
+        text-align: center;
+        padding: 70px 0;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 26px 0 40px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      @media (max-width: 860px) {
+        .hero-grid,
+        .features {
+          grid-template-columns: 1fr;
+        }
+        nav ul {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cta {
+          transition: none;
+        }
+        .cta:hover {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="hero">
+      <div class="wrap">
+        <nav aria-label="Main">
+          <a class="brand" href="./"><img src="assets/swamy-128.png" alt="" width="40" height="40" /> TTD Sahayak</a>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#screenshots">Screenshots</a></li>
+            <li><a href="#privacy">Privacy</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="hero-grid">
+          <div>
+            <h1>Tirumala darshan helper for TTD pilgrims</h1>
+            <p class="lead">
+              Check today's crowd at Tirumala, catch TTD booking releases on time and fill the TTD pilgrim form faster —
+              in English, తెలుగు, தமிழ், हिन्दी and ಕನ್ನಡ.
+            </p>
+            <a
+              class="cta"
+              href="https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb"
+              rel="noopener"
+              >Add to Chrome — it's free</a
+            >
+            <span class="cta-note">Works on Chrome, Edge, Brave, Opera and Vivaldi · No account, no ads</span>
+            <span class="unofficial"
+              >⚠️ Unofficial — not affiliated with Tirumala Tirupati Devasthanams (TTD). Bookings happen on TTD's
+              website.</span
+            >
+          </div>
+          <div class="hero-shot">
+            <img
+              src="store-assets/1.4/popup-crowd.png"
+              width="380"
+              height="760"
+              alt="TTD Sahayak showing today's Tirumala darshan waiting time, waiting compartments, rush gauge and weather"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="features" class="wrap">
+        <h2>Everything for your Tirumala trip, in one place</h2>
+        <p class="section-sub">
+          From planning your visit to booking day and the darshan itself — TTD Sahayak reads TTD's public pages so you
+          don't have to keep refreshing them.
+        </p>
+        <div class="features">
+          <article class="card">
+            <span class="ico" aria-hidden="true">🛕</span>
+            <h3>Know the crowd before you go</h3>
+            <p>
+              Free Sarva Darshan waiting time and compartments from TTD's daily bulletin, a 7-day chart, the best days
+              to visit, free SSD token status and Tirumala weather.
+            </p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">🔔</span>
+            <h3>Never miss a TTD booking release</h3>
+            <p>
+              Alerts for the quotas you care about — ₹300 Special Entry Darshan, Arjitha Sevas, accommodation,
+              Angapradakshinam, e-DIP — with a live countdown and a one-tap "Open TTD" shortcut.
+            </p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">📝</span>
+            <h3>Fill the TTD pilgrim form fast</h3>
+            <p>
+              Save your family once. On TTD's pilgrim-details page, fill the form in seconds; where TTD needs real
+              typing, guided paste takes you box by box. Never clicks Continue or Pay.
+            </p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">📷</span>
+            <h3>Scan an ID to add a pilgrim</h3>
+            <p>Pick a photo of an Aadhaar, passport or Voter ID — it's read on your own computer and never uploaded.</p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">🎫</span>
+            <h3>Tickets &amp; reminders</h3>
+            <p>
+              Save bookings from TTD's Booking History, get reminders the evening before and two hours before darshan,
+              add them to Google Calendar, and keep a private diary of your visits.
+            </p>
+          </article>
+          <article class="card">
+            <span class="ico" aria-hidden="true">ℹ️</span>
+            <h3>Help for first-time pilgrims</h3>
+            <p>
+              How darshan works, temples near Tirupati, key places on the map, help numbers and travel links — with
+              links to the official TTD pages.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="screenshots" class="wrap">
+        <h2>See it in action</h2>
+        <p class="section-sub">Opens as a side panel beside the TTD website, or as a popup — your choice.</p>
+        <div class="shots" tabindex="0" aria-label="Screenshots (scroll sideways)">
+          <figure>
+            <img
+              src="store-assets/1.4/2-booking.png"
+              width="1280"
+              height="800"
+              loading="lazy"
+              alt="Countdown to the next TTD booking release with an Open TTD booking page button"
+            />
+            <figcaption>Countdown to the next TTD release, with a release-day checklist</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="store-assets/1.4/3-guide.png"
+              width="1280"
+              height="800"
+              loading="lazy"
+              alt="First-timer guide explaining Sarva Darshan, SSD tokens and Special Entry Darshan"
+            />
+            <figcaption>First visit? How darshan works, help numbers and nearby temples</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="store-assets/1.4/4-pilgrims.png"
+              width="1280"
+              height="800"
+              loading="lazy"
+              alt="Saved family members with masked ID numbers and a Scan ID photo button"
+            />
+            <figcaption>Save your family once — ID numbers are masked and stay on your computer</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="store-assets/1.4/5-languages.png"
+              width="1280"
+              height="800"
+              loading="lazy"
+              alt="Welcome screen with English, Telugu, Tamil, Hindi and Kannada language choices"
+            />
+            <figcaption>Pick your language on first run</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <h2>In your language</h2>
+        <p class="section-sub">Switch any time from the header.</p>
+        <div class="langs" lang="mul">
+          <span lang="en">English</span><span lang="te">తెలుగు</span><span lang="ta">தமிழ்</span
+          ><span lang="hi">हिन्दी</span><span lang="kn">ಕನ್ನಡ</span>
+        </div>
+      </section>
+
+      <section id="privacy" class="wrap">
+        <div class="card privacy">
+          <h2>🔒 Your data stays on your computer</h2>
+          <ul>
+            <li>No account, no ads, no tracking.</li>
+            <li>Pilgrims, ID numbers, tickets and settings are stored only in your browser — never uploaded.</li>
+            <li>It only reads TTD's public pages and a weather service.</li>
+            <li>The form helper never presses Continue or Pay and never reads captcha, OTP or passwords.</li>
+          </ul>
+          <p><a href="PRIVACY">Read the full privacy policy</a></p>
+        </div>
+      </section>
+
+      <section id="faq" class="wrap">
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>Is TTD Sahayak the official TTD app?</summary>
+          <p>
+            No. It is an unofficial helper, not made by or affiliated with Tirumala Tirupati Devasthanams (TTD). All
+            bookings and payments happen on TTD's official website.
+          </p>
+        </details>
+        <details>
+          <summary>Does it book darshan tickets for me?</summary>
+          <p>
+            No. It alerts you when TTD releases a quota, opens the TTD website and helps fill the pilgrim details form.
+            It never presses Continue or Pay and never touches captcha or OTP.
+          </p>
+        </details>
+        <details>
+          <summary>How does it fill the TTD pilgrim form?</summary>
+          <p>
+            Save your family members once. On TTD's pilgrim-details page, press "Fill with TTD Sahayak" and pick who is
+            travelling. Fields TTD lets an extension fill are filled automatically; for the rest it copies each value
+            and jumps to the right box so you just paste.
+          </p>
+        </details>
+        <details>
+          <summary>Is my Aadhaar and family data safe?</summary>
+          <p>
+            Your pilgrims, tickets and settings stay in your browser on your own computer and are never uploaded. ID
+            photos you scan are read on your computer and not saved or sent anywhere.
+          </p>
+        </details>
+        <details>
+          <summary>Which languages does it support?</summary>
+          <p>English, Telugu, Tamil, Hindi and Kannada. You can switch any time.</p>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes — free, with no account, no ads and no tracking.</p>
+        </details>
+      </section>
+
+      <section class="wrap final">
+        <h2>Plan your Tirumala darshan with less stress</h2>
+        <p class="section-sub" style="margin: 0 auto 26px">Free · 5 languages · Your data stays with you</p>
+        <a
+          class="cta"
+          href="https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb"
+          rel="noopener"
+          >Add to Chrome — it's free</a
+        >
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span
+          >TTD Sahayak is unofficial and not affiliated with Tirumala Tirupati Devasthanams (TTD). Govinda Govinda
+          🙏</span
+        >
+        <span
+          ><a href="PRIVACY">Privacy</a> ·
+          <a href="https://github.com/srinath-yadav/ttd-sahayak-extension" rel="noopener">GitHub</a> ·
+          <a href="mailto:ttdsahayak@gmail.com">Contact</a></span
+        >
+      </div>
+    </footer>
+  </body>
+</html>

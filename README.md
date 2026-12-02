@@ -62,6 +62,8 @@ Crowd & darshan time · booking alerts · ticket reminders · free SSD tokens ·
 
 **Chrome Web Store:** [**Add TTD Sahayak to Chrome**](https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb) — free, works on Chrome, Edge, Brave, Opera and Vivaldi.
 
+**Website:** https://srinath-yadav.github.io/ttd-sahayak-extension/
+
 **Load from source (developer mode):**
 
 1. Download or clone this repository.
