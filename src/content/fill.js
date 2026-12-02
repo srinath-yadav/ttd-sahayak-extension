@@ -17,6 +17,8 @@
   /* ---------------- Strings (5 languages) ---------------- */
   const STR = {
     en: {
+      changed:
+        "TTD Sahayak couldn't read this form — TTD may have changed it. Please fill it yourself this time, and use “Report a problem” in the extension so we can fix it.",
       f_mobile: 'Mobile',
       f_gothram: 'Gothram',
       f_address: 'Address',
@@ -64,6 +66,8 @@
       f_pincode: 'Pincode'
     },
     te: {
+      changed:
+        'TTD సహాయక్ ఈ ఫారంను చదవలేకపోయింది — TTD దీన్ని మార్చి ఉండవచ్చు. ఈసారి మీరే నింపండి; సరిచేయడానికి ఎక్స్‌టెన్షన్‌లో “సమస్యను తెలియజేయండి” నొక్కండి.',
       f_mobile: 'మొబైల్',
       f_gothram: 'గోత్రం',
       f_address: 'చిరునామా',
@@ -110,6 +114,8 @@
       f_pincode: 'పిన్‌కోడ్'
     },
     ta: {
+      changed:
+        'TTD சஹாயக்கால் இந்தப் படிவத்தைப் படிக்க முடியவில்லை — TTD இதை மாற்றியிருக்கலாம். இந்த முறை நீங்களே நிரப்பவும்; சரிசெய்ய நீட்டிப்பில் “சிக்கலைத் தெரிவிக்கவும்” அழுத்தவும்.',
       f_mobile: 'கைபேசி',
       f_gothram: 'கோத்திரம்',
       f_address: 'முகவரி',
@@ -158,6 +164,8 @@
       f_pincode: 'அஞ்சல் குறியீடு'
     },
     hi: {
+      changed:
+        'TTD सहायक यह फ़ॉर्म पढ़ नहीं सका — शायद TTD ने इसे बदल दिया है। इस बार कृपया ख़ुद भरें, और ठीक करवाने के लिए एक्सटेंशन में “समस्या बताएँ” दबाएँ।',
       f_mobile: 'मोबाइल',
       f_gothram: 'गोत्र',
       f_address: 'पता',
@@ -205,6 +213,8 @@
       f_pincode: 'पिनकोड'
     },
     kn: {
+      changed:
+        'TTD ಸಹಾಯಕ್‌ಗೆ ಈ ಫಾರ್ಮ್ ಓದಲಾಗಲಿಲ್ಲ — TTD ಇದನ್ನು ಬದಲಿಸಿರಬಹುದು. ಈ ಬಾರಿ ನೀವೇ ತುಂಬಿ; ಸರಿಪಡಿಸಲು ಎಕ್ಸ್‌ಟೆನ್ಷನ್‌ನಲ್ಲಿ “ಸಮಸ್ಯೆ ತಿಳಿಸಿ” ಒತ್ತಿ.',
       f_mobile: 'ಮೊಬೈಲ್',
       f_gothram: 'ಗೋತ್ರ',
       f_address: 'ವಿಳಾಸ',
@@ -1116,13 +1126,45 @@
 
   /* ---------------- Watch the single-page app for the form ---------------- */
   let timer = null;
+  let unreadableSeen = 0; // consecutive checks that found the form unreadable
+  const warnedPaths = new Set();
   function check() {
     clearTimeout(timer);
     timer = setTimeout(() => {
       const { rows, contact } = scanForm();
+      const found = Object.keys(contact).length;
+      const ok = rows.length > 0 || found >= 3;
       // Show on the pilgrim form even before TTD draws the pilgrim rows (contact block alone is enough)
-      showFab(rows.length > 0 || Object.keys(contact).length >= 3);
+      showFab(ok);
+      reportHealth(ok, rows.length, found);
     }, 400);
+  }
+
+  // If this is clearly the pilgrim form but we recognise almost none of it, TTD probably changed
+  // the page: say so once (instead of a button that silently does nothing) and note it for
+  // "Report a problem". Needs two checks in a row so a half-drawn page isn't flagged.
+  function reportHealth(ok, rows, found) {
+    const path = location.pathname;
+    if (ok) {
+      unreadableSeen = 0;
+      chrome.storage.local.set({ fillHealth: { ok: true, at: Date.now(), path } });
+      return;
+    }
+    const inputs = [...document.querySelectorAll('input, select, textarea')].filter(
+      (el) => visible(el) && !['hidden', 'checkbox', 'radio', 'submit', 'button'].includes(el.type)
+    ).length;
+    const unreadable = globalThis.TTDSahayakFormHealth?.formUnreadable({
+      pageText: document.body.innerText,
+      inputs,
+      contactFound: found,
+      rows
+    });
+    unreadableSeen = unreadable ? unreadableSeen + 1 : 0;
+    if (unreadableSeen < 2 || warnedPaths.has(path)) return;
+    warnedPaths.add(path);
+    chrome.storage.local.set({ fillHealth: { ok: false, at: Date.now(), path, inputs, found } });
+    ensureHost();
+    showToast(tr('changed'), 'warn');
   }
 
   chrome.storage.sync.get('settings').then(({ settings }) => {

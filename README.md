@@ -9,8 +9,9 @@
 Crowd & darshan time · booking alerts · ticket reminders · free SSD tokens · weather · festivals · quick pilgrim form filling — in English, తెలుగు, தமிழ், हिन्दी and ಕನ್ನಡ
 
 [![CI](https://github.com/srinath-yadav/ttd-sahayak-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/srinath-yadav/ttd-sahayak-extension/actions/workflows/ci.yml)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Add%20to%20Chrome-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.3.0-e8590c)
+![Version](https://img.shields.io/badge/version-1.4.0-e8590c)
 
 > ⚠️ **Unofficial.** TTD Sahayak is not made by or affiliated with Tirumala Tirupati Devasthanams (TTD).
 > All bookings happen on TTD's official website. Always confirm details there before you travel.
@@ -59,7 +60,7 @@ Crowd & darshan time · booking alerts · ticket reminders · free SSD tokens ·
 
 ## 📥 Install
 
-**Chrome Web Store:** _coming soon (in review)_
+**Chrome Web Store:** [**Add TTD Sahayak to Chrome**](https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb) — free, works on Chrome, Edge, Brave, Opera and Vivaldi.
 
 **Load from source (developer mode):**
 
@@ -138,6 +139,7 @@ npm test             # parser & rule tests
 npm run lint         # ESLint
 npm run format       # Prettier (write)
 npm run check        # lint + format check + tests  ← run before committing
+npm run live-check   # run the parsers against TTD's live sites (also runs weekly in CI)
 npm run zip          # clean Chrome Web Store package (ttd-sahayak-store.zip)
 ```
 
@@ -147,12 +149,12 @@ CI runs `lint`, `format:check` and `test` on every push and pull request.
 
 Everything personal lives in [`src/config.js`](src/config.js):
 
-| Setting                                    | Purpose                                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `CONTACT_EMAIL`, `GITHUB_REPO`, `LINKEDIN` | Contact screen and footer links                                                             |
-| `UPI_ID`, `UPI_QR_IMAGE`                   | Support screen (QR lives in `assets/upi-qr.png`)                                            |
-| `STORE_URL`                                | Chrome Web Store link — enables the link in shared messages and the one-time "Rate us" card |
-| `FESTIVALS`                                | Optional extra festival dates (the monthly TTD list is read automatically)                  |
+| Setting                                    | Purpose                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `CONTACT_EMAIL`, `GITHUB_REPO`, `LINKEDIN` | Contact screen and footer links                                                       |
+| `UPI_ID`, `UPI_QR_IMAGE`                   | Support screen (QR lives in `assets/upi-qr.png`)                                      |
+| `STORE_URL`                                | Chrome Web Store link (set) — used in shared messages and the one-time "Rate us" card |
+| `FESTIVALS`                                | Optional extra festival dates (the monthly TTD list is read automatically)            |
 
 ### Adding or fixing a translation
 
@@ -178,13 +180,13 @@ Native speakers: corrections to Tamil, Hindi and Kannada wording are very welcom
 No accounts, no analytics, no tracking. Settings and cached public data stay in your browser.
 Read the full [Privacy Policy](PRIVACY.md).
 
-**Permissions:** the content security policy adds `'wasm-unsafe-eval'` so the on-device OCR (WebAssembly) can run · `alarms` (periodic checks, reminders) · `notifications` (your alerts) · `storage` (settings, cache and saved pilgrims — local only) · host access to `news.tirumala.org`, `ttdevasthanams.ap.gov.in` and `www.tirumala.org` (public TTD data; on the TTD booking portal also the booking helper, ticket saving and slot summary) · `api.open-meteo.com` (weather only — no personal data is sent).
+**Permissions:** the content security policy adds `'wasm-unsafe-eval'` so the on-device OCR (WebAssembly) can run · `alarms` (periodic checks, reminders) · `notifications` (your alerts) · `sidePanel` (keep TTD Sahayak open beside the TTD page) · `storage` (settings, cache and saved pilgrims — local only) · host access to `news.tirumala.org`, `ttdevasthanams.ap.gov.in` and `www.tirumala.org` (public TTD data; on the TTD booking portal also the booking helper, ticket saving and slot summary) · `api.open-meteo.com` (weather only — no personal data is sent).
 
 ---
 
 ## 📍 Status
 
-**Latest release: v1.3.0** — Chrome Web Store listing _in review_.
+**Latest release: v1.3.0** — [live on the Chrome Web Store](https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb).
 
 **Released (up to v1.3.0)**
 
@@ -218,10 +220,13 @@ Read the full [Privacy Policy](PRIVACY.md).
 - [x] My visits — a private darshan diary on the Pilgrims page, with one-tap add from past tickets
 - [x] Key places — Google Maps searches for the queue complex, Annaprasadam, laddu counters, Kalyana Katta, CRO, footpaths and bus stand
 - [x] First-timer "how darshan works" guide, temples near Tirupati (TTD temples with tirumala.org distances/timings; Srikalahasti & Kanipakam map-only) and SRIVANI / e-Hundi info — all from tirumala.org with source links
+- [x] Side panel — keep TTD Sahayak open beside the TTD booking page (button in the popup header) — and the first-run screen asks whether the toolbar icon opens the popup or the side panel (also in Settings)
+- [x] "Report a problem" — a pre-filled email with the version and which TTD sources worked (no personal details); the form helper now says so when it can't read a changed TTD form
+- [x] Weekly CI check of TTD's live sites, so a changed page is caught before pilgrims notice
 
 **Planned**
 
-- [ ] Publish on the Chrome Web Store
+- [x] Published on the Chrome Web Store (Dec 2026)
 - [ ] Confirm the TTD call-centre number (155257) on a text page of tirumala.org
 - [ ] NRI darshan info and footpath timings — waiting for an official TTD page
 - [ ] Telugu screenshots for the store listing

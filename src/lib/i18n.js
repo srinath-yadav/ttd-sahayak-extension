@@ -444,7 +444,17 @@ const STRINGS = {
     sv_hundi: 'e-Hundi on the TTD website',
     sv_contact: 'SRIVANI questions: 0877-2263472',
     sv_note: 'These go to TTD — not to TTD Sahayak.',
-    info_walk_time: 'TTD says the Alipiri path takes about 3 hours and Srivari Mettu about 1½ hours.'
+    info_walk_time: 'TTD says the Alipiri path takes about 3 hours and Srivari Mettu about 1½ hours.',
+    report_title: 'Report a problem',
+    report_sub: 'Opens an email with the app version and which TTD pages worked — no personal details',
+    open_panel: 'Keep open beside the TTD page (side panel)',
+    open_as: 'Open TTD Sahayak as',
+    open_as_sub: 'The side panel stays open beside the TTD page',
+    open_popup: 'Popup',
+    open_popup_sub: 'Quick look from the toolbar',
+    open_panel_opt: 'Side panel',
+    open_panel_sub: 'Stays open beside the TTD page — handy on booking day',
+    wn_140_7: '🧭 Side panel, first-timer guide, nearby temples, SRIVANI info and My visits'
   },
 
   te: {
@@ -868,7 +878,17 @@ const STRINGS = {
     sv_hundi: 'TTD వెబ్‌సైట్‌లో ఇ-హుండీ',
     sv_contact: 'శ్రీవాణి సందేహాలకు: 0877-2263472',
     sv_note: 'ఇవి TTDకి చేరతాయి — TTD సహాయక్‌కు కాదు.',
-    info_walk_time: 'TTD ప్రకారం అలిపిరి దారికి సుమారు 3 గంటలు, శ్రీవారి మెట్టుకు సుమారు 1½ గంటలు పడుతుంది.'
+    info_walk_time: 'TTD ప్రకారం అలిపిరి దారికి సుమారు 3 గంటలు, శ్రీవారి మెట్టుకు సుమారు 1½ గంటలు పడుతుంది.',
+    report_title: 'సమస్యను తెలియజేయండి',
+    report_sub: 'యాప్ వెర్షన్, ఏ TTD పేజీలు పని చేశాయో ఉన్న ఇమెయిల్ తెరుస్తుంది — వ్యక్తిగత వివరాలు ఉండవు',
+    open_panel: 'TTD పేజీ పక్కనే తెరిచి ఉంచండి (సైడ్ ప్యానెల్)',
+    open_as: 'TTD సహాయక్‌ను ఇలా తెరవండి',
+    open_as_sub: 'సైడ్ ప్యానెల్ TTD పేజీ పక్కనే తెరిచి ఉంటుంది',
+    open_popup: 'పాపప్',
+    open_popup_sub: 'టూల్‌బార్ నుండి త్వరగా చూడటానికి',
+    open_panel_opt: 'సైడ్ ప్యానెల్',
+    open_panel_sub: 'TTD పేజీ పక్కనే తెరిచి ఉంటుంది — బుకింగ్ రోజున ఉపయోగం',
+    wn_140_7: '🧭 సైడ్ ప్యానెల్, మొదటిసారి గైడ్, సమీప ఆలయాలు, శ్రీవాణి సమాచారం, నా దర్శనాలు'
   },
 
   ta: {
@@ -1304,7 +1324,17 @@ const STRINGS = {
     sv_hundi: 'TTD இணையதளத்தில் இ-உண்டியல்',
     sv_contact: 'ஸ்ரீவாணி கேள்விகளுக்கு: 0877-2263472',
     sv_note: 'இவை TTD-க்குச் செல்லும் — TTD சஹாயக்கிற்கு அல்ல.',
-    info_walk_time: 'TTD கூற்றுப்படி அலிபிரி பாதைக்கு சுமார் 3 மணி நேரமும், ஸ்ரீவாரி மெட்டுக்கு சுமார் 1½ மணி நேரமும் ஆகும்.'
+    info_walk_time: 'TTD கூற்றுப்படி அலிபிரி பாதைக்கு சுமார் 3 மணி நேரமும், ஸ்ரீவாரி மெட்டுக்கு சுமார் 1½ மணி நேரமும் ஆகும்.',
+    report_title: 'சிக்கலைத் தெரிவிக்கவும்',
+    report_sub: 'ஆப் பதிப்பும் எந்த TTD பக்கங்கள் வேலை செய்தன என்பதும் கொண்ட மின்னஞ்சலைத் திறக்கும் — தனிப்பட்ட விவரங்கள் இல்லை',
+    open_panel: 'TTD பக்கத்தின் அருகே திறந்தே வைக்கவும் (பக்கப் பலகம்)',
+    open_as: 'TTD சஹாயக்கை இப்படித் திறக்கவும்',
+    open_as_sub: 'பக்கப் பலகம் TTD பக்கத்தின் அருகே திறந்தே இருக்கும்',
+    open_popup: 'பாப்அப்',
+    open_popup_sub: 'கருவிப்பட்டையிலிருந்து விரைவாகப் பார்க்க',
+    open_panel_opt: 'பக்கப் பலகம்',
+    open_panel_sub: 'TTD பக்கத்தின் அருகே திறந்தே இருக்கும் — முன்பதிவு நாளில் உதவும்',
+    wn_140_7: '🧭 பக்கப் பலகம், முதல் வருகை வழிகாட்டி, அருகிலுள்ள கோயில்கள், ஸ்ரீவாணி தகவல், என் தரிசனங்கள்'
   },
 
   hi: {
@@ -1729,7 +1759,17 @@ const STRINGS = {
     sv_hundi: 'TTD वेबसाइट पर ई-हुंडी',
     sv_contact: 'श्रीवाणी संबंधी प्रश्न: 0877-2263472',
     sv_note: 'यह राशि TTD को जाती है — TTD सहायक को नहीं।',
-    info_walk_time: 'TTD के अनुसार अलिपिरि मार्ग में लगभग 3 घंटे और श्रीवारी मेट्टु में लगभग 1½ घंटे लगते हैं।'
+    info_walk_time: 'TTD के अनुसार अलिपिरि मार्ग में लगभग 3 घंटे और श्रीवारी मेट्टु में लगभग 1½ घंटे लगते हैं।',
+    report_title: 'समस्या बताएँ',
+    report_sub: 'ऐप का संस्करण और कौन-से TTD पेज चले, इसके साथ ईमेल खोलता है — कोई निजी जानकारी नहीं',
+    open_panel: 'TTD पेज के बगल में खुला रखें (साइड पैनल)',
+    open_as: 'TTD सहायक को ऐसे खोलें',
+    open_as_sub: 'साइड पैनल TTD पेज के बगल में खुला रहता है',
+    open_popup: 'पॉपअप',
+    open_popup_sub: 'टूलबार से झटपट देखने के लिए',
+    open_panel_opt: 'साइड पैनल',
+    open_panel_sub: 'TTD पेज के बगल में खुला रहता है — बुकिंग के दिन काम का',
+    wn_140_7: '🧭 साइड पैनल, पहली बार की गाइड, पास के मंदिर, श्रीवाणी जानकारी और मेरे दर्शन'
   },
 
   kn: {
@@ -2156,7 +2196,17 @@ const STRINGS = {
     sv_hundi: 'TTD ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಇ-ಹುಂಡಿ',
     sv_contact: 'ಶ್ರೀವಾಣಿ ಪ್ರಶ್ನೆಗಳಿಗೆ: 0877-2263472',
     sv_note: 'ಇವು TTD ಗೆ ಹೋಗುತ್ತವೆ — TTD ಸಹಾಯಕ್‌ಗೆ ಅಲ್ಲ.',
-    info_walk_time: 'TTD ಪ್ರಕಾರ ಅಲಿಪಿರಿ ದಾರಿಗೆ ಸುಮಾರು 3 ಗಂಟೆ, ಶ್ರೀವಾರಿ ಮೆಟ್ಟಿಗೆ ಸುಮಾರು 1½ ಗಂಟೆ ಬೇಕು.'
+    info_walk_time: 'TTD ಪ್ರಕಾರ ಅಲಿಪಿರಿ ದಾರಿಗೆ ಸುಮಾರು 3 ಗಂಟೆ, ಶ್ರೀವಾರಿ ಮೆಟ್ಟಿಗೆ ಸುಮಾರು 1½ ಗಂಟೆ ಬೇಕು.',
+    report_title: 'ಸಮಸ್ಯೆ ತಿಳಿಸಿ',
+    report_sub: 'ಆ್ಯಪ್ ಆವೃತ್ತಿ ಮತ್ತು ಯಾವ TTD ಪುಟಗಳು ಕೆಲಸ ಮಾಡಿದವು ಎಂಬುದಿರುವ ಇಮೇಲ್ ತೆರೆಯುತ್ತದೆ — ವೈಯಕ್ತಿಕ ವಿವರಗಳಿಲ್ಲ',
+    open_panel: 'TTD ಪುಟದ ಪಕ್ಕದಲ್ಲೇ ತೆರೆದಿಡಿ (ಸೈಡ್ ಪ್ಯಾನೆಲ್)',
+    open_as: 'TTD ಸಹಾಯಕ್ ಅನ್ನು ಹೀಗೆ ತೆರೆಯಿರಿ',
+    open_as_sub: 'ಸೈಡ್ ಪ್ಯಾನೆಲ್ TTD ಪುಟದ ಪಕ್ಕದಲ್ಲೇ ತೆರೆದಿರುತ್ತದೆ',
+    open_popup: 'ಪಾಪ್‌ಅಪ್',
+    open_popup_sub: 'ಟೂಲ್‌ಬಾರ್‌ನಿಂದ ತ್ವರಿತವಾಗಿ ನೋಡಲು',
+    open_panel_opt: 'ಸೈಡ್ ಪ್ಯಾನೆಲ್',
+    open_panel_sub: 'TTD ಪುಟದ ಪಕ್ಕದಲ್ಲೇ ತೆರೆದಿರುತ್ತದೆ — ಬುಕಿಂಗ್ ದಿನ ಉಪಯುಕ್ತ',
+    wn_140_7: '🧭 ಸೈಡ್ ಪ್ಯಾನೆಲ್, ಮೊದಲ ಭೇಟಿ ಮಾರ್ಗದರ್ಶಿ, ಸಮೀಪದ ದೇವಾಲಯಗಳು, ಶ್ರೀವಾಣಿ ಮಾಹಿತಿ, ನನ್ನ ದರ್ಶನಗಳು'
   }
 };
 

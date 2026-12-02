@@ -7,6 +7,7 @@ import { packingList } from '../lib/packing.js';
 import { notesSince } from '../lib/whatsnew.js';
 import { PLACES, mapsUrl } from '../lib/places.js';
 import { TEMPLES, LINKS } from '../lib/temples.js';
+import { buildReport } from '../lib/report.js';
 import { bestDays, MIN_DAYS } from '../lib/planner.js';
 import {
   CONTACT_EMAIL,
@@ -29,6 +30,12 @@ const h = (tag, props = {}, ...kids) => {
   return node;
 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The same page runs as the toolbar popup AND as the side panel (stays open beside the TTD site)
+const isPopup = chrome.extension?.getViews?.({ type: 'popup' })?.includes(window) ?? true;
+document.body.classList.toggle('panel', !isPopup);
+const closeIfPopup = () => {
+  if (isPopup) window.close(); // the side panel stays open
+};
 // Restart an element's CSS animation (e.g. after its text changes)
 const replay = (el) => {
   if (reducedMotion || !el) return;
@@ -86,6 +93,7 @@ function countUp(el, to, format = fmt, ms = 800) {
 /* ---------- Language ---------- */
 function applyStaticText() {
   document.documentElement.lang = lang;
+  labelPanelButton();
   document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = tr(el.dataset.i18n)));
 }
 
@@ -146,7 +154,7 @@ document.addEventListener('click', (e) => {
     type: 'open-ttd',
     url: a.dataset.url || a.href
   });
-  window.close();
+  closeIfPopup();
 });
 
 /* ---------- Petals on good news (#8) ---------- */
@@ -939,7 +947,9 @@ function showWelcome() {
   $('welcome-start').addEventListener('click', async () => {
     const dailySummary = $('w-daily').checked;
     const crowdAlerts = $('w-crowd').checked;
-    await saveSettings({ onboarded: true, dailySummary, crowdAlerts, lang });
+    const openIn = openChoice;
+    if (openIn === 'panel') openPanelNow(); // before any await, while it still counts as the click
+    await saveSettings({ onboarded: true, dailySummary, crowdAlerts, lang, openIn });
     $('settings').elements.dailySummary.checked = dailySummary;
     $('settings').elements.crowdAlerts.checked = crowdAlerts;
     $('welcome').hidden = true;
@@ -979,7 +989,20 @@ function setupContactSupport() {
     setTimeout(() => ($('copy-upi').textContent = tr('copy')), 1500);
   });
 
-  $('open-contact').addEventListener('click', () => openSheet('sheet-contact'));
+  $('open-contact').addEventListener('click', async () => {
+    // Pre-fill a problem report with diagnostics only (version, language, which TTD sources worked)
+    const { health, fillHealth } = await chrome.storage.local.get(['health', 'fillHealth']);
+    const r = buildReport({
+      version: chrome.runtime.getManifest().version,
+      lang,
+      health,
+      fillHealth,
+      browser: navigator.userAgent
+    });
+    $('contact-report').href =
+      `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(r.subject)}&body=${encodeURIComponent(r.body)}`;
+    openSheet('sheet-contact');
+  });
   $('open-support').addEventListener('click', () => openSheet('sheet-support'));
   document.querySelectorAll('.sheet').forEach((sheet) =>
     sheet.addEventListener('click', (e) => {
@@ -1003,6 +1026,60 @@ async function refreshAll() {
 }
 
 $('open-pilgrims').addEventListener('click', () => chrome.runtime.openOptionsPage());
+
+/* ---------- Side panel: keep TTD Sahayak open beside the TTD booking page ---------- */
+let panelWindowId = null;
+if (isPopup && chrome.sidePanel?.open) {
+  // Look the window up now: Chrome only opens a side panel straight from a click, with no awaits before it
+  chrome.windows.getCurrent().then((w) => {
+    panelWindowId = w.id;
+    $('open-panel').hidden = false;
+  });
+  $('open-panel').addEventListener('click', () => {
+    chrome.sidePanel
+      .open({ windowId: panelWindowId })
+      .then(() => window.close())
+      .catch((e) => console.warn('[TTD Sahayak] side panel', e));
+  });
+}
+/* Open as popup or side panel — asked on the welcome screen, changeable in Settings */
+const canPanel = !!chrome.sidePanel?.open;
+let openChoice = 'popup';
+function markOpenChoice(mode) {
+  openChoice = mode;
+  document.querySelectorAll('[data-open]').forEach((b) => {
+    b.classList.toggle('on', b.dataset.open === mode);
+    b.setAttribute('aria-checked', String(b.dataset.open === mode));
+  });
+}
+// Switching to the side panel from the popup opens it right away (must happen inside the click)
+function openPanelNow() {
+  if (!isPopup || !canPanel || panelWindowId == null) return;
+  chrome.sidePanel
+    .open({ windowId: panelWindowId })
+    .then(() => window.close())
+    .catch((e) => console.warn('[TTD Sahayak] side panel', e));
+}
+function setupOpenChoice(current) {
+  document.querySelectorAll('.open-row').forEach((el) => (el.hidden = !canPanel));
+  markOpenChoice(current);
+  document.querySelectorAll('#open-ctl [data-open]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (b.dataset.open === openChoice) return;
+      if (b.dataset.open === 'panel') openPanelNow();
+      markOpenChoice(b.dataset.open);
+      saveSettings({ openIn: b.dataset.open });
+    })
+  );
+  document
+    .querySelectorAll('#w-open [data-open]')
+    .forEach((b) => b.addEventListener('click', () => markOpenChoice(b.dataset.open)));
+}
+
+function labelPanelButton() {
+  $('open-panel').title = tr('open_panel');
+  $('open-panel').setAttribute('aria-label', tr('open_panel'));
+}
 $('helper-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
 /* ---------- Weather at Tirumala ---------- */
@@ -1131,7 +1208,7 @@ setInterval(tickCountdown, 1000);
 $('next-open').addEventListener('click', () => {
   if (!nextLink) return;
   chrome.runtime.sendMessage({ type: 'open-ttd', url: nextLink });
-  window.close();
+  closeIfPopup();
 });
 
 const settings = await getSettings();
@@ -1141,6 +1218,7 @@ applyTheme(settings.theme);
 fillLangPickers();
 applyStaticText();
 loadForm(settings);
+setupOpenChoice(settings.openIn);
 setupContactSupport();
 if (!settings.onboarded) showWelcome();
 

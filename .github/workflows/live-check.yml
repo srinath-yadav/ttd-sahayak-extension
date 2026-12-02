@@ -1,0 +1,17 @@
+name: Live TTD sources
+# Runs the extension's real fetchers + parsers against TTD's live sites, so a changed page
+# shows up here (GitHub emails the repo owner on failure) before pilgrims notice.
+on:
+  schedule:
+    - cron: '30 3 * * 1' # Mondays 03:30 UTC = 9:00 AM IST
+  workflow_dispatch: {} # "Run workflow" button on the Actions tab
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/live-check.mjs

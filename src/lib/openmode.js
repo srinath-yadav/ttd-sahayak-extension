@@ -1,0 +1,11 @@
+// How the toolbar icon opens TTD Sahayak: as the popup (default) or as the side panel.
+// Chrome only opens the side panel on icon click when the action has NO popup.
+
+export const OPEN_MODES = ['popup', 'panel'];
+export const POPUP_PAGE = 'src/popup/popup.html';
+
+// → what to pass to chrome.action.setPopup / chrome.sidePanel.setPanelBehavior
+export function actionConfig(openIn, hasSidePanel = true) {
+  const panel = openIn === 'panel' && hasSidePanel; // older Chrome without side panels → popup
+  return { popup: panel ? '' : POPUP_PAGE, openPanelOnActionClick: panel };
+}

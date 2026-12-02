@@ -2,7 +2,7 @@
 // Notes are i18n keys per version; a fresh install sees the welcome screen instead.
 
 export const NOTES = {
-  '1.4.0': ['wn_140_1', 'wn_140_2', 'wn_140_3', 'wn_140_4', 'wn_140_5', 'wn_140_6']
+  '1.4.0': ['wn_140_1', 'wn_140_2', 'wn_140_3', 'wn_140_4', 'wn_140_5', 'wn_140_6', 'wn_140_7']
 };
 
 export function cmpVersion(a, b) {

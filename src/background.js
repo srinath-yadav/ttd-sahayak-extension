@@ -4,6 +4,7 @@ import { getSettings } from './lib/settings.js';
 import { fetchUpdates, wantsAlert } from './lib/updates.js';
 import { mergeHistory } from './lib/planner.js';
 import { digestWeek, weeklyDigest } from './lib/digest.js';
+import { actionConfig } from './lib/openmode.js';
 import { fetchSsd } from './lib/ssd.js';
 import { fetchFestivals } from './lib/festivals.js';
 import { resolveLang, t, reasonText, formatTime, localeFor } from './lib/i18n.js';
@@ -29,14 +30,24 @@ async function schedule() {
   });
 }
 
+// Toolbar icon opens the popup or the side panel, as the pilgrim chose (re-applied on every start)
+async function applyOpenMode() {
+  const { openIn } = await getSettings();
+  const cfg = actionConfig(openIn, !!chrome.sidePanel?.setPanelBehavior);
+  await chrome.action.setPopup({ popup: cfg.popup });
+  await chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: cfg.openPanelOnActionClick });
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
   schedule();
+  applyOpenMode();
   syncTicketAlarms();
   const { installedAt } = await chrome.storage.local.get('installedAt');
   if (!installedAt) await chrome.storage.local.set({ installedAt: Date.now() }); // for the one-time "Rate us"
 });
 chrome.runtime.onStartup.addListener(async () => {
   schedule();
+  applyOpenMode();
   syncTicketAlarms();
   const { bulletin } = await chrome.storage.local.get('bulletin');
   setBadge(bulletin);
@@ -47,6 +58,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     const before = changes.settings.oldValue ?? {};
     const after = changes.settings.newValue ?? {};
     if (before.pollMinutes !== after.pollMinutes) schedule();
+    if (before.openIn !== after.openIn) applyOpenMode();
     if (
       String(before.muteServices) !== String(after.muteServices) ||
       String(before.watchWords) !== String(after.watchWords) ||
@@ -107,9 +119,21 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
 });
 
 async function pollAll() {
-  await Promise.allSettled([checkCrowd(), checkUpdates(), checkSsd(), checkFestivals()]).then((r) =>
-    r.filter((x) => x.status === 'rejected').forEach((x) => console.warn('[TTD Sahayak]', x.reason))
+  const names = ['crowd', 'updates', 'ssd', 'festivals'];
+  const results = await Promise.allSettled([checkCrowd(), checkUpdates(), checkSsd(), checkFestivals()]);
+  // Remember whether each TTD source worked, for "Report a problem" (diagnostics only, no personal data)
+  const at = Date.now();
+  const health = Object.fromEntries(
+    results.map((r, i) => {
+      // ok = fetched AND parsed (a null result means the page loaded but we couldn't read it)
+      const ok = r.status === 'fulfilled' && r.value != null;
+      const error =
+        r.status === 'rejected' ? String(r.reason?.message ?? r.reason) : ok ? undefined : 'could not read the page';
+      if (!ok) console.warn('[TTD Sahayak]', names[i], error);
+      return [names[i], { ok, at, error }];
+    })
   );
+  await chrome.storage.local.set({ health });
   await maybeWeeklySummary().catch((e) => console.warn('[TTD Sahayak]', e));
 }
 

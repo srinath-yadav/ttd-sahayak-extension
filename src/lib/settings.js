@@ -2,6 +2,7 @@ import { hoursRangeError } from './rules.js';
 
 export const DEFAULT_SETTINGS = {
   dailySummary: true, // one morning summary notification
+  openIn: 'popup', // toolbar icon opens the 'popup' or the 'panel' (side panel) — asked on first run
   weeklySummary: true, // Sunday-evening digest: last week's crowd + next week's releases
   crowdAlerts: true,
   maxCompartments: 10, // alert when waiting compartments are at or below this
@@ -63,6 +64,7 @@ export function sanitizeSettings(stored) {
   const s = { ...DEFAULT_SETTINGS, ...(stored || {}) };
   for (const name of Object.keys(NUMBER_LIMITS)) if (!inRange(name, s[name])) s[name] = DEFAULT_SETTINGS[name];
   for (const list of ['muteServices', 'watchWords']) if (!Array.isArray(s[list])) s[list] = [];
+  if (!['popup', 'panel'].includes(s.openIn)) s.openIn = DEFAULT_SETTINGS.openIn;
   if (hoursRangeError(s.minHours, s.maxHours)) {
     s.minHours = DEFAULT_SETTINGS.minHours;
     s.maxHours = DEFAULT_SETTINGS.maxHours;

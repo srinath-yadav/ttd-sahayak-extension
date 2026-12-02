@@ -3097,3 +3097,59 @@ body.big {
     transition: none;
   }
 }
+
+/* ---------- Side panel: the same page, filling the panel instead of a fixed 380px popup ---------- */
+body.panel {
+  width: auto;
+  min-width: 300px;
+  min-height: 100vh;
+}
+body.panel .hills {
+  width: 100%;
+}
+
+/* ---------- Welcome: open as popup / side panel ---------- */
+.open-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.open-choice button {
+  display: grid;
+  gap: 2px;
+  padding: 9px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.open-choice button:hover {
+  border-color: var(--saffron);
+}
+.open-choice button.on {
+  border-color: var(--saffron);
+  background: color-mix(in srgb, var(--saffron) 12%, var(--surface));
+}
+.open-choice b {
+  font-size: 12.5px;
+}
+.open-choice button.on b {
+  color: var(--saffron-deep);
+}
+.open-choice small {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .open-choice button {
+    transition: none;
+  }
+}

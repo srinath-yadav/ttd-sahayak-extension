@@ -11,10 +11,9 @@ export const LINKEDIN = 'https://www.linkedin.com/in/vayalpatisrinathyadav';
 export const UPI_ID = 'ttdsahayak@ptyes';
 export const UPI_QR_IMAGE = '../../assets/upi-qr.png';
 
-// Link shared in WhatsApp messages and used by "Rate us".
-// After publishing, set STORE_URL to your Chrome Web Store page — "Rate us" only appears once it's set.
-export const STORE_URL = '';
-export const SHARE_URL = STORE_URL; // no link in shared messages until the extension is published
+// Chrome Web Store page (published Dec 2026) — used in shared WhatsApp messages and the one-time "Rate us" card.
+export const STORE_URL = 'https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb';
+export const SHARE_URL = STORE_URL;
 
 // Festivals are read automatically from TTD's monthly list on news.tirumala.org.
 // These are only EXTRA dates (e.g. announced in a booking update before the monthly list is out).

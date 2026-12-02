@@ -21,6 +21,7 @@ The extension saves the following **only in your own browser** (Chrome's extensi
 - Your packing-checklist ticks.
 - A copy of public information it downloaded: TTD's daily darshan bulletin (up to 60 days, for the best-day planner), booking announcements, festival list, free SSD token status and today's weather at Tirumala — so the popup opens instantly and still works without a signal.
 - Small bookkeeping values, e.g. which notifications were already shown and the install date.
+- Whether each TTD source and the booking helper worked the last time (a yes/no, the time and a short error message) — used only if you press **Report a problem**.
 
 Your settings may sync between your own Chrome browsers if you have Chrome Sync turned on. This is handled by Google Chrome, not by us.
 
@@ -48,6 +49,10 @@ On other TTD pages it only **reads**: the slot calendar (to show the slot summar
 ## Scanning an ID photo
 
 On the Pilgrims page you can pick a photo of an Aadhaar, passport or Voter ID to fill in a pilgrim's details. The text is read **on your computer** by an OCR engine that ships inside the extension — the photo is **never uploaded, never saved** and is discarded as soon as it has been read. Only the details you then choose to save are kept, as described above. Always check the filled-in details before saving.
+
+## Reporting a problem
+
+**Report a problem** (on the Contact screen) opens your own email app with a pre-filled message: the extension version, your language, your browser version, and whether each TTD source and the booking helper worked last time. It contains **no** pilgrim names, ID numbers, contact details or tickets, and nothing is sent unless you send that email yourself.
 
 ## Links you open
 
