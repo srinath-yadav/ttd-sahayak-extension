@@ -2,7 +2,7 @@
 // Notes are i18n keys per version; a fresh install sees the welcome screen instead.
 
 export const NOTES = {
-  '1.5.0': ['wn_150_1', 'wn_150_2', 'wn_150_3', 'wn_150_4'],
+  '1.4.1': ['wn_141_1', 'wn_141_2', 'wn_141_3', 'wn_141_4'],
   '1.4.0': ['wn_140_1', 'wn_140_2', 'wn_140_3', 'wn_140_4', 'wn_140_5', 'wn_140_6', 'wn_140_7']
 };
 
