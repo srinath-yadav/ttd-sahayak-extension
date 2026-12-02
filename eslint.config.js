@@ -21,7 +21,7 @@ export default [
   },
   {
     // Mobile web app (GitHub Pages): bridge.js is a classic browser script, sw.js a service worker
-    files: ['app/bridge.js'],
+    files: ['app/bridge.js', 'app/ttdfill.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: { ...globals.browser } }
   },
   {

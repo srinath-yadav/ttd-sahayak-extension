@@ -200,3 +200,27 @@ body.web .qc-fields.contact .qc-act {
   padding: 4px 10px;
   font-size: 12px;
 }
+
+/* "TTD Fill" setup card (auto-fill on TTD's website in mobile Chrome) */
+.tf-steps {
+  margin: 12px 0 10px;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.tf-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.tf-actions .pill-btn {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+.tf-actions .link-btn {
+  font-size: 14px;
+  text-decoration: none;
+}

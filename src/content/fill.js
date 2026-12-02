@@ -17,6 +17,7 @@
   /* ---------------- Strings (5 languages) ---------------- */
   const STR = {
     en: {
+      touchKey: 'long-press → Paste',
       changed:
         "TTD Sahayak couldn't read this form — TTD may have changed it. Please fill it yourself this time, and use “Report a problem” in the extension so we can fix it.",
       f_mobile: 'Mobile',
@@ -66,6 +67,7 @@
       f_pincode: 'Pincode'
     },
     te: {
+      touchKey: 'నొక్కి పట్టుకుని → Paste',
       changed:
         'TTD సహాయక్ ఈ ఫారంను చదవలేకపోయింది — TTD దీన్ని మార్చి ఉండవచ్చు. ఈసారి మీరే నింపండి; సరిచేయడానికి ఎక్స్‌టెన్షన్‌లో “సమస్యను తెలియజేయండి” నొక్కండి.',
       f_mobile: 'మొబైల్',
@@ -114,6 +116,7 @@
       f_pincode: 'పిన్‌కోడ్'
     },
     ta: {
+      touchKey: 'அழுத்திப் பிடி → Paste',
       changed:
         'TTD சஹாயக்கால் இந்தப் படிவத்தைப் படிக்க முடியவில்லை — TTD இதை மாற்றியிருக்கலாம். இந்த முறை நீங்களே நிரப்பவும்; சரிசெய்ய நீட்டிப்பில் “சிக்கலைத் தெரிவிக்கவும்” அழுத்தவும்.',
       f_mobile: 'கைபேசி',
@@ -164,6 +167,7 @@
       f_pincode: 'அஞ்சல் குறியீடு'
     },
     hi: {
+      touchKey: 'दबाकर रखें → Paste',
       changed:
         'TTD सहायक यह फ़ॉर्म पढ़ नहीं सका — शायद TTD ने इसे बदल दिया है। इस बार कृपया ख़ुद भरें, और ठीक करवाने के लिए एक्सटेंशन में “समस्या बताएँ” दबाएँ।',
       f_mobile: 'मोबाइल',
@@ -213,6 +217,7 @@
       f_pincode: 'पिनकोड'
     },
     kn: {
+      touchKey: 'ಒತ್ತಿ ಹಿಡಿಯಿರಿ → Paste',
       changed:
         'TTD ಸಹಾಯಕ್‌ಗೆ ಈ ಫಾರ್ಮ್ ಓದಲಾಗಲಿಲ್ಲ — TTD ಇದನ್ನು ಬದಲಿಸಿರಬಹುದು. ಈ ಬಾರಿ ನೀವೇ ತುಂಬಿ; ಸರಿಪಡಿಸಲು ಎಕ್ಸ್‌ಟೆನ್ಷನ್‌ನಲ್ಲಿ “ಸಮಸ್ಯೆ ತಿಳಿಸಿ” ಒತ್ತಿ.',
       f_mobile: 'ಮೊಬೈಲ್',
@@ -266,6 +271,9 @@
   let lang = 'en';
   const tr = (k, v = {}) => (STR[lang]?.[k] ?? STR.en[k]).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
   const PASTE_KEY = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘V' : 'Ctrl+V';
+  // Phones (mobile Chrome via the "TTD Fill" bookmark): there is no Ctrl+V — say long-press → Paste
+  const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  const pasteKey = () => (TOUCH ? tr('touchKey') : PASTE_KEY);
 
   /* ---------------- Field detection (by meaning) ---------------- */
   // Order matters: more specific types first.
@@ -767,7 +775,7 @@
       copyBtn.textContent = tr('copy');
       const copied = await copy(t.value);
       if (copied) {
-        tip.querySelector('.tip-how').textContent = tr('pasteHint', { key: PASTE_KEY });
+        tip.querySelector('.tip-how').textContent = tr('pasteHint', { key: pasteKey() });
       } else {
         // Clipboard not allowed: show the full value so it can be typed
         tip.querySelector('.tip-val').textContent = t.value;
@@ -1099,7 +1107,7 @@
       startGuide(
         left,
         (open) => showToast(open ? tr('skipped', { n: open }) : tr('allDone'), open ? 'warn' : 'ok'),
-        autoLine + tr('guide', { n: left.length, key: PASTE_KEY })
+        autoLine + tr('guide', { n: left.length, key: pasteKey() })
       );
     });
 

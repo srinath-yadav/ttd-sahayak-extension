@@ -57,6 +57,40 @@
           qc.className = 'web-qc';
           qc.innerHTML = `<span class="web-ico">📋</span><span><b data-i18n="qc_title"></b><small data-i18n="web_qc_s"></small></span><span class="web-go">→</span>`;
           doc.querySelector('#tab-crowd')?.prepend(qc);
+          // "TTD Fill" bookmark: auto-fill on TTD's website in mobile Chrome (no extensions there)
+          const tf = doc.createElement('details');
+          tf.id = 'ttd-fill';
+          tf.className = 'qc-card tf-card';
+          tf.innerHTML = `
+            <summary><span class="qc-ico" aria-hidden="true">⚡</span>
+              <span><b data-i18n="tf_title"></b><small data-i18n="tf_sub"></small></span></summary>
+            <ol class="tf-steps">
+              <li data-i18n="tf_s1"></li><li data-i18n="tf_s2"></li><li data-i18n="tf_s3"></li>
+              <li data-i18n="tf_s4"></li><li data-i18n="tf_s5"></li>
+            </ol>
+            <div class="tf-actions">
+              <button type="button" id="tf-copy" class="pill-btn gold" data-i18n="tf_copy"></button>
+              <a class="link-btn" href="https://ttdevasthanams.ap.gov.in/home/dashboard" target="_blank" rel="noopener" data-i18n="tf_open"></a>
+            </div>
+            <p class="qc-tip" data-i18n="tf_note"></p>`;
+          doc.querySelector('#quick-copy')?.after(tf);
+        }
+      });
+
+      // The bookmark's code: loads app/ttdfill.js on TTD's page, in the pilgrim's language
+      document.getElementById('tf-copy')?.addEventListener('click', async (e) => {
+        let lang = '';
+        try {
+          lang = JSON.parse(localStorage.getItem('ttd-sahayak:sync'))?.settings?.lang || '';
+        } catch {}
+        const code = `javascript:(function(){var s=document.createElement('script');s.src='https://srinath-yadav.github.io/ttd-sahayak-extension/app/ttdfill.js?l=${lang}&v='+Date.now();document.body.appendChild(s)})()`;
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.dataset.done = '1';
+          btn.textContent = '✓ ' + btn.textContent.replace(/^✓ /, '');
+        } catch {
+          prompt('Copy this code:', code);
         }
       });
 
