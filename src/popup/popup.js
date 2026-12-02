@@ -1614,22 +1614,25 @@ async function renderQuickCopy() {
   const chips = all.filter((c) => !c.pick);
   // Dropdown fields (gender, ID type): one reference line — TTD wants them picked from its list
   const picks = all.filter((c) => c.pick);
-  $('qc-pick').hidden = !picks.length;
-  $('qc-pick').textContent = picks.length
+  const pickEl = $('qc-pick') ?? {};
+  pickEl.hidden = !picks.length;
+  pickEl.textContent = picks.length
     ? `${picks.map((c) => `${tr(c.label)}: ${c.i18n ? tr(c.i18n) : c.value}`).join(' · ')} — ${tr('qc_pick')}`
     : '';
   // "Next pilgrim" so a family of 10 is one smooth pass: Name → Age → ID → next
   const idx = people.findIndex((x) => x.id === qcWho);
   const next = people[idx + 1];
-  $('qc-next').hidden = !next;
+  const nextEl = $('qc-next') ?? {};
+  nextEl.hidden = !next;
   if (next) {
-    $('qc-next').textContent = tr('qc_next', { name: next.label });
-    $('qc-next').onclick = () => {
+    nextEl.textContent = tr('qc_next', { name: next.label });
+    nextEl.onclick = () => {
       qcWho = next.id;
       renderQuickCopy();
       $('quick-copy').scrollIntoView({ block: 'start', behavior: 'smooth' });
     };
   }
+  $('qc-fields').classList.toggle('contact', qcWho === 'contact'); // compact 2-column tiles
   $('qc-fields').replaceChildren(
     ...chips.map((c) => {
       const label = h('small', { textContent: tr(c.label, { n: '' }).replace(/\s*\(.*\)$/, '') });

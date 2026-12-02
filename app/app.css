@@ -180,3 +180,23 @@ body.web .qc-foot .link-btn {
   color: #fff;
   font-size: 20px;
 }
+
+/* General details: many short values → compact 2-column tiles */
+body.web .qc-fields.contact {
+  grid-template-columns: 1fr 1fr;
+}
+body.web .qc-fields.contact .qc-chip {
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 7px 9px;
+}
+body.web .qc-fields.contact .qc-chip b {
+  font-size: 14px;
+}
+body.web .qc-fields.contact .qc-act {
+  align-self: flex-start;
+  padding: 4px 10px;
+  font-size: 12px;
+}

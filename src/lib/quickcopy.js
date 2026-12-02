@@ -22,18 +22,21 @@ export function pilgrimChips(p, now = new Date()) {
 }
 
 export function contactChips(c = {}) {
-  return [
-    ['email', 'pl_email'],
-    ['mobile', 'pl_mobile'],
-    ['country', 'pl_country'],
-    ['state', 'pl_state'],
-    ['city', 'pl_city'],
-    ['pincode', 'pl_pincode'],
-    ['gothram', 'qc_gothram'],
-    ['address', 'qc_address']
-  ]
-    .filter(([k]) => c[k])
-    .map(([key, label]) => ({ key, label, value: String(c[key]) }));
+  return (
+    [
+      ['email', 'pl_email'],
+      ['mobile', 'pl_mobile'],
+      ['country', 'pl_country'],
+      ['state', 'pl_state'],
+      ['city', 'pl_city'],
+      ['pincode', 'pl_pincode'],
+      ['gothram', 'qc_gothram'],
+      ['address', 'qc_address']
+    ]
+      .filter(([k]) => c[k])
+      // Country and State are lists (dropdowns) in TTD's forms: shown for reference, picked by hand
+      .map(([key, label]) => ({ key, label, value: String(c[key]), pick: key === 'country' || key === 'state' }))
+  );
 }
 
 export const hasContact = (c = {}) => contactChips(c).length > 0;

@@ -1,6 +1,6 @@
-// Offline support for the TTD Sahayak web app: the app's files are served from cache (and refreshed
-// in the background); the TTD data feed is fetched fresh, falling back to the last copy offline.
-const CACHE = 'ttd-sahayak-app-v5';
+// Offline support for the TTD Sahayak web app: app files and the TTD data feed are fetched fresh
+// when online; the cached copies are used only without signal.
+const CACHE = 'ttd-sahayak-app-v6';
 const FEED_HOST = 'raw.githubusercontent.com';
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -30,17 +30,21 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.origin !== location.origin) return; // YouTube, weather, maps: straight to the network
-  // App files: cache first, refresh in the background (stale-while-revalidate)
+  // App files: network first, so a fresh update is never mixed with old cached files (that broke
+  // buttons right after an update); the cached copy is only for no signal (or a very slow one)
   e.respondWith(
-    caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(req);
-      const net = fetch(req)
-        .then((res) => {
-          if (res.ok) c.put(req, res.clone());
-          return res;
-        })
-        .catch(() => hit);
-      return hit || net;
-    })
+    (async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await Promise.race([
+          fetch(req, { cache: 'no-cache' }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), 4000))
+        ]);
+        if (res.ok) cache.put(req, res.clone());
+        return res;
+      } catch {
+        return (await cache.match(req)) || fetch(req);
+      }
+    })()
   );
 });

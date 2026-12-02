@@ -49,6 +49,12 @@ assert.deepEqual(
   c.map((x) => x.key),
   ['email', 'mobile', 'city', 'pincode']
 );
+assert.deepEqual(
+  contactChips({ country: 'India', state: 'Telangana', city: 'X' })
+    .filter((x) => x.pick)
+    .map((x) => x.key),
+  ['country', 'state']
+);
 assert.equal(hasContact({}), false);
 assert.equal(hasContact({ email: 'a@b.in' }), true);
 
