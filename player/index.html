@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>TTD Sahayak — player</title>
+    <!--
+      Player frame for the TTD Sahayak extension's "Listen" card.
+      YouTube only plays embeds on pages that send a normal website referrer, which an extension page
+      does not, so the extension shows this page and this page shows YouTube's own player.
+      Only YouTube video / playlist IDs (and SVBC's live stream) are accepted. No tracking, no cookies set here.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+      }
+      iframe {
+        border: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      p {
+        color: #ccc;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      (() => {
+        const SVBC = 'UCS2Y83GD-fc7qqgNW5uj41g'; // SVBC TTD (verified channel, linked from svbcttd.com)
+        const src = new URLSearchParams(location.search).get('src') || '';
+        let path = null;
+        if (src === 'live') path = `live_stream?channel=${SVBC}&`;
+        else if (/^v:[A-Za-z0-9_-]{11}$/.test(src)) path = `${src.slice(2)}?`;
+        else if (/^list:[A-Za-z0-9_-]{10,64}$/.test(src)) path = `videoseries?list=${src.slice(5)}&`;
+        if (!path) {
+          document.body.innerHTML = '<p>Nothing to play.</p>';
+          return;
+        }
+        const f = document.createElement('iframe');
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        f.title = 'YouTube player';
+        f.src = `https://www.youtube.com/embed/${path}autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+        document.body.append(f);
+      })();
+    </script>
+  </body>
+</html>

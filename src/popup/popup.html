@@ -75,6 +75,10 @@
         <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
         <path d="M14.5 4.5v15M17 9h1M17 12h1" />
       </symbol>
+      <symbol id="i-popup" viewBox="0 0 24 24">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+        <rect x="10.5" y="7.5" width="7" height="6.5" rx="1.3" />
+      </symbol>
       <symbol id="i-globe" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="9" />
         <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
@@ -317,6 +321,36 @@
             <a class="help-btn" href="tel:08772263636"><b>0877-2263636</b><small data-i18n="help_ghat"></small></a>
           </div>
           <p class="muted help-note" data-i18n="help_note"></p>
+        </div>
+
+        <div class="listen-card" id="listen">
+          <div class="listen-head">
+            <span class="listen-ico" aria-hidden="true">🎵</span>
+            <div>
+              <h3 data-i18n="listen_title"></h3>
+              <p class="muted" data-i18n="listen_sub"></p>
+            </div>
+          </div>
+          <button type="button" id="svbc-live" class="svbc-live">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span><b data-i18n="listen_live"></b><small data-i18n="listen_live_sub"></small></span>
+            <span class="play" aria-hidden="true">▶</span>
+          </button>
+          <div class="player" id="player" hidden>
+            <div class="player-frame" id="player-frame"></div>
+            <div class="player-bar">
+              <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              <b id="now-playing"></b>
+              <a id="player-yt" class="player-yt" target="_blank" rel="noopener" data-i18n="listen_on_yt"></a>
+              <button type="button" id="player-stop" class="player-stop" data-i18n="listen_stop"></button>
+            </div>
+            <div class="player-keep" id="player-keep" hidden>
+              <span data-i18n="listen_popup_hint"></span>
+              <button type="button" id="keep-panel" class="pill-btn gold" data-i18n="listen_keep_panel"></button>
+            </div>
+          </div>
+          <ul class="songs" id="songs"></ul>
+          <p class="listen-note" data-i18n="listen_note"></p>
         </div>
 
         <details class="guide-box" id="first-timer">

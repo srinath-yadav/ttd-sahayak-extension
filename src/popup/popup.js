@@ -1,5 +1,5 @@
 import { evaluateCrowd, rushLevel, hoursLabel } from '../lib/rules.js';
-import { getSettings, saveSettings, validateNumbers, NUMBER_LIMITS } from '../lib/settings.js';
+import { getSettings, saveSettings, saveSettingsFrom, validateNumbers, NUMBER_LIMITS } from '../lib/settings.js';
 import { LANGS, resolveLang, t, reasonText, formatTime, localeFor } from '../lib/i18n.js';
 import { getWeather, weatherInfo, COLD_BELOW } from '../lib/weather.js';
 import { SERVICES, serviceOf, parseWatchWords, matchesWatch } from '../lib/updates.js';
@@ -11,6 +11,8 @@ import { buildReport } from '../lib/report.js';
 import { shareTargets, SHARE_ICONS } from '../lib/share.js';
 import { bestDays, MIN_DAYS } from '../lib/planner.js';
 import { heatmapCells, HEATMAP_MIN } from '../lib/heatmap.js';
+import { switchedToPopup } from '../lib/openmode.js';
+import { LIVE, TRACKS, playerUrl, youtubeUrl, findTrack } from '../lib/music.js';
 import { shouldAskRate, snoozeRate, reviewsUrl } from '../lib/rate.js';
 import {
   CONTACT_EMAIL,
@@ -133,6 +135,7 @@ async function setLang(code) {
   $('watch-words').placeholder = tr('watch_placeholder');
   renderWatchState();
   renderPacking();
+  renderListen();
   renderOffline();
   whatsNewRender?.();
   renderPlaces();
@@ -397,6 +400,68 @@ const FT_STEPS = [
   ['ft_5', LINKS.dress],
   ['ft_6', LINKS.dos]
 ];
+/* ---------- Listen: SVBC live + devotional songs, played right here ---------- */
+// The player is our small GitHub Pages page (YouTube won't play embeds on extension pages directly).
+let playing = null; // src of what is playing
+function playTrack(src) {
+  const url = playerUrl(src);
+  if (!url) return;
+  playing = src;
+  const frame = h('iframe', {
+    src: url,
+    title: 'SVBC',
+    allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen'
+  });
+  frame.allowFullscreen = true;
+  $('player-frame').replaceChildren(frame);
+  $('player').hidden = false;
+  $('player-yt').href = youtubeUrl(src);
+  $('player-keep').hidden = !(isPopup && canPanel);
+  renderListen();
+}
+function stopTrack() {
+  playing = null;
+  $('player-frame').replaceChildren();
+  $('player').hidden = true;
+  renderListen();
+}
+function renderListen() {
+  const t = playing && findTrack(playing);
+  $('now-playing').textContent = t ? tr(t.key) : '';
+  $('svbc-live').classList.toggle('on', playing === LIVE.src);
+  $('songs').replaceChildren(
+    ...TRACKS.map((track) => {
+      const on = track.src === playing;
+      const b = h(
+        'button',
+        { type: 'button', className: 'song' + (on ? ' on' : '') },
+        h('span', { className: 'song-ico', textContent: on ? '🔊' : '▶', ariaHidden: 'true' }),
+        h('span', { className: 'song-name', textContent: tr(track.key) }),
+        on && h('span', { className: 'song-app', textContent: tr('listen_playing') })
+      );
+      b.setAttribute('aria-pressed', String(on));
+      b.addEventListener('click', () => (on ? stopTrack() : playTrack(track.src)));
+      return h('li', {}, b);
+    })
+  );
+}
+$('svbc-live').addEventListener('click', () => (playing === LIVE.src ? stopTrack() : playTrack(LIVE.src)));
+$('player-stop').addEventListener('click', stopTrack);
+// The popup closes (and the music stops) when you click away — the side panel keeps playing
+$('keep-panel').addEventListener('click', () => {
+  chrome.storage.local.set({ resumeMusic: playing }); // handed to Chrome before the popup closes
+  if (panelWindowId != null) chrome.sidePanel.open({ windowId: panelWindowId }).catch(() => {});
+});
+if (!isPopup) {
+  chrome.storage.local.get('resumeMusic').then(({ resumeMusic }) => {
+    if (!resumeMusic) return;
+    chrome.storage.local.set({ resumeMusic: null });
+    document.querySelector('[data-tab=info]')?.click();
+    playTrack(resumeMusic);
+    $('listen').scrollIntoView({ block: 'start' });
+  });
+}
+
 function renderGuides() {
   $('ft-steps').replaceChildren(
     ...FT_STEPS.map(([k, src]) =>
@@ -510,12 +575,13 @@ let whatsNewRender = null; // re-run on language change while the card is open
 
 /* ---------- Toast ---------- */
 let toastTimer;
-function toast(msg) {
+function toast(msg, ms = 1800) {
   const el = $('toast');
   el.textContent = msg;
+  el.classList.toggle('long', msg.length > 40);
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (el.hidden = true), 1800);
+  toastTimer = setTimeout(() => (el.hidden = true), ms);
 }
 
 /* ---------- Crowd ---------- */
@@ -1024,7 +1090,12 @@ function loadForm(s) {
       f.elements[bad].focus();
       return;
     }
-    await saveSettings({
+    // "Open as" takes effect on Save. The side panel must be opened before any await (Chrome only
+    // allows it inside the click); the popup closes once the save is done. Switching to popup from the
+    // side panel closes the panel via the storage listener once the save lands.
+    const openIn = openChoice;
+    const saved = saveNow({
+      openIn,
       dailySummary: f.elements.dailySummary.checked,
       weeklySummary: f.elements.weeklySummary.checked,
       crowdAlerts: f.elements.crowdAlerts.checked,
@@ -1033,6 +1104,12 @@ function loadForm(s) {
       bigText: f.elements.bigText.checked,
       ...values
     });
+    if (openIn !== savedOpenIn && openIn === 'panel' && isPopup) {
+      chrome.storage.local.set({ switchedTo: 'panel' });
+      openPanelNow(saved);
+    }
+    await saved;
+    savedOpenIn = openIn;
     $('saved').textContent = tr('saved');
     setTimeout(() => ($('saved').textContent = ''), 1600);
     renderCrowd(cache.bulletin, cache.history, { quiet: true });
@@ -1064,8 +1141,9 @@ function showWelcome() {
     const dailySummary = $('w-daily').checked;
     const crowdAlerts = $('w-crowd').checked;
     const openIn = openChoice;
-    if (openIn === 'panel') openPanelNow(); // before any await, while it still counts as the click
-    await saveSettings({ onboarded: true, dailySummary, crowdAlerts, lang, openIn });
+    const saved = saveNow({ onboarded: true, dailySummary, crowdAlerts, lang, openIn });
+    if (openIn === 'panel') openPanelNow(saved); // before any await, while it still counts as the click
+    await saved;
     $('settings').elements.dailySummary.checked = dailySummary;
     $('settings').elements.crowdAlerts.checked = crowdAlerts;
     $('welcome').hidden = true;
@@ -1146,24 +1224,41 @@ async function refreshAll() {
 
 $('open-pilgrims').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
-/* ---------- Side panel: keep TTD Sahayak open beside the TTD booking page ---------- */
+/* ---------- Header button: switch between popup and side panel ---------- */
+// In the popup it moves to the side panel; in the side panel it goes back to the popup.
+// Either way the choice is remembered, so the toolbar icon opens the same view next time.
 let panelWindowId = null;
+const viewBtn = $('open-panel');
 if (isPopup && chrome.sidePanel?.open) {
   // Look the window up now: Chrome only opens a side panel straight from a click, with no awaits before it
   chrome.windows.getCurrent().then((w) => {
     panelWindowId = w.id;
-    $('open-panel').hidden = false;
+    viewBtn.hidden = false;
   });
-  $('open-panel').addEventListener('click', () => {
-    chrome.sidePanel
-      .open({ windowId: panelWindowId })
-      .then(() => window.close())
-      .catch((e) => console.warn('[TTD Sahayak] side panel', e));
+  viewBtn.addEventListener('click', () => {
+    chrome.storage.local.set({ switchedTo: 'panel' }); // the panel shows a one-time "how to go back" tip
+    openPanelNow(saveNow({ openIn: 'panel' })); // write first: Chrome closes the popup as the panel opens
+  });
+} else if (!isPopup && chrome.sidePanel?.open) {
+  viewBtn.hidden = false;
+  viewBtn.querySelector('use').setAttribute('href', '#i-popup');
+  viewBtn.addEventListener('click', async () => {
+    // The background saves, lets this panel close, then opens the popup (see switchToPopup)
+    const w = await chrome.windows.getCurrent().catch(() => null);
+    chrome.runtime.sendMessage({ type: 'switch-to-popup', windowId: w?.id });
   });
 }
 /* Open as popup or side panel — asked on the welcome screen, changeable in Settings */
 const canPanel = !!chrome.sidePanel?.open;
 let openChoice = 'popup';
+let savedOpenIn = 'popup'; // what is stored; openChoice is what is marked on screen
+let liveSettings = null; // latest stored settings, kept fresh by the storage listener below
+// Save without reading first (see saveSettingsFrom) — safe even if the popup is closed right after
+function saveNow(partial) {
+  if (!liveSettings) return saveSettings(partial);
+  liveSettings = { ...liveSettings, ...partial };
+  return saveSettingsFrom(liveSettings, partial);
+}
 function markOpenChoice(mode) {
   openChoice = mode;
   document.querySelectorAll('[data-open]').forEach((b) => {
@@ -1171,24 +1266,34 @@ function markOpenChoice(mode) {
     b.setAttribute('aria-checked', String(b.dataset.open === mode));
   });
 }
-// Switching to the side panel from the popup opens it right away (must happen inside the click)
-function openPanelNow() {
+// Switching to the side panel from the popup opens it right away (must happen inside the click,
+// before any await). Callers hand the settings write to Chrome first (saveNow), because Chrome may
+// close the popup the moment the panel opens.
+function openPanelNow(saved = Promise.resolve()) {
   if (!isPopup || !canPanel || panelWindowId == null) return;
   chrome.sidePanel
     .open({ windowId: panelWindowId })
+    .then(() => saved)
     .then(() => window.close())
     .catch((e) => console.warn('[TTD Sahayak] side panel', e));
 }
+// Keep every open view in step with the stored "Open as" choice. The side panel opened from the
+// popup's Save can load before that save lands, so it would otherwise show (and re-save) the old value.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && changes.settings?.newValue) liveSettings = changes.settings.newValue;
+  if (!isPopup && switchedToPopup(changes, area)) return window.close(); // switched to popup → panel closes
+  const openIn = area === 'sync' && changes.settings?.newValue?.openIn;
+  if (openIn && openIn !== savedOpenIn) {
+    savedOpenIn = openIn;
+    markOpenChoice(openIn);
+  }
+});
 function setupOpenChoice(current) {
+  savedOpenIn = current;
   document.querySelectorAll('.open-row').forEach((el) => (el.hidden = !canPanel));
   markOpenChoice(current);
-  document.querySelectorAll('#open-ctl [data-open]').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (b.dataset.open === openChoice) return;
-      if (b.dataset.open === 'panel') openPanelNow();
-      markOpenChoice(b.dataset.open);
-      saveSettings({ openIn: b.dataset.open });
-    })
+  document.querySelectorAll('#open-ctl [data-open]').forEach(
+    (b) => b.addEventListener('click', () => markOpenChoice(b.dataset.open)) // applied only when Save is pressed
   );
   document
     .querySelectorAll('#w-open [data-open]')
@@ -1196,8 +1301,9 @@ function setupOpenChoice(current) {
 }
 
 function labelPanelButton() {
-  $('open-panel').title = tr('open_panel');
-  $('open-panel').setAttribute('aria-label', tr('open_panel'));
+  const label = tr(isPopup ? 'open_panel' : 'open_popup_now');
+  $('open-panel').title = label;
+  $('open-panel').setAttribute('aria-label', label);
 }
 $('helper-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
@@ -1331,6 +1437,14 @@ $('next-open').addEventListener('click', () => {
 });
 
 const settings = await getSettings();
+liveSettings = settings;
+if (!isPopup) {
+  chrome.storage.local.get('switchedTo').then(({ switchedTo }) => {
+    if (switchedTo !== 'panel') return;
+    chrome.storage.local.set({ switchedTo: null });
+    setTimeout(() => toast(tr('switched_panel'), 5000), 900);
+  });
+}
 lang = resolveLang(settings.lang);
 applyBigText(settings.bigText);
 applyTheme(settings.theme);
@@ -1355,6 +1469,7 @@ renderReady();
 renderWeather();
 renderPlaces();
 renderGuides();
+renderListen();
 await maybeShowWhatsNew();
 maybeShowRate();
 refreshAll();

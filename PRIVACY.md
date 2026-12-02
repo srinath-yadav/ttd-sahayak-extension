@@ -58,6 +58,8 @@ On the Pilgrims page you can pick a photo of an Aadhaar, passport or Voter ID to
 
 Buttons such as **Share**, **Add to calendar**, **Contact**, **Support** and the travel links (APSRTC, IRCTC, Airports Authority of India) open WhatsApp, Google Calendar, your email app, your UPI app or those websites only when you click them. Whatever you send there is between you and those services.
 
+The **Listen** card plays videos from SVBC (TTD's Sri Venkateswara Bhakthi Channel) on YouTube inside the extension, only after you press play. To do this it shows a small player page from the TTD Sahayak website (srinath-yadav.github.io), which loads YouTube's own player; YouTube may set its cookies and apply its own privacy policy while you listen. TTD Sahayak hosts no music, and nothing is loaded from YouTube until you press play.
+
 ## Support payments
 
 The optional **Support** screen shows a UPI QR code and UPI ID. Payments go directly through your UPI app to the developer; the extension never sees or handles payment details. Support payments go to the developer, not to TTD.

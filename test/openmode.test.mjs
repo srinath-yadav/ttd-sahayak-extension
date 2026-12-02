@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
-import { actionConfig, OPEN_MODES, POPUP_PAGE } from '../src/lib/openmode.js';
-import { DEFAULT_SETTINGS, sanitizeSettings } from '../src/lib/settings.js';
+import { actionConfig, OPEN_MODES, POPUP_PAGE, switchedToPopup } from '../src/lib/openmode.js';
+import { DEFAULT_SETTINGS, sanitizeSettings, saveSettingsFrom } from '../src/lib/settings.js';
 import { STORE_URL, SHARE_URL } from '../src/config.js';
+
+// An open side panel closes itself only when the choice changes to popup
+const ch = (o, n) => ({ settings: { oldValue: o && { openIn: o }, newValue: n && { openIn: n } } });
+assert.equal(switchedToPopup(ch('panel', 'popup'), 'sync'), true);
+assert.equal(switchedToPopup(ch(undefined, 'popup'), 'sync'), true);
+assert.equal(switchedToPopup(ch('popup', 'popup'), 'sync'), false); // other settings saved
+assert.equal(switchedToPopup(ch('popup', 'panel'), 'sync'), false);
+assert.equal(switchedToPopup(ch('panel', 'popup'), 'local'), false);
+assert.equal(switchedToPopup({ tickets: {} }, 'sync'), false);
 
 assert.deepEqual(actionConfig('popup'), { popup: POPUP_PAGE, openPanelOnActionClick: false });
 assert.deepEqual(actionConfig('panel'), { popup: '', openPanelOnActionClick: true });
@@ -26,3 +35,16 @@ assert.match(
 assert.equal(SHARE_URL, STORE_URL);
 
 console.log('all open-mode / store-link tests passed');
+
+// saveSettingsFrom hands the write to Chrome synchronously (no read first), so it survives the popup closing
+{
+  const writes = [];
+  globalThis.chrome = { storage: { sync: { set: (o) => (writes.push(o), Promise.resolve()) } } };
+  const p = saveSettingsFrom({ ...DEFAULT_SETTINGS, openIn: 'popup', lang: 'te' }, { openIn: 'panel' });
+  assert.equal(writes.length, 1); // already written before any await
+  assert.equal(writes[0].settings.openIn, 'panel');
+  assert.equal(writes[0].settings.lang, 'te'); // other settings kept
+  assert.equal((await p).openIn, 'panel');
+  delete globalThis.chrome;
+}
+console.log('saveSettingsFrom tests passed');

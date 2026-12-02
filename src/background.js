@@ -1,6 +1,6 @@
 import { fetchBulletins } from './lib/bulletin.js';
 import { evaluateCrowd, rushLevel, hoursLabel } from './lib/rules.js';
-import { getSettings } from './lib/settings.js';
+import { getSettings, saveSettings } from './lib/settings.js';
 import { fetchUpdates, wantsAlert } from './lib/updates.js';
 import { mergeHistory } from './lib/planner.js';
 import { digestWeek, weeklyDigest } from './lib/digest.js';
@@ -36,6 +36,16 @@ async function applyOpenMode() {
   const cfg = actionConfig(openIn, !!chrome.sidePanel?.setPanelBehavior);
   await chrome.action.setPopup({ popup: cfg.popup });
   await chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: cfg.openPanelOnActionClick });
+}
+
+// "Open as popup" from the side panel. Done here, not in the panel, because the order matters:
+// save → the panel closes itself → only then open the popup. A popup opened while the panel is
+// still closing loses focus and Chrome shuts it straight away.
+async function switchToPopup(windowId) {
+  await saveSettings({ openIn: 'popup' }); // the side panel sees this and closes
+  await applyOpenMode();
+  await new Promise((r) => setTimeout(r, 400));
+  await chrome.action.openPopup?.(windowId != null ? { windowId } : undefined); // Chrome 127+
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
@@ -103,6 +113,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     checkSsd()
       .then((ssd) => reply({ ok: true, ssd }))
       .catch((e) => reply({ ok: false, error: String(e) }));
+    return true;
+  }
+  if (msg?.type === 'switch-to-popup') {
+    switchToPopup(msg.windowId)
+      .then(() => reply({ ok: true }))
+      .catch((e) => {
+        console.warn('[TTD Sahayak] open popup', e); // older Chrome: the next icon click opens the popup
+        reply({ ok: false });
+      });
     return true;
   }
   if (msg?.type === 'open-pilgrims') {

@@ -72,6 +72,14 @@ export function sanitizeSettings(stored) {
   return s;
 }
 
+// Writes straight away from a copy we already hold — no read first, so the write reaches Chrome inside
+// the click itself. Needed when the page is about to close: opening the side panel makes Chrome close
+// the popup at once, which would cut a read-then-write save in half and lose the choice.
+export function saveSettingsFrom(current, partial) {
+  const merged = sanitizeSettings({ ...current, ...partial });
+  return chrome.storage.sync.set({ settings: merged }).then(() => merged);
+}
+
 export async function saveSettings(partial) {
   const merged = { ...(await getSettings()), ...partial };
   await chrome.storage.sync.set({ settings: merged });
