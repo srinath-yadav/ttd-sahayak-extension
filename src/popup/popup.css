@@ -3241,9 +3241,14 @@ body.panel .hills {
   transform: translateY(-2px);
 }
 .share-target .st-ico {
-  font-size: 18px;
-  width: 22px;
-  text-align: center;
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.share-target .st-ico svg {
+  width: 100%;
+  height: 100%;
 }
 .share-row {
   display: flex;

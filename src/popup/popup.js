@@ -8,7 +8,7 @@ import { notesSince } from '../lib/whatsnew.js';
 import { PLACES, mapsUrl } from '../lib/places.js';
 import { TEMPLES, LINKS } from '../lib/temples.js';
 import { buildReport } from '../lib/report.js';
-import { shareTargets } from '../lib/share.js';
+import { shareTargets, SHARE_ICONS } from '../lib/share.js';
 import { bestDays, MIN_DAYS } from '../lib/planner.js';
 import {
   CONTACT_EMAIL,
@@ -347,7 +347,7 @@ function openShare() {
       h(
         'a',
         { className: 'share-target', href: t.href, target: '_blank', rel: 'noopener' },
-        h('span', { className: 'st-ico', textContent: t.icon }),
+        h('span', { className: 'st-ico', innerHTML: SHARE_ICONS[t.key] }), // constant brand SVG
         h('span', { textContent: tr(`share_${t.key}`) })
       )
     )

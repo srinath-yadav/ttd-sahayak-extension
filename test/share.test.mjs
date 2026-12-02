@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { shareTargets } from '../src/lib/share.js';
+import { shareTargets, SHARE_ICONS } from '../src/lib/share.js';
 
 const url = 'https://chromewebstore.google.com/detail/ttd-sahayak/kjdedlkkjoncpjppkecldbcnjiccbncb';
 const plain = 'Tirumala today\nSarva Darshan: 4–6 hours\n6 compartments';
@@ -30,5 +30,11 @@ assert.deepEqual(
   shareTargets({ text: plain, plain, url: '', subject: 's' }).map((x) => x.key),
   ['whatsapp', 'x', 'email']
 );
+
+// Every share option has a brand logo (an SVG), and the logos carry no user data
+for (const t of shareTargets({ text, plain, url, subject: 's' })) {
+  assert.match(SHARE_ICONS[t.key], /^<svg viewBox="0 0 24 24" aria-hidden="true">/, t.key);
+  assert.doesNotMatch(SHARE_ICONS[t.key], /<script|on\w+=/i, t.key);
+}
 
 console.log('all share tests passed');
