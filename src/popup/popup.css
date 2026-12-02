@@ -3153,3 +3153,45 @@ body.panel .hills {
     transition: none;
   }
 }
+
+/* ---------- Countdown: digits flip in during the final hour ---------- */
+.countdown div {
+  perspective: 240px;
+}
+.countdown b.flip {
+  animation: digitFlip 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transform-origin: 50% 60%;
+}
+@keyframes digitFlip {
+  from {
+    transform: rotateX(-90deg);
+    opacity: 0.2;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdown b.flip {
+    animation: none;
+  }
+}
+
+/* ---------- Layout fixes found by the 1.4 store screenshots ---------- */
+/* Weather: long translations (e.g. Telugu) squeezed the condition under the note — keep the
+   condition at its natural width and let the note side wrap instead */
+.wx-main {
+  flex: 0 0 auto;
+  max-width: 40%;
+}
+.wx-cond {
+  overflow-wrap: anywhere;
+}
+.wx-meta {
+  flex: 1;
+  min-width: 0;
+}
+/* Countdown card: "Opens … am" ran straight into the "Add to calendar" button */
+.next-when + .cal-btn {
+  margin-left: 8px;
+}

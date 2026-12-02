@@ -587,3 +587,8 @@ main > :nth-child(n + 5) {
 .vs-pending .list {
   margin-top: 8px;
 }
+
+/* The Scan ID box spans the whole editor (".wide" only applied to .field before) */
+.scan {
+  grid-column: 1 / -1;
+}

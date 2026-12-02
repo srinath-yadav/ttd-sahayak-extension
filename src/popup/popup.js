@@ -692,15 +692,33 @@ function tickCountdown() {
     renderUpdates(cache.updates); // move on to the next release
     return;
   }
+  // The moment booking opens: a shower of petals (once per release, if the popup is open around then)
+  if (left <= 0 && left > -60_000 && !celebrated.has(nextAt)) {
+    celebrated.add(nextAt);
+    petalsShown = false;
+    petalShower();
+  }
   const { d, h: hr, m, s } = splitDuration(left);
-  const cell = (v, l) =>
-    h('div', {}, h('b', { textContent: String(v).padStart(2, '0') }), h('small', { textContent: tr(l) }));
   const urgent = left > 0 && left < 3_600_000;
+  // In the final hour, a digit that changes flips in (like a departure board)
+  const cell = (v, l) => {
+    const text = String(v).padStart(2, '0');
+    const changed = urgent && lastDigits[l] !== undefined && lastDigits[l] !== text;
+    lastDigits[l] = text;
+    return h(
+      'div',
+      {},
+      h('b', { textContent: text, className: changed ? 'flip' : '' }),
+      h('small', { textContent: tr(l) })
+    );
+  };
   $('next-release').classList.toggle('urgent', urgent);
   $('next-countdown').replaceChildren(
     ...(urgent ? [cell(m, 'mins'), cell(s, 'secs')] : [cell(d, 'days'), cell(hr, 'hrs'), cell(m, 'mins')])
   );
 }
+const celebrated = new Set(); // releases we already showered petals for
+const lastDigits = {}; // previous countdown digits, to flip only the ones that change
 
 const svc = (u) => u.service ?? serviceOf(u.title, u.text);
 const watched = (u) => cache.watchWords.length > 0 && matchesWatch(u, cache.watchWords);
