@@ -8,6 +8,7 @@ import { notesSince } from '../lib/whatsnew.js';
 import { PLACES, mapsUrl } from '../lib/places.js';
 import { TEMPLES, LINKS } from '../lib/temples.js';
 import { buildReport } from '../lib/report.js';
+import { shareTargets } from '../lib/share.js';
 import { bestDays, MIN_DAYS } from '../lib/planner.js';
 import {
   CONTACT_EMAIL,
@@ -327,12 +328,49 @@ function updateShareLink(b) {
       : b.compartments != null
         ? tr('tip_comps', { n: b.compartments })
         : '';
-  // No link until the extension is published on the Chrome Web Store
-  const text = SHARE_URL
-    ? tr('share_text', { hours, comps, link: SHARE_URL })
-    : tr('share_text_nolink', { hours, comps });
-  $('share').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  // Full message (with the store link) for WhatsApp/email; plain text for apps that take the link separately
+  cache.share = {
+    text: SHARE_URL ? tr('share_text', { hours, comps, link: SHARE_URL }) : tr('share_text_nolink', { hours, comps }),
+    plain: tr('share_text_nolink', { hours, comps }),
+    url: SHARE_URL,
+    subject: tr('share_title')
+  };
 }
+
+/* ---------- Share sheet: WhatsApp, Telegram, X, Facebook, email, copy, or the system share menu ---------- */
+function openShare() {
+  const sh = cache.share;
+  if (!sh) return;
+  $('share-preview').textContent = sh.text;
+  $('share-targets').replaceChildren(
+    ...shareTargets(sh).map((t) =>
+      h(
+        'a',
+        { className: 'share-target', href: t.href, target: '_blank', rel: 'noopener' },
+        h('span', { className: 'st-ico', textContent: t.icon }),
+        h('span', { textContent: tr(`share_${t.key}`) })
+      )
+    )
+  );
+  $('share-copy').textContent = tr('share_copy');
+  // The computer's own share menu, where Chrome offers one
+  $('share-more').hidden = !navigator.canShare?.({ text: sh.text });
+  openSheet('sheet-share');
+}
+$('share').addEventListener('click', openShare);
+$('share-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(cache.share.text);
+    $('share-copy').textContent = tr('share_copied');
+  } catch {
+    /* clipboard blocked: the preview text can still be selected */
+  }
+});
+$('share-more').addEventListener('click', () =>
+  navigator
+    .share({ title: cache.share.subject, text: cache.share.plain, url: cache.share.url || undefined })
+    .catch(() => {})
+);
 
 /* ---------- Key places: Google Maps searches by name ---------- */
 function renderPlaces() {

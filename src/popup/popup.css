@@ -3195,3 +3195,71 @@ body.panel .hills {
 .next-when + .cal-btn {
   margin-left: 8px;
 }
+
+/* ---------- Share: a neutral button + a sheet of apps (was WhatsApp-only) ---------- */
+.share-btn {
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-deep)) !important;
+}
+.share-preview {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.share-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.share-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+.share-target:hover {
+  transform: translateY(-2px);
+}
+.share-target .st-ico {
+  font-size: 18px;
+  width: 22px;
+  text-align: center;
+}
+.share-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .share-target {
+    transition: none;
+  }
+  .share-target:hover {
+    transform: none;
+  }
+}
+/* Welcome "Open as" cards: keep title + description at the top when one description is shorter */
+.open-choice button {
+  align-content: start;
+}

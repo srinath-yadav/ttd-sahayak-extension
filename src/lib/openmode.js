@@ -1,4 +1,4 @@
-// How the toolbar icon opens TTD Sahayak: as the popup (default) or as the side panel.
+// How the toolbar icon opens TTD Sahayak: as the side panel (default) or as the popup.
 // Chrome only opens the side panel on icon click when the action has NO popup.
 
 export const OPEN_MODES = ['popup', 'panel'];

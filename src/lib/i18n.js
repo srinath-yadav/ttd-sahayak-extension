@@ -454,7 +454,16 @@ const STRINGS = {
     open_popup_sub: 'Quick look from the toolbar',
     open_panel_opt: 'Side panel',
     open_panel_sub: 'Stays open beside the TTD page — handy on booking day',
-    wn_140_7: '🧭 Side panel, first-timer guide, nearby temples, SRIVANI info and My visits'
+    wn_140_7: '🧭 Side panel, first-timer guide, nearby temples, SRIVANI info and My visits',
+    share_title: "Share today's Tirumala crowd",
+    share_whatsapp: 'WhatsApp',
+    share_telegram: 'Telegram',
+    share_x: 'X (Twitter)',
+    share_facebook: 'Facebook',
+    share_email: 'Email',
+    share_copy: '📋 Copy text',
+    share_copied: 'Copied ✓',
+    share_more: 'More…'
   },
 
   te: {
@@ -888,7 +897,16 @@ const STRINGS = {
     open_popup_sub: 'టూల్‌బార్ నుండి త్వరగా చూడటానికి',
     open_panel_opt: 'సైడ్ ప్యానెల్',
     open_panel_sub: 'TTD పేజీ పక్కనే తెరిచి ఉంటుంది — బుకింగ్ రోజున ఉపయోగం',
-    wn_140_7: '🧭 సైడ్ ప్యానెల్, మొదటిసారి గైడ్, సమీప ఆలయాలు, శ్రీవాణి సమాచారం, నా దర్శనాలు'
+    wn_140_7: '🧭 సైడ్ ప్యానెల్, మొదటిసారి గైడ్, సమీప ఆలయాలు, శ్రీవాణి సమాచారం, నా దర్శనాలు',
+    share_title: 'ఈరోజు తిరుమల రద్దీని షేర్ చేయండి',
+    share_whatsapp: 'వాట్సాప్',
+    share_telegram: 'టెలిగ్రామ్',
+    share_x: 'X (ట్విట్టర్)',
+    share_facebook: 'ఫేస్‌బుక్',
+    share_email: 'ఇమెయిల్',
+    share_copy: '📋 టెక్స్ట్ కాపీ',
+    share_copied: 'కాపీ అయింది ✓',
+    share_more: 'మరిన్ని…'
   },
 
   ta: {
@@ -1334,7 +1352,16 @@ const STRINGS = {
     open_popup_sub: 'கருவிப்பட்டையிலிருந்து விரைவாகப் பார்க்க',
     open_panel_opt: 'பக்கப் பலகம்',
     open_panel_sub: 'TTD பக்கத்தின் அருகே திறந்தே இருக்கும் — முன்பதிவு நாளில் உதவும்',
-    wn_140_7: '🧭 பக்கப் பலகம், முதல் வருகை வழிகாட்டி, அருகிலுள்ள கோயில்கள், ஸ்ரீவாணி தகவல், என் தரிசனங்கள்'
+    wn_140_7: '🧭 பக்கப் பலகம், முதல் வருகை வழிகாட்டி, அருகிலுள்ள கோயில்கள், ஸ்ரீவாணி தகவல், என் தரிசனங்கள்',
+    share_title: 'இன்றைய திருமலை கூட்டத்தைப் பகிரவும்',
+    share_whatsapp: 'வாட்ஸ்அப்',
+    share_telegram: 'டெலிகிராம்',
+    share_x: 'X (ட்விட்டர்)',
+    share_facebook: 'ஃபேஸ்புக்',
+    share_email: 'மின்னஞ்சல்',
+    share_copy: '📋 உரையை நகலெடு',
+    share_copied: 'நகலெடுக்கப்பட்டது ✓',
+    share_more: 'மேலும்…'
   },
 
   hi: {
@@ -1769,7 +1796,16 @@ const STRINGS = {
     open_popup_sub: 'टूलबार से झटपट देखने के लिए',
     open_panel_opt: 'साइड पैनल',
     open_panel_sub: 'TTD पेज के बगल में खुला रहता है — बुकिंग के दिन काम का',
-    wn_140_7: '🧭 साइड पैनल, पहली बार की गाइड, पास के मंदिर, श्रीवाणी जानकारी और मेरे दर्शन'
+    wn_140_7: '🧭 साइड पैनल, पहली बार की गाइड, पास के मंदिर, श्रीवाणी जानकारी और मेरे दर्शन',
+    share_title: 'आज की तिरुमला भीड़ शेयर करें',
+    share_whatsapp: 'व्हाट्सऐप',
+    share_telegram: 'टेलीग्राम',
+    share_x: 'X (ट्विटर)',
+    share_facebook: 'फ़ेसबुक',
+    share_email: 'ईमेल',
+    share_copy: '📋 टेक्स्ट कॉपी करें',
+    share_copied: 'कॉपी हो गया ✓',
+    share_more: 'और…'
   },
 
   kn: {
@@ -2206,7 +2242,16 @@ const STRINGS = {
     open_popup_sub: 'ಟೂಲ್‌ಬಾರ್‌ನಿಂದ ತ್ವರಿತವಾಗಿ ನೋಡಲು',
     open_panel_opt: 'ಸೈಡ್ ಪ್ಯಾನೆಲ್',
     open_panel_sub: 'TTD ಪುಟದ ಪಕ್ಕದಲ್ಲೇ ತೆರೆದಿರುತ್ತದೆ — ಬುಕಿಂಗ್ ದಿನ ಉಪಯುಕ್ತ',
-    wn_140_7: '🧭 ಸೈಡ್ ಪ್ಯಾನೆಲ್, ಮೊದಲ ಭೇಟಿ ಮಾರ್ಗದರ್ಶಿ, ಸಮೀಪದ ದೇವಾಲಯಗಳು, ಶ್ರೀವಾಣಿ ಮಾಹಿತಿ, ನನ್ನ ದರ್ಶನಗಳು'
+    wn_140_7: '🧭 ಸೈಡ್ ಪ್ಯಾನೆಲ್, ಮೊದಲ ಭೇಟಿ ಮಾರ್ಗದರ್ಶಿ, ಸಮೀಪದ ದೇವಾಲಯಗಳು, ಶ್ರೀವಾಣಿ ಮಾಹಿತಿ, ನನ್ನ ದರ್ಶನಗಳು',
+    share_title: 'ಇಂದಿನ ತಿರುಮಲ ಜನಸಂದಣಿ ಹಂಚಿಕೊಳ್ಳಿ',
+    share_whatsapp: 'ವಾಟ್ಸ್‌ಆ್ಯಪ್',
+    share_telegram: 'ಟೆಲಿಗ್ರಾಮ್',
+    share_x: 'X (ಟ್ವಿಟರ್)',
+    share_facebook: 'ಫೇಸ್‌ಬುಕ್',
+    share_email: 'ಇಮೇಲ್',
+    share_copy: '📋 ಪಠ್ಯ ನಕಲಿಸಿ',
+    share_copied: 'ನಕಲಾಯಿತು ✓',
+    share_more: 'ಇನ್ನಷ್ಟು…'
   }
 };
 

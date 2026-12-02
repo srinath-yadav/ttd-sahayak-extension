@@ -246,9 +246,9 @@
         <footer class="foot">
           <span id="updated" class="muted">–</span>
           <span class="foot-actions">
-            <a id="share" class="share-btn" target="_blank" rel="noopener"
-              ><svg class="ico tiny"><use href="#i-share" /></svg> <span data-i18n="share"></span
-            ></a>
+            <button id="share" class="share-btn" type="button">
+              <svg class="ico tiny"><use href="#i-share" /></svg> <span data-i18n="share"></span>
+            </button>
             <button id="test" class="link-btn" data-i18n="test_alert"></button>
             <a id="source" target="_blank" rel="noopener"
               ><span data-i18n="source"></span> <svg class="ico tiny"><use href="#i-ext" /></svg
@@ -695,6 +695,21 @@
 
     <div id="petals" class="petals" aria-hidden="true"></div>
     <div id="toast" class="toast" role="status" hidden></div>
+
+    <!-- Share sheet -->
+    <div id="sheet-share" class="sheet" hidden>
+      <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <button class="sheet-close" data-close aria-label="Close">×</button>
+        <div class="sheet-ico">📤</div>
+        <h3 id="share-title" data-i18n="share_title"></h3>
+        <pre id="share-preview" class="share-preview"></pre>
+        <div id="share-targets" class="share-grid"></div>
+        <div class="share-row">
+          <button type="button" id="share-copy" class="pill-btn" data-i18n="share_copy"></button>
+          <button type="button" id="share-more" class="pill-btn" data-i18n="share_more" hidden></button>
+        </div>
+      </div>
+    </div>
 
     <!-- Contact sheet -->
     <div id="sheet-contact" class="sheet" hidden>

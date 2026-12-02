@@ -10,11 +10,13 @@ assert.deepEqual(actionConfig('panel', false), { popup: POPUP_PAGE, openPanelOnA
 // Unknown / missing value → popup
 assert.deepEqual(actionConfig(undefined), actionConfig('popup'));
 
-// Default is the popup; a bad stored value falls back to it
-assert.equal(DEFAULT_SETTINGS.openIn, 'popup');
+// Default is the side panel; a bad stored value falls back to it
+assert.equal(DEFAULT_SETTINGS.openIn, 'panel');
 assert.ok(OPEN_MODES.includes(DEFAULT_SETTINGS.openIn));
-assert.equal(sanitizeSettings({ openIn: 'window' }).openIn, 'popup');
-assert.equal(sanitizeSettings({ openIn: 'panel' }).openIn, 'panel');
+assert.equal(sanitizeSettings({ openIn: 'window' }).openIn, 'panel');
+assert.equal(sanitizeSettings({}).openIn, 'panel');
+// Someone who chose the popup keeps it
+assert.equal(sanitizeSettings({ openIn: 'popup' }).openIn, 'popup');
 
 // Published: the store link is set (enables "Rate us" and the link in shared messages)
 assert.match(

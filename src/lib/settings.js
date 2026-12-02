@@ -2,7 +2,7 @@ import { hoursRangeError } from './rules.js';
 
 export const DEFAULT_SETTINGS = {
   dailySummary: true, // one morning summary notification
-  openIn: 'popup', // toolbar icon opens the 'popup' or the 'panel' (side panel) — asked on first run
+  openIn: 'panel', // toolbar icon opens the side 'panel' (default) or the 'popup' — asked on first run
   weeklySummary: true, // Sunday-evening digest: last week's crowd + next week's releases
   crowdAlerts: true,
   maxCompartments: 10, // alert when waiting compartments are at or below this
