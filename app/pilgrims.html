@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>TTD Sahayak – pilgrims</title>
+    <meta name="theme-color" content="#e8590c" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="../src/options/pilgrims.css" />
+    <link rel="stylesheet" href="app.css" />
+    <script src="bridge.js"></script>
+  </head>
+  <body class="web web-pilgrims">
+    <script type="module">
+      // The extension's Pilgrims page on the phone: contact details + family, with ID-photo scan (for Quick copy)
+      import { mount, importFromLink } from './boot.js';
+      await importFromLink();
+      await mount({
+        page: '../src/options/pilgrims.html',
+        script: '../src/options/pilgrims.js',
+        bodyClass: 'web-pilgrims',
+        extras: (doc) => {
+          const back = doc.createElement('a');
+          back.href = './';
+          back.className = 'web-back';
+          back.textContent = '← TTD Sahayak';
+          doc.querySelector('.hero-in')?.prepend(back);
+          const h1 = doc.querySelector('.hero h1');
+          if (h1) h1.dataset.i18n = 'web_pl_title';
+          const sub = doc.querySelector('.hero p');
+          if (sub) sub.dataset.i18n = 'web_pl_sub';
+          const lock = doc.querySelector('.note.lock span');
+          if (lock) lock.dataset.i18n = 'web_pl_privacy';
+        }
+      });
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    </script>
+  </body>
+</html>

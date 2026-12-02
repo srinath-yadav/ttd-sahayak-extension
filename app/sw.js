@@ -1,6 +1,6 @@
 // Offline support for the TTD Sahayak web app: the app's files are served from cache (and refreshed
 // in the background); the TTD data feed is fetched fresh, falling back to the last copy offline.
-const CACHE = 'ttd-sahayak-app-v2';
+const CACHE = 'ttd-sahayak-app-v3';
 const FEED_HOST = 'raw.githubusercontent.com';
 
 self.addEventListener('install', () => self.skipWaiting());

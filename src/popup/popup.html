@@ -312,6 +312,19 @@
           </div>
           <button type="button" id="helper-btn" class="pill-btn gold"></button>
         </div>
+        <details class="qc-card" id="quick-copy">
+          <summary>
+            <span class="qc-ico" aria-hidden="true">📋</span>
+            <span><b data-i18n="qc_title"></b><small data-i18n="qc_sub"></small></span>
+          </summary>
+          <div id="qc-people" class="qc-people" role="tablist"></div>
+          <div id="qc-fields" class="qc-fields"></div>
+          <p id="qc-empty" class="qc-empty" data-i18n="qc_empty" hidden></p>
+          <div class="qc-foot">
+            <small data-i18n="qc_note"></small>
+            <button type="button" id="qc-manage" class="link-btn" data-i18n="qc_manage"></button>
+          </div>
+        </details>
         <div id="next-release" class="next-card" hidden>
           <span class="eyebrow" data-i18n="next_release"></span>
           <a id="next-title" class="next-title ttd-link" href="#"></a>
@@ -355,6 +368,9 @@
               <p class="muted" data-i18n="listen_sub"></p>
             </div>
           </div>
+          <p class="listen-src">
+            <span id="listen-src"></span> <a id="listen-more" target="_blank" rel="noopener"></a>
+          </p>
           <button type="button" id="svbc-live" class="svbc-live">
             <span class="live-dot" aria-hidden="true"></span>
             <span><b data-i18n="listen_live"></b><small data-i18n="listen_live_sub"></small></span>

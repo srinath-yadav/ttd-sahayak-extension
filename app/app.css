@@ -80,7 +80,8 @@ body.web-tickets main > .note.lock,
 body.web-tickets #tk-phone {
   display: none !important;
 }
-body.web-tickets .hero-in {
+body.web-tickets .hero-in,
+body.web-pilgrims .hero-in {
   flex-wrap: wrap;
 }
 .web-back {
@@ -93,4 +94,9 @@ body.web-tickets .hero-in {
 /* Reminders and "Save to TTD Sahayak" are extension features: skip that intro on the phone */
 body.web-tickets #tickets > .muted-line {
   display: none;
+}
+
+/* ---------- Pilgrims page on the phone: only contact details + family (for Quick copy) ---------- */
+body.web-pilgrims main > section:nth-of-type(n + 3) {
+  display: none !important;
 }

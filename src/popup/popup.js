@@ -12,9 +12,10 @@ import { shareTargets, SHARE_ICONS } from '../lib/share.js';
 import { bestDays, MIN_DAYS } from '../lib/planner.js';
 import { heatmapCells, HEATMAP_MIN } from '../lib/heatmap.js';
 import { switchedToPopup } from '../lib/openmode.js';
-import { LIVE, TRACKS, playerUrl, youtubeUrl, findTrack, isValidSrc } from '../lib/music.js';
+import { musicFor, channelUrl, playerUrl, youtubeUrl, findTrack, isValidSrc, switchForLang } from '../lib/music.js';
 import { darshanDay, countdownParts } from '../lib/dayplan.js';
 import { tripMessage } from '../lib/trip.js';
+import { pilgrimChips, contactChips, hasContact } from '../lib/quickcopy.js';
 import { festivalCalendarUrl } from '../lib/festivals.js';
 import { shouldAskRate, snoozeRate, reviewsUrl } from '../lib/rate.js';
 import {
@@ -129,6 +130,11 @@ async function setLang(code) {
   $('lang').value = $('lang-quick').value = lang;
   [...$('welcome-langs').children].forEach((b, i) => b.classList.toggle('on', LANGS[i].code === lang));
   applyStaticText();
+  // Music follows the language right away, even mid-song (a shared chant just keeps playing)
+  if (playing) {
+    const next = switchForLang(playing, lang);
+    if (next && next !== playing) playTrack(next);
+  }
   renderCrowd(cache.bulletin, cache.history, { quiet: true });
   renderUpdates(cache.updates);
   renderSsd(cache.ssd);
@@ -140,6 +146,7 @@ async function setLang(code) {
   renderPacking();
   renderListen();
   renderTicket();
+  renderQuickCopy();
   renderShortcut();
   renderOffline();
   whatsNewRender?.();
@@ -493,10 +500,23 @@ function renderListen() {
   if (playing) lastMusic = playing;
   renderSleep();
   const t = playing && findTrack(playing);
-  $('now-playing').textContent = t ? tr(t.key) : '';
-  $('svbc-live').classList.toggle('on', playing === LIVE.src);
+  $('now-playing').textContent = t ? (t.channel ? tr('listen_live_ch', { ch: t.channel }) : tr(t.key)) : '';
+  // Songs follow the chosen language (English → Telugu); say where they come from
+  const music = musicFor(lang);
+  const langName = (LANGS.find((l) => l.code === lang) ?? LANGS[1]).label;
+  $('listen-src').textContent = tr(
+    lang === 'en' ? 'listen_src_en' : music.limited ? 'listen_src_limited' : 'listen_src',
+    {
+      lang: lang === 'en' ? LANGS[1].label : langName,
+      ch: music.name
+    }
+  );
+  $('listen-more').href = channelUrl(music);
+  $('listen-more').textContent = tr('listen_more', { ch: music.name });
+  $('svbc-live').querySelector('b').textContent = tr('listen_live_ch', { ch: music.name });
+  $('svbc-live').classList.toggle('on', playing === music.live);
   $('songs').replaceChildren(
-    ...TRACKS.map((track) => {
+    ...music.tracks.map((track) => {
       const on = track.src === playing;
       const b = h(
         'button',
@@ -511,7 +531,10 @@ function renderListen() {
     })
   );
 }
-$('svbc-live').addEventListener('click', () => (playing === LIVE.src ? stopTrack() : playTrack(LIVE.src)));
+$('svbc-live').addEventListener('click', () => {
+  const live = musicFor(lang).live;
+  return playing === live ? stopTrack() : playTrack(live);
+});
 $('player-stop').addEventListener('click', stopTrack);
 // The popup closes (and the music stops) when you click away — the side panel keeps playing
 $('keep-panel').addEventListener('click', () => {
@@ -1539,6 +1562,80 @@ async function renderTicket() {
 }
 $('ticket-card').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'open-tickets' }));
 
+/* ---------- Quick copy: tap a saved detail to copy it, then paste into TTD's app or website ---------- */
+// Clipboard API first; the old execCommand way for in-app browsers (WhatsApp, Instagram…) that block it
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = h('textarea', { value: text, readOnly: true });
+    ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+}
+let qcWho = null;
+let qcOpened = false;
+async function renderQuickCopy() {
+  const { booking } = await chrome.storage.local.get('booking');
+  const pilgrims = booking?.pilgrims ?? [];
+  const contact = booking?.contact ?? {};
+  const people = [
+    ...(hasContact(contact) ? [{ id: 'contact', label: tr('qc_general') }] : []),
+    ...pilgrims.map((p) => ({ id: p.id, label: p.name }))
+  ];
+  if (!people.some((x) => x.id === qcWho)) qcWho = people[0]?.id ?? null;
+  // On the phone (no auto-fill there) the card starts open
+  if (!qcOpened && document.body.classList.contains('web')) $('quick-copy').open = true;
+  qcOpened = true;
+  $('qc-empty').hidden = people.length > 0;
+  $('qc-people').replaceChildren(
+    ...people.map((person) => {
+      const b = h('button', { type: 'button', className: person.id === qcWho ? 'on' : '', textContent: person.label });
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(person.id === qcWho));
+      b.addEventListener('click', () => {
+        qcWho = person.id;
+        renderQuickCopy();
+      });
+      return b;
+    })
+  );
+  const chips = qcWho === 'contact' ? contactChips(contact) : pilgrimChips(pilgrims.find((p) => p.id === qcWho));
+  $('qc-fields').replaceChildren(
+    ...chips.map((c) => {
+      const label = h('small', { textContent: tr(c.label, { n: '' }).replace(/\s*\(.*\)$/, '') });
+      const b = h(
+        'button',
+        { type: 'button', className: 'qc-chip' },
+        label,
+        h('b', { textContent: c.show || (c.i18n ? tr(c.i18n) : c.value) })
+      );
+      b.addEventListener('click', async () => {
+        if (!(await copyText(c.value))) return toast(tr('qc_blocked'));
+        b.classList.add('done');
+        label.textContent = tr('qc_copied_short');
+        toast(tr('qc_copied'), 2200);
+        setTimeout(() => {
+          b.classList.remove('done');
+          label.textContent = tr(c.label, { n: '' }).replace(/\s*\(.*\)$/, '');
+        }, 1400);
+      });
+      return b;
+    })
+  );
+}
+$('qc-manage').addEventListener('click', () => chrome.runtime.openOptionsPage());
+
 /* ---------- Release-day readiness ---------- */
 async function renderReady() {
   const { ttdLogin, booking } = await chrome.storage.local.get(['ttdLogin', 'booking']);
@@ -1583,6 +1680,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.booking) {
     renderHelper();
     renderReady();
+    renderQuickCopy();
   }
   if (changes.tickets) renderTicket();
   if (changes.ttdLogin) renderReady();
@@ -1638,6 +1736,7 @@ renderPlaces();
 renderGuides();
 renderListen();
 renderShortcut();
+renderQuickCopy();
 await maybeShowWhatsNew();
 maybeShowRate();
 refreshAll();

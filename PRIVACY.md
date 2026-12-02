@@ -66,6 +66,8 @@ The web app at srinath-yadav.github.io/ttd-sahayak-extension/app/ shows the same
 
 **Ticket QR photos** you add are shrunk and saved only on that device (the extension's local storage, or the phone browser's storage for the web app). **Send to phone** shows a QR code containing your upcoming tickets' basics (ticket number, service, time, reporting place, number of pilgrims — no photos, no names). Scanning it opens the web app with that data in the link's # part, which browsers never send to any server; the web app asks before adding them.
 
+On the phone, pilgrims you add on the web app's **Pilgrims** page are saved only in that phone's browser, like everything else there. **Quick copy** puts one detail at a time (for example a name or an ID number) on your phone's clipboard so you can paste it into TTD's app or website; it stays there until you copy something else, as with any copied text.
+
 ## Support payments
 
 The optional **Support** screen shows a UPI QR code and UPI ID. Payments go directly through your UPI app to the developer; the extension never sees or handles payment details. Support payments go to the developer, not to TTD.

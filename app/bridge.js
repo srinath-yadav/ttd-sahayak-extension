@@ -111,7 +111,9 @@
       },
       getManifest: () => ({ version: window.TTD_SAHAYAK_VERSION || '' }),
       getURL: (p) => new URL(`../${p}`, location.href).href,
-      openOptionsPage() {},
+      openOptionsPage() {
+        location.href = 'pilgrims.html'; // the phone's own Pilgrims page (for Quick copy)
+      },
       onMessage: { addListener() {} }
     },
     extension: { getViews: () => [] }, // not a toolbar popup: full-width layout, nothing to close
