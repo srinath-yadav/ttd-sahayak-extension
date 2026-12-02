@@ -10,6 +10,8 @@ import { TEMPLES, LINKS } from '../lib/temples.js';
 import { buildReport } from '../lib/report.js';
 import { shareTargets, SHARE_ICONS } from '../lib/share.js';
 import { bestDays, MIN_DAYS } from '../lib/planner.js';
+import { heatmapCells, HEATMAP_MIN } from '../lib/heatmap.js';
+import { shouldAskRate, snoozeRate, reviewsUrl } from '../lib/rate.js';
 import {
   CONTACT_EMAIL,
   GITHUB_REPO,
@@ -462,19 +464,24 @@ function calLink(u, at) {
   return a;
 }
 
-/* ---------- "Rate us" (once, after a week, only when published) ---------- */
+/* ---------- "Rate us": after a week and 5 opens; "Maybe later" snoozes a month; asked at most twice ---------- */
 async function maybeShowRate() {
   if (!STORE_URL) return;
-  const { installedAt, rateDone } = await chrome.storage.local.get(['installedAt', 'rateDone']);
-  if (rateDone || !installedAt || Date.now() - installedAt < 7 * 86400000) return;
+  const st = await chrome.storage.local.get(['installedAt', 'opens', 'rate', 'rateDone']);
+  const opens = (st.opens ?? 0) + 1;
+  await chrome.storage.local.set({ opens });
+  if (!shouldAskRate({ ...st, opens })) return;
+  if (!$('whats-new').hidden || !$('welcome')?.hidden) return; // one card at a time
   $('rate-card').hidden = false;
-  $('rate-go').href = STORE_URL;
-  const done = () => {
+  $('rate-go').href = reviewsUrl(STORE_URL);
+  $('rate-go').addEventListener('click', () => {
     $('rate-card').hidden = true;
-    chrome.storage.local.set({ rateDone: true });
-  };
-  $('rate-go').addEventListener('click', done);
-  $('rate-later').addEventListener('click', done);
+    chrome.storage.local.set({ rate: { ...(st.rate ?? {}), done: true } });
+  });
+  $('rate-later').addEventListener('click', () => {
+    $('rate-card').hidden = true;
+    chrome.storage.local.set({ rate: snoozeRate(st.rate) });
+  });
 }
 
 /* ---------- What's new (after an update; a fresh install gets the welcome screen) ---------- */
@@ -597,6 +604,58 @@ function renderWeek(history) {
     `🌿 ${tr('week_quiet', { day: `${dayName(quiet)} (${hoursLabel(quiet.darshanHours)}h)` })}`;
 }
 
+/* ---------- Last 30 days: calendar heatmap ---------- */
+function renderMonth(history) {
+  const { cells, filled } = heatmapCells(history, istDay());
+  $('month-wrap').hidden = filled < HEATMAP_MIN;
+  if (filled < HEATMAP_MIN) return;
+  const loc = localeFor(lang);
+  const fmt = (ymd, opts) =>
+    new Date(`${ymd}T12:00:00+05:30`).toLocaleDateString(loc, { timeZone: 'Asia/Kolkata', ...opts });
+  const heads = cells
+    .slice(0, 7)
+    .map((c) => h('span', { className: 'mh', textContent: fmt(c.date, { weekday: 'narrow' }) }));
+  const detail = (c) => {
+    const date = fmt(c.date, { weekday: 'short', day: 'numeric', month: 'short' });
+    if (!c.entry) return `${date} · ${tr('month_nodata')}`;
+    const hrs = c.entry.darshanHours ? tr('hours', { h: hoursLabel(c.entry.darshanHours) }) : tr('tip_full');
+    return `${date} · ${hrs} · ${tr(`level_${c.level ?? 'unknown'}`)}`;
+  };
+  const show = (c, btn) => {
+    $('month')
+      .querySelectorAll('.mc.sel')
+      .forEach((el) => el.classList.remove('sel'));
+    btn.classList.add('sel');
+    $('month-detail').textContent = detail(c);
+  };
+  let todayBtn = null;
+  const boxes = cells.map((c, i) => {
+    if (!c.inRange) return h('span', { className: 'mc pad', ariaHidden: 'true' });
+    const btn = h('button', {
+      type: 'button',
+      className: `mc ${c.level ?? 'none'}${c.today ? ' today' : ''}`,
+      title: detail(c),
+      ariaLabel: detail(c),
+      textContent: String(Number(c.date.slice(8)))
+    });
+    btn.style.animationDelay = `${Math.min(i, 40) * 12}ms`;
+    btn.addEventListener('click', () => show(c, btn));
+    btn.addEventListener('mouseenter', () => show(c, btn));
+    if (c.today) todayBtn = btn;
+    return btn;
+  });
+  $('month').replaceChildren(...heads, ...boxes);
+  $('month-legend').replaceChildren(
+    ...['light', 'moderate', 'heavy', 'very-heavy'].map((l) =>
+      h('span', { className: 'ml' }, h('i', { className: `mc-dot ${l}` }), tr(`level_${l}`))
+    )
+  );
+  const last = [...cells].reverse().find((c) => c.entry);
+  const pick = todayBtn && cells.at(-1).entry ? [cells.at(-1), todayBtn] : null;
+  if (pick) show(...pick);
+  else $('month-detail').textContent = last ? detail(last) : '';
+}
+
 async function renderCrowd(b, history = cache.history, { quiet = false } = {}) {
   if (!b) return;
   cache.bulletin = b;
@@ -640,6 +699,7 @@ async function renderCrowd(b, history = cache.history, { quiet = false } = {}) {
 
   renderTrend(b, cache.history);
   renderWeek(cache.history);
+  renderMonth(cache.history);
   renderBestDays();
   renderStale(b);
   updateShareLink(b);
@@ -1055,6 +1115,9 @@ function setupContactSupport() {
       fillHealth,
       browser: navigator.userAgent
     });
+    $('contact-rate').href = reviewsUrl(STORE_URL);
+    $('contact-rate').onclick = () =>
+      chrome.storage.local.get('rate').then(({ rate }) => chrome.storage.local.set({ rate: { ...rate, done: true } }));
     $('contact-report').href =
       `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(r.subject)}&body=${encodeURIComponent(r.body)}`;
     openSheet('sheet-contact');
@@ -1292,6 +1355,6 @@ renderReady();
 renderWeather();
 renderPlaces();
 renderGuides();
+await maybeShowWhatsNew();
 maybeShowRate();
-maybeShowWhatsNew();
 refreshAll();

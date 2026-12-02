@@ -1,3 +1,5 @@
 node_modules/
 *.zip
 .DS_Store
+# demo video (large; upload to YouTube instead of committing)
+store-assets/video/*.mp4
