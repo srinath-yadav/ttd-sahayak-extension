@@ -3,3 +3,6 @@ node_modules/
 .DS_Store
 # demo video (large; upload to YouTube instead of committing)
 store-assets/video/*.mp4
+
+# local data-feed builds
+feed-out/
