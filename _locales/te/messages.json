@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "TTD Sahayak – తిరుమల దర్శనం & బుకింగ్ సహాయం",
+    "description": "Extension name in the Chrome Web Store and chrome://extensions (max 75 chars)"
+  },
+  "extShortName": {
+    "message": "TTD Sahayak",
+    "description": "Short name (max 12 chars)"
+  },
+  "extDesc": {
+    "message": "తిరుమల యాత్రికులకు అనధికారిక TTD సహాయకుడు: రద్దీ, దర్శన సమయం, బుకింగ్ అలర్ట్‌లు, SSD టోకెన్లు, TTD ఫారం త్వరగా నింపడం.",
+    "description": "Store summary / manifest description (max 132 chars)"
+  }
+}

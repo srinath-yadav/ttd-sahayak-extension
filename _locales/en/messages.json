@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "TTD Sahayak – Tirumala Darshan & Booking Help",
+    "description": "Extension name in the Chrome Web Store and chrome://extensions (max 75 chars)"
+  },
+  "extShortName": {
+    "message": "TTD Sahayak",
+    "description": "Short name (max 12 chars)"
+  },
+  "extDesc": {
+    "message": "Unofficial TTD helper for Tirumala pilgrims: crowd & darshan time, booking alerts, SSD tokens and fast TTD pilgrim form fill.",
+    "description": "Store summary / manifest description (max 132 chars)"
+  }
+}

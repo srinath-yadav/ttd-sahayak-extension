@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "TTD Sahayak – ತಿರುಮಲ ದರ್ಶನ & ಬುಕಿಂಗ್ ಸಹಾಯ",
+    "description": "Extension name in the Chrome Web Store and chrome://extensions (max 75 chars)"
+  },
+  "extShortName": {
+    "message": "TTD Sahayak",
+    "description": "Short name (max 12 chars)"
+  },
+  "extDesc": {
+    "message": "ತಿರುಮಲ ಭಕ್ತರಿಗೆ ಅನಧಿಕೃತ TTD ಸಹಾಯಕ: ಜನಸಂದಣಿ, ದರ್ಶನ ಸಮಯ, ಬುಕಿಂಗ್ ಅಲರ್ಟ್, SSD ಟೋಕನ್, TTD ಫಾರ್ಮ್ ವೇಗವಾಗಿ ತುಂಬುವುದು.",
+    "description": "Store summary / manifest description (max 132 chars)"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "TTD Sahayak – तिरुमला दर्शन और बुकिंग सहायता",
+    "description": "Extension name in the Chrome Web Store and chrome://extensions (max 75 chars)"
+  },
+  "extShortName": {
+    "message": "TTD Sahayak",
+    "description": "Short name (max 12 chars)"
+  },
+  "extDesc": {
+    "message": "तिरुमला यात्रियों के लिए अनौपचारिक TTD सहायक: भीड़, दर्शन समय, बुकिंग अलर्ट, SSD टोकन और TTD फ़ॉर्म जल्दी भरना।",
+    "description": "Store summary / manifest description (max 132 chars)"
+  }
+}

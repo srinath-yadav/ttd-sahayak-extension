@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "TTD Sahayak – திருமலை தரிசனம் & முன்பதிவு உதவி",
+    "description": "Extension name in the Chrome Web Store and chrome://extensions (max 75 chars)"
+  },
+  "extShortName": {
+    "message": "TTD Sahayak",
+    "description": "Short name (max 12 chars)"
+  },
+  "extDesc": {
+    "message": "திருமலை பக்தர்களுக்கான அதிகாரப்பூர்வமற்ற TTD உதவி: கூட்டம், தரிசன நேரம், முன்பதிவு அறிவிப்புகள், SSD டோக்கன், TTD படிவ நிரப்புதல்.",
+    "description": "Store summary / manifest description (max 132 chars)"
+  }
+}
