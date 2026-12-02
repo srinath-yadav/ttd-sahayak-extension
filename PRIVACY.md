@@ -68,8 +68,6 @@ The web app at srinath-yadav.github.io/ttd-sahayak-extension/app/ shows the same
 
 On the phone, pilgrims you add on the web app's **Pilgrims** page are saved only in that phone's browser, like everything else there. **Quick copy** puts one detail at a time (for example a name or an ID number) on your phone's clipboard so you can paste it into TTD's app or website; it stays there until you copy something else, as with any copied text.
 
-**TTD Fill (mobile Chrome)** is paused: it no longer loads any form helper or reads your pilgrims. A "ttdfill" bookmark saved earlier only shows a short note on TTD's website.
-
 ## Support payments
 
 The optional **Support** screen shows a UPI QR code and UPI ID. Payments go directly through your UPI app to the developer; the extension never sees or handles payment details. Support payments go to the developer, not to TTD.

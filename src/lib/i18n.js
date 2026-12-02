@@ -538,23 +538,6 @@ const STRINGS = {
     qc_copy_btn: 'Copy',
     qc_pick: 'choose these from TTD’s list',
     qc_next: 'Next: {name} →',
-    tf_title: 'Auto-fill on TTD’s website (Chrome)',
-    tf_sub: 'Like on a computer: one tap fills your saved pilgrims on TTD’s website',
-    tf_s1: 'Tap “Copy setup code” below.',
-    tf_s2:
-      'Open this page in the Chrome app (not the installed TTD Sahayak icon — it has no address bar). Tap ⋮ and then ☆ to bookmark it.',
-    tf_s3:
-      'Tap ⋮ → Bookmarks, long-press the new bookmark → Edit. Name it ttdfill (one word), clear the URL box, paste the code and save. The URL must start with javascript:',
-    tf_s4:
-      'Test it here: tap the address bar, type ttdfill and tap the ★ ttdfill suggestion (hide the keyboard if you can’t see it). A green “TTD Fill works” message appears at the bottom.',
-    tf_s5:
-      'On TTD’s website in Chrome, right after logging in (BEFORE choosing a slot): type ttdfill, tap the ★ suggestion, then tap “Bring my pilgrims”.',
-    tf_s6:
-      'Choose your darshan/seva and slot. On the pilgrim details page, tap ttdfill again → “Fill with TTD Sahayak” → “Fill now”.',
-    tf_copy: '📋 Copy setup code',
-    tf_open: 'Open TTD website ↗',
-    tf_note:
-      'This works on TTD’s website in Chrome. Inside TTD’s own app, use Quick copy above. Never presses Continue or Pay, never touches captcha or OTP.',
     qc_paste_tip:
       'No “Paste” in TTD’s app? Tap the box in TTD’s app — your keyboard (Gboard, Samsung Keyboard) shows the copied text just above the keys. Tap it and it’s typed in.',
     web_qc_s: 'Copy pilgrim details into TTD’s app',
@@ -1111,20 +1094,6 @@ const STRINGS = {
     qc_copy_btn: 'కాపీ',
     qc_pick: 'వీటిని TTD జాబితా నుండి ఎంచుకోండి',
     qc_next: 'తర్వాత: {name} →',
-    tf_title: 'TTD వెబ్‌సైట్‌లో ఆటో-ఫిల్ (Chrome)',
-    tf_sub: 'కంప్యూటర్‌లో లాగే: ఒక్క నొక్కుతో మీ యాత్రికుల వివరాలు TTD వెబ్‌సైట్‌లో నిండుతాయి',
-    tf_s1: 'కింద “సెటప్ కోడ్ కాపీ” నొక్కండి.',
-    tf_s2: 'ఈ పేజీని Chrome యాప్‌లో తెరవండి (ఇన్‌స్టాల్ చేసిన TTD సహాయక్ ఐకాన్‌లో కాదు — దానికి అడ్రస్ బార్ ఉండదు). ⋮ నొక్కి ☆ తో బుక్‌మార్క్ చేయండి.',
-    tf_s3:
-      '⋮ → Bookmarks, కొత్త బుక్‌మార్క్‌ను నొక్కి పట్టుకుని → Edit. పేరు ttdfill (ఒకే పదం) పెట్టండి, URL బాక్స్ ఖాళీ చేసి కోడ్ పేస్ట్ చేసి సేవ్ చేయండి. URL javascript: తో మొదలవ్వాలి.',
-    tf_s4:
-      'ఇక్కడే పరీక్షించండి: అడ్రస్ బార్ నొక్కి ttdfill టైప్ చేసి ★ ttdfill సూచనను నొక్కండి (కనిపించకపోతే కీబోర్డ్ మూసేయండి). కింద ఆకుపచ్చ “TTD Fill పనిచేస్తోంది” సందేశం వస్తుంది.',
-    tf_s5: 'Chrome లో TTD వెబ్‌సైట్‌కి లాగిన్ అయిన వెంటనే (స్లాట్ ఎంచుకునే ముందే): ttdfill టైప్ చేసి ★ సూచన నొక్కి, “నా యాత్రికులను తే” నొక్కండి.',
-    tf_s6: 'దర్శనం/సేవ, స్లాట్ ఎంచుకోండి. యాత్రికుల వివరాల పేజీలో మళ్లీ ttdfill నొక్కి → “TTD సహాయక్‌తో నింపండి” → “ఇప్పుడు నింపండి”.',
-    tf_copy: '📋 సెటప్ కోడ్ కాపీ',
-    tf_open: 'TTD వెబ్‌సైట్ తెరవండి ↗',
-    tf_note:
-      'ఇది Chrome లో TTD వెబ్‌సైట్‌పై పనిచేస్తుంది. TTD యాప్‌లో పై క్విక్ కాపీ వాడండి. Continue లేదా Pay ఎప్పుడూ నొక్కదు, captcha లేదా OTP తాకదు.',
     qc_paste_tip:
       'TTD యాప్‌లో “Paste” రావడం లేదా? TTD యాప్‌లో బాక్స్‌ను నొక్కండి — మీ కీబోర్డ్ (Gboard, Samsung Keyboard) కీల పైన కాపీ చేసిన టెక్స్ట్ చూపిస్తుంది. దాన్ని నొక్కితే టైప్ అవుతుంది.',
     web_qc_s: 'యాత్రికుల వివరాలను TTD యాప్‌లోకి కాపీ చేయండి',
@@ -1695,23 +1664,6 @@ const STRINGS = {
     qc_copy_btn: 'நகல்',
     qc_pick: 'இவற்றை TTD பட்டியலிலிருந்து தேர்ந்தெடுக்கவும்',
     qc_next: 'அடுத்து: {name} →',
-    tf_title: 'TTD இணையதளத்தில் தானியங்கி நிரப்பல் (Chrome)',
-    tf_sub: 'கணினியில் போலவே: ஒரே தொடுதலில் உங்கள் பக்தர் விவரங்கள் TTD இணையதளத்தில் நிரம்பும்',
-    tf_s1: 'கீழே “அமைப்புக் குறியீட்டை நகலெடு” அழுத்தவும்.',
-    tf_s2:
-      'இந்தப் பக்கத்தை Chrome செயலியில் திறக்கவும் (நிறுவிய TTD சகாயக் ஐகானில் அல்ல — அதில் முகவரிப் பட்டி இல்லை). ⋮ அழுத்தி ☆ மூலம் புக்மார்க் செய்யவும்.',
-    tf_s3:
-      '⋮ → Bookmarks, புதிய புக்மார்க்கை அழுத்திப் பிடித்து → Edit. பெயர் ttdfill (ஒரே சொல்), URL பெட்டியை அழித்து குறியீட்டை ஒட்டி சேமிக்கவும். URL javascript: என்று தொடங்க வேண்டும்.',
-    tf_s4:
-      'இங்கேயே சோதிக்கவும்: முகவரிப் பட்டியைத் தொட்டு ttdfill என தட்டச்சு செய்து ★ ttdfill பரிந்துரையைத் தொடவும் (தெரியவில்லை எனில் விசைப்பலகையை மூடவும்). கீழே பச்சை “TTD Fill வேலை செய்கிறது” செய்தி வரும்.',
-    tf_s5:
-      'Chrome-இல் TTD இணையதளத்தில் உள்நுழைந்தவுடன் (ஸ்லாட் தேர்வுக்கு முன்): ttdfill என தட்டச்சு செய்து ★ பரிந்துரையைத் தொட்டு, “என் பக்தர்களைக் கொண்டுவா” அழுத்தவும்.',
-    tf_s6:
-      'தரிசனம்/சேவை, ஸ்லாட் தேர்வு செய்யவும். பக்தர் விவரப் பக்கத்தில் மீண்டும் ttdfill → “TTD சகாயக்கால் நிரப்பு” → “இப்போது நிரப்பு”.',
-    tf_copy: '📋 அமைப்புக் குறியீட்டை நகலெடு',
-    tf_open: 'TTD இணையதளம் திற ↗',
-    tf_note:
-      'இது Chrome-இல் TTD இணையதளத்தில் வேலை செய்யும். TTD செயலியில் மேலே உள்ள விரைவு நகலைப் பயன்படுத்தவும். Continue அல்லது Pay அழுத்தாது, captcha அல்லது OTP தொடாது.',
     qc_paste_tip:
       'TTD செயலியில் “Paste” வரவில்லையா? TTD செயலியில் பெட்டியைத் தொடுங்கள் — உங்கள் விசைப்பலகை (Gboard, Samsung Keyboard) விசைகளுக்கு மேலே நகலெடுத்த உரையைக் காட்டும். அதைத் தொட்டால் தட்டச்சு ஆகும்.',
     web_qc_s: 'பக்தர் விவரங்களை TTD செயலியில் நகலெடுக்கவும்',
@@ -2270,21 +2222,6 @@ const STRINGS = {
     qc_copy_btn: 'कॉपी',
     qc_pick: 'इन्हें TTD की सूची से चुनें',
     qc_next: 'अगला: {name} →',
-    tf_title: 'TTD वेबसाइट पर ऑटो-फ़िल (Chrome)',
-    tf_sub: 'कंप्यूटर की तरह: एक टैप में आपके यात्री TTD वेबसाइट पर भर जाते हैं',
-    tf_s1: 'नीचे “सेटअप कोड कॉपी करें” दबाएँ।',
-    tf_s2: 'यह पेज Chrome ऐप में खोलें (इंस्टॉल किए TTD सहायक आइकन में नहीं — उसमें एड्रेस बार नहीं होता)। ⋮ दबाकर ☆ से बुकमार्क करें।',
-    tf_s3:
-      '⋮ → Bookmarks, नए बुकमार्क को दबाकर रखें → Edit. नाम ttdfill (एक शब्द) रखें, URL बॉक्स खाली करके कोड पेस्ट करें और सेव करें। URL javascript: से शुरू होना चाहिए।',
-    tf_s4:
-      'यहीं जाँचें: एड्रेस बार दबाएँ, ttdfill टाइप करें और ★ ttdfill सुझाव दबाएँ (न दिखे तो कीबोर्ड बंद करें)। नीचे हरा “TTD Fill काम कर रहा है” संदेश आएगा।',
-    tf_s5:
-      'Chrome में TTD वेबसाइट पर लॉग इन करते ही (स्लॉट चुनने से पहले): ttdfill टाइप करें, ★ सुझाव दबाएँ, फिर “मेरे यात्री लाएँ” दबाएँ।',
-    tf_s6: 'दर्शन/सेवा और स्लॉट चुनें। यात्री विवरण पेज पर फिर ttdfill → “TTD सहायक से भरें” → “अभी भरें”।',
-    tf_copy: '📋 सेटअप कोड कॉपी करें',
-    tf_open: 'TTD वेबसाइट खोलें ↗',
-    tf_note:
-      'यह Chrome में TTD वेबसाइट पर काम करता है। TTD ऐप में ऊपर वाला क्विक कॉपी इस्तेमाल करें। Continue या Pay कभी नहीं दबाता, captcha या OTP नहीं छूता।',
     qc_paste_tip:
       'TTD ऐप में “Paste” नहीं आ रहा? TTD ऐप में बॉक्स पर टैप करें — आपका कीबोर्ड (Gboard, Samsung Keyboard) बटनों के ठीक ऊपर कॉपी किया टेक्स्ट दिखाता है। उस पर टैप करें, टाइप हो जाएगा।',
     web_qc_s: 'यात्री विवरण TTD ऐप में कॉपी करें',
@@ -2845,22 +2782,6 @@ const STRINGS = {
     qc_copy_btn: 'ಕಾಪಿ',
     qc_pick: 'ಇವನ್ನು TTD ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ',
     qc_next: 'ಮುಂದಿನವರು: {name} →',
-    tf_title: 'TTD ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಆಟೋ-ಫಿಲ್ (Chrome)',
-    tf_sub: 'ಕಂಪ್ಯೂಟರ್‌ನಂತೆಯೇ: ಒಂದೇ ಒತ್ತಿನಲ್ಲಿ ನಿಮ್ಮ ಯಾತ್ರಿಕರ ವಿವರಗಳು TTD ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ತುಂಬುತ್ತವೆ',
-    tf_s1: 'ಕೆಳಗೆ “ಸೆಟಪ್ ಕೋಡ್ ಕಾಪಿ” ಒತ್ತಿ.',
-    tf_s2:
-      'ಈ ಪುಟವನ್ನು Chrome ಆ್ಯಪ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ (ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ TTD ಸಹಾಯಕ್ ಐಕಾನ್‌ನಲ್ಲಿ ಅಲ್ಲ — ಅದಕ್ಕೆ ವಿಳಾಸ ಪಟ್ಟಿ ಇಲ್ಲ). ⋮ ಒತ್ತಿ ☆ ಮೂಲಕ ಬುಕ್‌ಮಾರ್ಕ್ ಮಾಡಿ.',
-    tf_s3:
-      '⋮ → Bookmarks, ಹೊಸ ಬುಕ್‌ಮಾರ್ಕ್ ಒತ್ತಿ ಹಿಡಿದು → Edit. ಹೆಸರು ttdfill (ಒಂದೇ ಪದ), URL ಬಾಕ್ಸ್ ಖಾಲಿ ಮಾಡಿ ಕೋಡ್ ಪೇಸ್ಟ್ ಮಾಡಿ ಉಳಿಸಿ. URL javascript: ನಿಂದ ಶುರುವಾಗಬೇಕು.',
-    tf_s4:
-      'ಇಲ್ಲೇ ಪರೀಕ್ಷಿಸಿ: ವಿಳಾಸ ಪಟ್ಟಿ ಒತ್ತಿ ttdfill ಟೈಪ್ ಮಾಡಿ ★ ttdfill ಸಲಹೆ ಒತ್ತಿ (ಕಾಣದಿದ್ದರೆ ಕೀಬೋರ್ಡ್ ಮುಚ್ಚಿ). ಕೆಳಗೆ ಹಸಿರು “TTD Fill ಕೆಲಸ ಮಾಡುತ್ತಿದೆ” ಸಂದೇಶ ಬರುತ್ತದೆ.',
-    tf_s5:
-      'Chrome ನಲ್ಲಿ TTD ವೆಬ್‌ಸೈಟ್‌ಗೆ ಲಾಗಿನ್ ಆದ ತಕ್ಷಣ (ಸ್ಲಾಟ್ ಆಯ್ಕೆಗೆ ಮೊದಲು): ttdfill ಟೈಪ್ ಮಾಡಿ ★ ಸಲಹೆ ಒತ್ತಿ, “ನನ್ನ ಯಾತ್ರಿಕರನ್ನು ತನ್ನಿ” ಒತ್ತಿ.',
-    tf_s6: 'ದರ್ಶನ/ಸೇವೆ, ಸ್ಲಾಟ್ ಆಯ್ಕೆಮಾಡಿ. ಯಾತ್ರಿಕರ ವಿವರ ಪುಟದಲ್ಲಿ ಮತ್ತೆ ttdfill → “TTD ಸಹಾಯಕ್‌ನಿಂದ ತುಂಬಿ” → “ಈಗ ತುಂಬಿ”.',
-    tf_copy: '📋 ಸೆಟಪ್ ಕೋಡ್ ಕಾಪಿ',
-    tf_open: 'TTD ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ ↗',
-    tf_note:
-      'ಇದು Chrome ನಲ್ಲಿ TTD ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ. TTD ಆ್ಯಪ್‌ನಲ್ಲಿ ಮೇಲಿನ ಕ್ವಿಕ್ ಕಾಪಿ ಬಳಸಿ. Continue ಅಥವಾ Pay ಎಂದೂ ಒತ್ತುವುದಿಲ್ಲ, captcha ಅಥವಾ OTP ಮುಟ್ಟುವುದಿಲ್ಲ.',
     qc_paste_tip:
       'TTD ಆ್ಯಪ್‌ನಲ್ಲಿ “Paste” ಬರುತ್ತಿಲ್ಲವೇ? TTD ಆ್ಯಪ್‌ನಲ್ಲಿ ಬಾಕ್ಸ್ ಒತ್ತಿ — ನಿಮ್ಮ ಕೀಬೋರ್ಡ್ (Gboard, Samsung Keyboard) ಕೀಗಳ ಮೇಲೆ ಕಾಪಿ ಮಾಡಿದ ಪಠ್ಯ ತೋರಿಸುತ್ತದೆ. ಅದನ್ನು ಒತ್ತಿದರೆ ಟೈಪ್ ಆಗುತ್ತದೆ.',
     web_qc_s: 'ಯಾತ್ರಿಕರ ವಿವರಗಳನ್ನು TTD ಆ್ಯಪ್‌ಗೆ ಕಾಪಿ ಮಾಡಿ',

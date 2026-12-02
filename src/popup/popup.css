@@ -4003,7 +4003,9 @@ body.panel .hills {
 .qc-chip.done .qc-act {
   background: var(--light);
 }
+/* The keyboard-paste tip is for TTD's phone app: shown only in the mobile web app (app/app.css) */
 .qc-tip {
+  display: none;
   margin: 10px 0 0;
   padding: 8px 10px;
   border-radius: 10px;
